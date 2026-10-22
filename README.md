@@ -116,6 +116,16 @@ Open **http://localhost:5000** in a browser.
 
 The AR camera (Phase 2) needs **https**, which online hosting provides. See "Publishing online" below.
 
+## Checking everything before a demo
+
+Run an end-to-end check of modules 1-6, 8 and 9 against the real database (Supabase when `.env` is set).
+It signs up a throwaway pupil and quiz, uses every feature as a teacher and a pupil, then deletes
+everything it created:
+
+```bash
+python tools/smoke_check.py
+```
+
 ## Running the tests
 
 ```bash
