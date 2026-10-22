@@ -6,10 +6,11 @@ from flask_login import current_user, login_required
 from markupsafe import Markup, escape
 
 from ..extensions import db
-from ..models import Story, Term
+from ..models import Quiz, Story, Term
 from ..services.progress import (
     allowed_page, blocking_checkpoint, checkpoint_pages, collect_term, get_progress, record_page_read,
 )
+from ..services.quiz import best_attempt, grade_attempt, parse_answers
 
 bp = Blueprint("stories", __name__)
 
@@ -119,9 +120,32 @@ def read(slug, number):
 @bp.route("/stories/<slug>/<int:number>/checkpoint", methods=["GET", "POST"])
 @login_required
 def checkpoint(slug, number):
-    # Replaced by the real checkpoint quiz in Task 6.
+    """Module 4a: the short quiz that follows certain story pages."""
     story = story_or_404(slug)
-    return render_template("stories/checkpoint.html", story=story, number=number)
+    quiz = Quiz.query.filter_by(kind="checkpoint", story_id=story.id, after_page=number).first()
+    if quiz is None:
+        abort(404)
+    if current_user.can_be_tracked:
+        progress = get_progress(current_user, story)
+        if not progress or progress.furthest_page < number:
+            return redirect(url_for("stories.read", slug=slug, number=allowed_page(current_user, story)))
+
+    lang = "ms" if current_user.reader_lang == "ms" else "en"
+    continue_url = (url_for("stories.read", slug=slug, number=number + 1) if number < story.page_count
+                    else url_for("stories.finished", slug=slug))
+
+    if request.method == "POST":
+        attempt = grade_attempt(current_user, quiz, parse_answers(request.form, quiz))
+        if current_user.can_be_tracked:
+            progress = get_progress(current_user, story)
+            progress.mark_passed(number)
+            db.session.commit()
+        best = best_attempt(current_user, quiz) if current_user.can_be_tracked else attempt
+        return render_template("stories/checkpoint_result.html", story=story, quiz=quiz, number=number,
+                               attempt=attempt, best=best, lang=lang, continue_url=continue_url,
+                               new_badges=[])
+
+    return render_template("stories/checkpoint.html", story=story, quiz=quiz, number=number, lang=lang)
 
 
 @bp.route("/stories/<slug>/finished")

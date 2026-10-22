@@ -1,0 +1,45 @@
+{# Shared quiz pieces for checkpoint and teacher quizzes. #}
+
+{% macro stars(n, total=3) -%}
+  <span class="stars" aria-label="{{ n }} star{{ '' if n == 1 else 's' }}">
+    {%- for i in range(total) %}<span class="{{ '' if i < n else 'off' }}">★</span>{% endfor -%}
+  </span>
+{%- endmacro %}
+
+{% macro question_text(q, lang) -%}{{ q.prompt_ms if lang == 'ms' and q.prompt_ms else q.prompt }}{%- endmacro %}
+{% macro choice_text(c, lang) -%}{{ c.text_ms if lang == 'ms' and c.text_ms else c.text }}{%- endmacro %}
+{% macro explanation_text(q, lang) -%}{{ q.explanation_ms if lang == 'ms' and q.explanation_ms else q.explanation }}{%- endmacro %}
+
+{# One question with big tappable answer cards. Choices are shuffled the same way every time. #}
+{% macro question_block(q, number, lang) -%}
+  <fieldset class="question">
+    <legend><span class="q-number">{{ number }}</span> {{ question_text(q, lang) }}</legend>
+    <div class="choices">
+      {% for c in q.choices|shuffle_for(q.id) %}
+        <label class="choice">
+          <input type="radio" name="q{{ q.id }}" value="{{ c.id }}">
+          <span>{{ choice_text(c, lang) }}</span>
+        </label>
+      {% endfor %}
+    </div>
+  </fieldset>
+{%- endmacro %}
+
+{# The marked answers after submitting. #}
+{% macro result_list(attempt, lang) -%}
+  <ol class="results">
+    {% for a in attempt.answers %}
+      <li class="result {{ 'right' if a.is_correct else 'wrong' }}">
+        <p class="result-q"><strong>{{ question_text(a.question, lang) }}</strong></p>
+        {% if a.is_correct %}
+          <p>✅ {{ choice_text(a.choice, lang) }}, correct!</p>
+        {% else %}
+          <p>❌ {% if a.choice %}You chose: {{ choice_text(a.choice, lang) }}{% else %}Not answered{% endif %}</p>
+          <p>The answer is: <strong>{{ choice_text(a.question.correct_choice(), lang) }}</strong></p>
+        {% endif %}
+        {% set exp = explanation_text(a.question, lang) %}
+        {% if exp %}<p class="small muted">{{ exp }}</p>{% endif %}
+      </li>
+    {% endfor %}
+  </ol>
+{%- endmacro %}

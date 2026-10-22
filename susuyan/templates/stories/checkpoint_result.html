@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "quizzes/_question.html" import stars, result_list %}
+{% block title %}Checkpoint result{% endblock %}
+{% block content %}
+<div class="quiz-wrap" data-new-badges='{{ new_badges|tojson }}'>
+  <div class="card center score-card">
+    <h1>{{ attempt.score }} out of {{ attempt.max_score }}</h1>
+    <div class="big-stars">{{ stars(attempt.stars) }}</div>
+    <p class="lead">
+      {% if attempt.stars == 3 %}Amazing! You got everything right!
+      {% elif attempt.stars == 2 %}Great job! Almost perfect.
+      {% else %}Good try! Let's see the answers.{% endif %}
+    </p>
+    {% if best and best.stars > attempt.stars %}<p class="small muted">Your best for this checkpoint: {{ stars(best.stars) }}</p>{% endif %}
+  </div>
+  {{ result_list(attempt, lang) }}
+  <div class="btn-row">
+    <a class="btn" href="{{ continue_url }}">Continue the story →</a>
+    {% if attempt.stars < 3 %}
+      <a class="btn btn-ghost" href="{{ url_for('stories.checkpoint', slug=story.slug, number=number) }}">Try again</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/celebrate.js') }}"></script>{% endblock %}

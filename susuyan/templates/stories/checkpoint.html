@@ -1,8 +1,17 @@
 {% extends "base.html" %}
+{% from "quizzes/_question.html" import question_block %}
 {% block title %}Checkpoint{% endblock %}
 {% block content %}
-<div class="card center">
-  <h1>Checkpoint</h1>
-  <p class="muted">Quiz coming soon.</p>
+<div class="quiz-wrap">
+  <p class="small"><a href="{{ url_for('stories.read', slug=story.slug, number=number) }}">← Back to page {{ number }}</a></p>
+  <div class="quiz-head">
+    <h1>Quiz time!</h1>
+    <p class="muted">{{ story.title_en }} · after page {{ number }}</p>
+  </div>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% for q in quiz.questions %}{{ question_block(q, loop.index, lang) }}{% endfor %}
+    <button class="btn btn-gold" type="submit">Check my answers</button>
+  </form>
 </div>
 {% endblock %}

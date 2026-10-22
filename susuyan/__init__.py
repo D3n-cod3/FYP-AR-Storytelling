@@ -2,6 +2,7 @@
 
 create_app() builds the Flask application and plugs in one blueprint per module.
 """
+import random
 from pathlib import Path
 
 from flask import Flask, send_from_directory
@@ -41,6 +42,13 @@ def create_app(config_class=Config):
 
     for blueprint in (main.bp, auth.bp, classes.bp, stories.bp, encyclopedia.bp):
         app.register_blueprint(blueprint)
+
+    @app.template_filter("shuffle_for")
+    def shuffle_for(items, seed):
+        """Shuffle quiz choices, the same way every time for the same question."""
+        items = list(items)
+        random.Random(seed).shuffle(items)
+        return items
 
     @app.route("/content/<path:filename>")
     def content_file(filename):

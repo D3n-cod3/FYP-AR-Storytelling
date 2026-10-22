@@ -214,3 +214,20 @@ body.is-teacher { background: #f7f5f0; }
 .term-detail { display: grid; gap: 20px; }
 .term-detail > img { width: 100%; max-width: 260px; margin: 0 auto; }
 @media (min-width: 760px) { .term-detail { grid-template-columns: 260px 1fr; } }
+
+/* ---------- quizzes ---------- */
+.quiz-wrap { max-width: 720px; margin: 0 auto; }
+.question { border: 0; padding: 0; margin: 0 0 24px; }
+.question legend { font-family: var(--font-display); font-size: 1.3rem; font-weight: 800; margin-bottom: 10px; display: flex; gap: 10px; align-items: baseline; }
+.q-number { display: inline-grid; place-items: center; min-width: 34px; height: 34px; border-radius: 50%; background: var(--black); color: var(--gold); font-size: 1rem; }
+.choices { display: grid; gap: 10px; }
+.choice { display: flex; align-items: center; gap: 12px; padding: 14px 16px; min-height: 56px; background: #fff; border: 3px solid var(--line); border-radius: 14px; cursor: pointer; font-size: 1.1rem; font-weight: 600; }
+.choice input { width: 22px; height: 22px; accent-color: var(--green); flex: none; }
+.choice:has(input:checked) { border-color: var(--green); background: #eef7e9; }
+.choice:has(input:focus-visible) { outline: 3px solid var(--gold); }
+.score-card h1 { font-size: 2.4rem; }
+.big-stars .stars { font-size: 3rem; }
+.results { list-style: none; padding: 0; }
+.result { background: #fff; border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; border-left: 8px solid var(--green); box-shadow: var(--shadow); }
+.result.wrong { border-left-color: var(--red); }
+.result p { margin-bottom: 6px; }
