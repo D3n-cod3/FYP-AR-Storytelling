@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "_forms.html" import field %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="card form">
+  <h1>Log in</h1>
+  <form method="post" novalidate>
+    {{ form.csrf_token }}
+    {{ field(form.username, autocomplete="username", autocapitalize="none") }}
+    {{ field(form.password, autocomplete="current-password") }}
+    <button class="btn" type="submit">Log in</button>
+  </form>
+  <p class="small muted" style="margin-top:16px">
+    New here? <a href="{{ url_for('auth.register_pupil') }}">I'm a pupil</a> ·
+    <a href="{{ url_for('auth.register_teacher') }}">I'm a teacher</a>
+  </p>
+</div>
+{% endblock %}

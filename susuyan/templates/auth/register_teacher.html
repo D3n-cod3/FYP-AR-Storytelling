@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "_forms.html" import field %}
+{% block title %}Teacher sign up{% endblock %}
+{% block content %}
+<div class="card form">
+  <h1>Teacher sign up</h1>
+  <form method="post" novalidate>
+    {{ form.csrf_token }}
+    {{ field(form.display_name) }}
+    {{ field(form.username, autocapitalize="none") }}
+    {{ field(form.email, type="email") }}
+    {{ field(form.password, hint="At least 8 characters.") }}
+    {{ field(form.confirm) }}
+    <button class="btn" type="submit">Create teacher account</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "_forms.html" import post_button %}
+{% block title %}{{ school_class.name }}{% endblock %}
+{% block content %}
+<div class="section-head">
+  <div>
+    <a href="{{ url_for('classes.list_classes') }}" class="small">← All classes</a>
+    <h1>{{ school_class.name }}</h1>
+    <p>Join code: <strong style="font-size:1.4rem;letter-spacing:3px">{{ school_class.join_code }}</strong></p>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Pupils</h2>
+  <p class="small muted">
+    New pupils start as <span class="pill">Waiting for consent</span>. Press <strong>Consent received</strong>
+    once you have their parent's signed consent form. Nothing a pupil does is saved until then.
+  </p>
+  {% if school_class.pupils %}
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Name</th><th>Username</th><th>Consent</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for p in school_class.pupils %}
+        <tr>
+          <td>{{ p.display_name }}</td>
+          <td>{{ p.username }}</td>
+          <td>
+            {% if p.consent_status == 'confirmed' %}<span class="pill pill-green">Confirmed</span>
+            {% else %}<span class="pill">Waiting for consent</span>{% endif %}
+          </td>
+          <td class="btn-row">
+            {% if p.consent_status != 'confirmed' %}
+              {{ post_button(url_for('classes.confirm_consent', class_id=school_class.id, pupil_id=p.id), 'Consent received', 'btn btn-small btn-gold') }}
+            {% endif %}
+            {{ post_button(url_for('classes.reset_password', class_id=school_class.id, pupil_id=p.id), 'Reset password', 'btn btn-small btn-ghost') }}
+            {{ post_button(url_for('classes.delete_pupil', class_id=school_class.id, pupil_id=p.id), 'Delete',
+                           'btn btn-small btn-red', confirm='Delete ' ~ p.display_name ~ ' and all their data? This cannot be undone.') }}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="muted">No pupils yet. Pupils join at <strong>{{ url_for('auth.register_pupil', _external=True) }}</strong> using the code above.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>After the study</h2>
+  <p class="small muted">Deleting the class removes every pupil in it and all of their data.</p>
+  {{ post_button(url_for('classes.delete_class', class_id=school_class.id), 'Delete this class', 'btn btn-small btn-red',
+                 confirm='Delete ' ~ school_class.name ~ ', all its pupils and all their data? This cannot be undone.') }}
+</div>
+{% endblock %}

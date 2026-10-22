@@ -530,7 +530,7 @@ def test_sus_results_split_by_audience(...)
 - Test: `tests/test_demo.py`
 
 **Interfaces:**
-- Produces: `flask --app susuyan demo`, which runs the seed, then creates (if missing) teacher `cikgu@susuyan.test` / password `cikgu1234`, class "4 Bestari" with join code `DEMO42`, 5 confirmed pupils `murid1`…`murid5` / `murid1234`, and 1 pending pupil `murid6`, with varied progress, collected terms, checkpoint attempts, one teacher quiz with attempts, 3 feedback items and 4 SUS responses. Running it a second time changes nothing. It prints the credentials.
+- Produces: `flask --app susuyan demo`, which runs the seed, then creates (if missing) teacher `cikgu@susuyan.edu.my` / password `cikgu1234`, class "4 Bestari" with join code `DEMO42`, 5 confirmed pupils `murid1`…`murid5` / `murid1234`, and 1 pending pupil `murid6`, with varied progress, collected terms, checkpoint attempts, one teacher quiz with attempts, 3 feedback items and 4 SUS responses. Running it a second time changes nothing. It prints the credentials.
 
 - [ ] **Step 1: Write failing test**
 

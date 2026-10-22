@@ -1,0 +1,24 @@
+{# Reusable form helpers: {% from "_forms.html" import field %} #}
+{% macro field(f, hint=None, type=None) -%}
+  <div class="field">
+    {{ f.label }}
+    {% if type %}{{ f(type=type, **kwargs) }}{% else %}{{ f(**kwargs) }}{% endif %}
+    {% if hint %}<div class="hint">{{ hint }}</div>{% endif %}
+    {% for error in f.errors %}<div class="error">{{ error }}</div>{% endfor %}
+  </div>
+{%- endmacro %}
+
+{% macro checkbox(f) -%}
+  <div class="field">
+    <label class="check">{{ f() }} <span>{{ f.label.text }}</span></label>
+    {% for error in f.errors %}<div class="error">{{ error }}</div>{% endfor %}
+  </div>
+{%- endmacro %}
+
+{% macro post_button(action, label, cls="btn btn-small", confirm=None) -%}
+  <form method="post" action="{{ action }}" style="display:inline"
+        {% if confirm %}onsubmit="return confirm({{ confirm|tojson|forceescape }})"{% endif %}>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="{{ cls }}" type="submit">{{ label }}</button>
+  </form>
+{%- endmacro %}

@@ -1,9 +1,26 @@
 """Landing page and the pupil / teacher home pages."""
-from flask import Blueprint, render_template
+from flask import Blueprint, redirect, render_template, url_for
+from flask_login import current_user
+
+from ..decorators import role_required
 
 bp = Blueprint("main", __name__)
 
 
 @bp.route("/")
 def landing():
+    if current_user.is_authenticated:
+        return redirect(url_for("main.teacher_home" if current_user.is_teacher else "main.pupil_home"))
     return render_template("main/landing.html")
+
+
+@bp.route("/home")
+@role_required("pupil")
+def pupil_home():
+    return render_template("main/home.html")
+
+
+@bp.route("/teacher")
+@role_required("teacher")
+def teacher_home():
+    return redirect(url_for("classes.list_classes"))

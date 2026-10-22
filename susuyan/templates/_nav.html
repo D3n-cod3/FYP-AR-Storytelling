@@ -1,2 +1,18 @@
 <nav class="nav" aria-label="Main">
+  {% if current_user.is_authenticated %}
+    {% if current_user.is_teacher %}
+      <a href="{{ url_for('classes.list_classes') }}">Classes</a>
+    {% else %}
+      <a href="{{ url_for('main.pupil_home') }}">My Journey</a>
+    {% endif %}
+    <a href="{{ url_for('auth.profile') }}" title="My profile">
+      <img class="avatar" src="{{ url_for('static', filename='img/avatars/' ~ current_user.avatar ~ '.svg') }}" alt="My profile">
+    </a>
+    <form method="post" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="linklike" type="submit">Log out</button>
+    </form>
+  {% else %}
+    <a href="{{ url_for('auth.login') }}">Log in</a>
+  {% endif %}
 </nav>

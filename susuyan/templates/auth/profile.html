@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_forms.html" import field %}
+{% block title %}My profile{% endblock %}
+{% block content %}
+<div class="card form">
+  <h1>My profile</h1>
+  <p class="muted">
+    Username: <strong>{{ current_user.username }}</strong>
+    {% if current_user.is_pupil and current_user.school_class %}
+      · Class: <strong>{{ current_user.school_class.name }}</strong>
+    {% endif %}
+  </p>
+  <form method="post" novalidate>
+    {{ form.csrf_token }}
+    {{ field(form.display_name) }}
+    <div class="field">
+      <label>Picture</label>
+      <div class="avatar-picker">
+        {% for a in avatars %}
+          <label>
+            <input type="radio" name="avatar" value="{{ a }}" {% if form.avatar.data == a %}checked{% endif %}>
+            <img src="{{ url_for('static', filename='img/avatars/' ~ a ~ '.svg') }}" alt="Picture {{ loop.index }}">
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+    <h3>Change password</h3>
+    {{ field(form.current_password) }}
+    {{ field(form.new_password, hint="Leave empty to keep your password.") }}
+    <button class="btn" type="submit">Save</button>
+  </form>
+  {% if current_user.is_teacher %}
+    <p class="small muted" style="margin-top:16px">Your classes: {{ current_user.classes|map(attribute='name')|join(', ') or 'none yet' }}</p>
+  {% endif %}
+</div>
+{% endblock %}

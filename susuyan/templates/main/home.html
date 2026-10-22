@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}My Journey{% endblock %}
+{% block content %}
+<h1>Hello, {{ current_user.display_name }}!</h1>
+{% if not current_user.can_be_tracked %}
+  <div class="flash">Your teacher will turn on progress saving soon. You can still read and explore!</div>
+{% endif %}
+{% endblock %}

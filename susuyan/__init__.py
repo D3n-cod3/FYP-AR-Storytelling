@@ -35,9 +35,10 @@ def create_app(config_class=Config):
     def load_user(user_id):
         return db.session.get(models.User, int(user_id))
 
-    from .blueprints import main
+    from .blueprints import auth, classes, main
 
-    app.register_blueprint(main.bp)
+    for blueprint in (main.bp, auth.bp, classes.bp):
+        app.register_blueprint(blueprint)
 
     with app.app_context():
         db.create_all()

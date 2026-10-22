@@ -1,0 +1,26 @@
+"""Class join codes and temporary passwords."""
+import secrets
+
+# No 0/O or 1/I, so children don't mix them up when typing.
+JOIN_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+
+def generate_join_code():
+    """Return a new 6-character join code not used by any existing class."""
+    from ..models import SchoolClass
+
+    while True:
+        code = "".join(secrets.choice(JOIN_CODE_ALPHABET) for _ in range(6))
+        if not SchoolClass.query.filter_by(join_code=code).first():
+            return code
+
+
+def normalise_join_code(raw):
+    """Pupils may type the code in lowercase or with spaces: ' kdn4a7 ' -> 'KDN4A7'."""
+    return (raw or "").strip().upper()
+
+
+def generate_temp_password():
+    """An 8-character password a teacher can read out to a pupil."""
+    alphabet = "abcdefghjkmnpqrstuvwxyz23456789"
+    return "".join(secrets.choice(alphabet) for _ in range(8))

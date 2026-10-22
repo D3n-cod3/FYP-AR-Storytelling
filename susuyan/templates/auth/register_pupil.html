@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_forms.html" import field, checkbox %}
+{% block title %}Join as a pupil{% endblock %}
+{% block content %}
+<div class="card form">
+  <h1>Join Susuyan</h1>
+  <p class="muted">Ask your teacher for your class code.</p>
+  <form method="post" novalidate>
+    {{ form.csrf_token }}
+    {{ field(form.join_code, autocapitalize="characters", autocomplete="off") }}
+    {{ field(form.display_name, hint="Only your first name or a nickname, please.") }}
+    {{ field(form.username, hint="Letters and numbers only. You will use this to log in.", autocapitalize="none") }}
+    {{ field(form.password, hint="At least 8 letters or numbers.") }}
+    {{ field(form.confirm) }}
+    {{ checkbox(form.assent) }}
+    <button class="btn" type="submit">Join my class</button>
+  </form>
+</div>
+{% endblock %}
