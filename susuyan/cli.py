@@ -12,3 +12,11 @@ def register_cli(app):
         counts = load_content(current_app.config["CONTENT_DIR"])
         for kind, n in counts.items():
             click.echo(f"{kind}: {n}")
+
+    @app.cli.command("demo")
+    def demo_command():
+        """Load the content, then create demo accounts with sample progress (safe to run twice)."""
+        from .services.demo import create_demo_data
+
+        load_content(current_app.config["CONTENT_DIR"])
+        click.echo(create_demo_data())

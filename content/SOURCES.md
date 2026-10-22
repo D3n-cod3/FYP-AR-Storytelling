@@ -43,6 +43,7 @@ Each of these needs a spelling and meaning check by a fluent speaker or a publis
 | nunuk | Confirm it means banyan tree; Nunuk Ragang link |
 | sogit | Confirm the meaning (customary offering / compensation to restore harmony) |
 | tapai | Labelled as an adult drink, which is appropriate for pupils |
+| Kopivosian | Greeting used on the landing page; confirm spelling and usage |
 
 ## Still missing (needs a human)
 
