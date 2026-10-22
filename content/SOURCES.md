@@ -51,3 +51,22 @@ Each of these needs a spelling and meaning check by a fluent speaker or a publis
 - [ ] **KadazanDusun narration recordings.** Upload them on the teacher's Narration page.
 - [ ] **Bahasa Melayu proofreading** of the story texts and quiz questions.
 - [ ] **Real illustrations.** The pictures in `images/` are placeholders made by `tools/make_placeholder_art.py`. Replace a file with real artwork of the same name, or point the JSON at a new file.
+
+## Illustrations: costume references
+
+The character art (`tools/make_placeholder_art.py`) follows these published descriptions of KadazanDusun dress:
+
+- **Kadazan Penampang women (sinuangga):**
+  - Black velvet or cotton blouse with gold trim at the neck, arms and seams, and a row of gold-plated buttons.
+  - Black wrap skirt (tapi).
+  - Silver-dollar belt (himpogot) and brass-ring belt (tangkong).
+  - Sources: [MySabah.com, "10 Most Beautiful Traditional Costumes of Sabah"](https://www.mysabah.com/wordpress/10-most-beautiful-traditional-costumes-of-sabah/); [Sabah Guide, "Sinuangga & Kadazan Costume"](https://sabahguide.com/kaamatan/traditional-costume/), citing Borneo Post (2016) and Bernama (2025).
+- **Men:**
+  - Black jacket and trousers.
+  - **Siga:** a woven square head-cloth folded into the shape of the peak of Mount Kinabalu (MySabah.com).
+- **Unduk Ngadau:**
+  - A crown with feather and paddy-inspired ornaments (Visit Borneo, Kaamatan crowns).
+- **Bobohizan:**
+  - Drawn with a red head-cloth and bead strings. This is **a simplified design choice, not from a source**. Please check it with a cultural expert.
+
+The drawings are simplified cartoons for children. Costumes differ between districts (Penampang, Papar, Tambunan, Kota Belud and others).

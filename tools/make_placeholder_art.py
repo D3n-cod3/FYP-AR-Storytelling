@@ -1,302 +1,523 @@
-"""Generate the placeholder SVG illustrations in content/images/.
+"""Generate Susuyan's illustrations: story pages, covers, term icons, avatars and the landing hero.
 
-These are simple, consistent placeholder pictures. Replace any file with real
-artwork of the same name (SVG or change the JSON to point at a PNG/JPG) later.
+Characters are drawn in a friendly "chibi" picture-book style (big heads, big eyes) wearing
+KadazanDusun traditional dress, based on published descriptions (MySabah.com, Borneo Post,
+Sabah Guide):
+  * women: black sinuangga blouse with gold trim and a row of gold buttons, black wrap skirt
+    (tapi) with woven bands, silver-coin belt (himpogot) and brass-ring belt (tangkong);
+  * men: black jacket with gold trim, red sash, and the siga head-cloth folded into a peak
+    like Mount Kinabalu;
+  * Unduk Ngadau: tall crown with feathers and paddy-gold ornaments;
+  * Bobohizan (ritual specialist): red head-cloth and bead strings.
 
+These are still placeholders for a real illustrator, but consistent and child-friendly.
 Run:  python tools/make_placeholder_art.py
 """
+import math
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parent.parent / "content" / "images"
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "content" / "images"
+STATIC = ROOT / "susuyan" / "static" / "img"
 
-BLACK, GOLD, RED, GREEN, DGREEN, YELLOW = "#1b1b1b", "#d4a017", "#b22222", "#4f8a3c", "#3a6a2b", "#f6d36b"
-SKIN = ["#c98e5d", "#a8714a", "#e0aa7c", "#8d5a3b"]
+# palette
+INK = "#2b2233"          # outline colour for the picture-book look
+VELVET = "#1f1d24"       # sinuangga black velvet
+VELVET_HI = "#3a3642"
+GOLD = "#f2b705"
+GOLD_DK = "#c98f00"
+RED = "#e2363f"
+RED_DK = "#a8202a"
+SILVER = "#dfe5ec"
+PADDY = "#3e9b4f"
+PADDY_LT = "#7cc46a"
+FOREST = "#1f5135"
+SKY = "#8fd3f4"
+SUNNY = "#ffd84d"
+CHEEK = "#ff8a8a"
+SKINS = ["#f1c197", "#d9a074", "#c68a5e", "#b07650"]
+HAIR = "#2a1d17"
+
+O = f'stroke="{INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"'
+O2 = f'stroke="{INK}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"'
 
 
 def svg(*parts, w=800, h=600):
-    body = "\n".join(parts)
+    body = "\n".join(p for p in parts if p)
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}">\n{body}\n</svg>\n'
 
 
-# ---------------------------------------------------------------- backgrounds
-def sky(top="#9fd3f0", bottom="#fff4d6"):
-    return (f'<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{top}"/>'
-            f'<stop offset="1" stop-color="{bottom}"/></linearGradient></defs><rect width="800" height="600" fill="url(#sky)"/>')
+def g(content, x=0, y=0, s=1.0, flip=False):
+    sx = -s if flip else s
+    return f'<g transform="translate({x:.1f} {y:.1f}) scale({sx} {s})">{content}</g>'
 
 
-def night_sky():
-    stars = "".join(f'<circle cx="{x}" cy="{y}" r="2" fill="#fff"/>' for x, y in
-                    [(80, 60), (160, 120), (260, 50), (380, 90), (470, 40), (560, 110), (650, 70), (720, 140), (330, 160)])
-    return sky("#1d2550", "#4b3f72") + stars + '<circle cx="640" cy="110" r="38" fill="#f8f1c8"/>'
+# ================================================================ backgrounds
+def sky(top=SKY, bottom="#e9f8ff", gid="sky", w=800, h=600):
+    return (f'<defs><linearGradient id="{gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{top}"/>'
+            f'<stop offset="1" stop-color="{bottom}"/></linearGradient></defs><rect width="{w}" height="{h}" fill="url(#{gid})"/>')
 
 
-def sun(x=660, y=110, r=46):
-    return f'<circle cx="{x}" cy="{y}" r="{r + 14}" fill="{YELLOW}" opacity=".35"/><circle cx="{x}" cy="{y}" r="{r}" fill="{YELLOW}"/>'
+def night_sky(w=800):
+    stars = "".join(
+        f'<path d="M{x} {y - 6} L{x + 2} {y - 2} L{x + 6} {y} L{x + 2} {y + 2} L{x} {y + 6} L{x - 2} {y + 2} L{x - 6} {y} L{x - 2} {y - 2}Z" fill="#fff6c9"/>'
+        for x, y in [(80, 60), (160, 130), (260, 50), (380, 100), (470, 40), (560, 120), (690, 160), (330, 170), (120, 220)])
+    return sky("#24275e", "#6a4f8f") + stars + f'<circle cx="640" cy="100" r="40" fill="#fff3c4" {O2}/><circle cx="626" cy="92" r="8" fill="#f2e3a8"/>'
+
+
+def sun(x=670, y=105, r=44, rays=True):
+    ray = ""
+    if rays:
+        ray = "".join(
+            f'<path d="M{x + math.cos(a) * (r + 12):.0f} {y + math.sin(a) * (r + 12):.0f} L{x + math.cos(a) * (r + 30):.0f} {y + math.sin(a) * (r + 30):.0f}" stroke="{GOLD}" stroke-width="7" stroke-linecap="round"/>'
+            for a in [i * math.pi / 6 for i in range(12)])
+    face = (f'<circle cx="{x - 14}" cy="{y - 4}" r="4" fill="{INK}"/><circle cx="{x + 14}" cy="{y - 4}" r="4" fill="{INK}"/>'
+            f'<path d="M{x - 12} {y + 12} Q{x} {y + 22} {x + 12} {y + 12}" fill="none" {O}/>'
+            f'<circle cx="{x - 24}" cy="{y + 8}" r="6" fill="{CHEEK}" opacity=".6"/><circle cx="{x + 24}" cy="{y + 8}" r="6" fill="{CHEEK}" opacity=".6"/>')
+    return ray + f'<circle cx="{x}" cy="{y}" r="{r}" fill="{SUNNY}" {O}/>' + face
 
 
 def cloud(x, y, s=1.0):
-    return (f'<g transform="translate({x} {y}) scale({s})" fill="#fff" opacity=".9">'
-            '<ellipse cx="0" cy="0" rx="50" ry="22"/><ellipse cx="35" cy="-12" rx="34" ry="24"/><ellipse cx="-30" cy="-6" rx="28" ry="18"/></g>')
+    return g(f'<path d="M-62 14 Q-70 -14 -40 -14 Q-36 -40 -6 -36 Q14 -56 38 -34 Q70 -36 66 -6 Q84 10 60 18 Z" fill="#fff" {O2}/>', x, y, s)
 
 
-def ground(color=GREEN, y=430):
-    return f'<path d="M0 {y} Q200 {y - 30} 400 {y} T800 {y} V600 H0Z" fill="{color}"/>'
+def hills(c1="#9ed98a", c2="#6fbf63", y=380):
+    return (f'<path d="M0 {y} Q140 {y - 90} 300 {y - 20} Q420 {y - 80} 560 {y - 10} Q680 {y - 70} 800 {y - 30} V600 H0Z" fill="{c1}"/>'
+            f'<path d="M0 {y + 50} Q180 {y - 10} 360 {y + 40} Q560 {y - 20} 800 {y + 30} V600 H0Z" fill="{c2}"/>')
 
 
-def hills(color="#6aa556"):
-    return f'<path d="M0 400 Q120 300 260 380 Q380 290 520 370 Q650 300 800 360 V600 H0Z" fill="{color}"/>'
+def ground(color="#7cc46a", y=440):
+    return f'<path d="M0 {y} Q200 {y - 24} 400 {y} T800 {y} V600 H0Z" fill="{color}"/><path d="M0 {y} Q200 {y - 24} 400 {y} T800 {y}" fill="none" stroke="{FOREST}" stroke-width="3" opacity=".25"/>'
 
 
-def kinabalu_mountain(x=400, base=440, scale=1.0, color="#5b6b7a", snow=True):
-    pts = [(-300, 0), (-200, -140), (-150, -190), (-110, -170), (-70, -250), (-40, -215), (-10, -280), (20, -230),
-           (50, -265), (80, -205), (130, -235), (170, -150), (300, 0)]
+def terraces(y=430, golden=False, pid="terr"):
+    """Curved rice terraces with paddy tufts (pattern keeps the file small)."""
+    tuft = GOLD if golden else "#2f7d3c"
+    band = ["#e9c95a", "#d9b347"] if golden else ["#8fd06f", "#77bf5c"]
+    pat = (f'<defs><pattern id="{pid}" width="34" height="22" patternUnits="userSpaceOnUse">'
+           f'<path d="M17 20 q-5 -12 -10 -15 M17 20 q1 -15 3 -18 M17 20 q7 -10 12 -13" stroke="{tuft}" stroke-width="2.5" fill="none" stroke-linecap="round"/></pattern></defs>')
+    rows = []
+    for i, yy in enumerate(range(y, 620, 46)):
+        d = f"M-20 {yy} Q200 {yy - 22} 400 {yy} T820 {yy} V620 H-20Z"
+        rows.append(f'<path d="{d}" fill="{band[i % 2]}"/><path d="{d}" fill="url(#{pid})"/>'
+                    f'<path d="M-20 {yy} Q200 {yy - 22} 400 {yy} T820 {yy}" fill="none" stroke="#5b8f3a" stroke-width="3" opacity=".5"/>')
+    return pat + "".join(rows)
+
+
+def kinabalu(x=400, base=440, scale=1.0, color="#6d7fa0", snow=True):
+    pts = [(-300, 0), (-210, -120), (-160, -175), (-120, -160), (-80, -245), (-50, -205), (-20, -280), (12, -228),
+           (45, -268), (80, -200), (128, -232), (176, -140), (300, 0)]
     d = "M" + " L".join(f"{x + px * scale:.0f} {base + py * scale:.0f}" for px, py in pts) + "Z"
-    out = f'<path d="{d}" fill="{color}"/>'
+    facet = [(-20, -280), (12, -228), (0, -120), (-60, 0), (-140, 0), (-80, -150)]
+    f = "M" + " L".join(f"{x + px * scale:.0f} {base + py * scale:.0f}" for px, py in facet) + "Z"
+    out = f'<path d="{d}" fill="{color}" {O}/><path d="{f}" fill="#fff" opacity=".12"/>'
     if snow:
-        cap = [(-80, -232), (-70, -250), (-40, -215), (-10, -280), (20, -230), (50, -265), (80, -205), (60, -200),
-               (20, -215), (-10, -255), (-40, -200)]
-        out += '<path d="M' + " L".join(f"{x + px * scale:.0f} {base + py * scale:.0f}" for px, py in cap) + 'Z" fill="#dfe6ee"/>'
+        cap = [(-92, -225), (-80, -245), (-50, -205), (-20, -280), (12, -228), (45, -268), (80, -200), (62, -195),
+               (30, -222), (8, -205), (-20, -248), (-50, -190), (-74, -215)]
+        out += '<path d="M' + " L".join(f"{x + px * scale:.0f} {base + py * scale:.0f}" for px, py in cap) + f'Z" fill="#fff" {O2}/>'
     return out
 
 
 def sea(y=420):
-    waves = "".join(f'<path d="M{x} {y + 40} q15 -10 30 0" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>'
-                    for x in range(20, 800, 90))
-    return f'<rect y="{y}" width="800" height="{600 - y}" fill="#3b86b8"/>' + waves
+    waves = "".join(f'<path d="M{x} {y + 34} q14 -10 28 0 t28 0" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/>'
+                    for x in range(10, 800, 110))
+    waves2 = "".join(f'<path d="M{x} {y + 90} q14 -10 28 0 t28 0" stroke="#fff" stroke-width="3" fill="none" opacity=".6"/>'
+                     for x in range(60, 800, 120))
+    return f'<rect y="{y}" width="800" height="{600 - y}" fill="#3aa0d8"/><path d="M0 {y} H800" stroke="{INK}" stroke-width="3"/>' + waves + waves2
 
 
-def paddy(y=440, color="#7cbf4f", golden=False):
-    """A paddy field drawn with a repeating pattern of rice tufts (keeps the files small)."""
-    c = YELLOW if golden else color
-    pid = "paddy-gold" if golden else "paddy-green"
-    tuft = (f'<path d="M20 26 q-6 -18 -12 -22 M20 26 q2 -24 4 -28 M20 26 q8 -16 14 -20" stroke="{c}" '
-            'stroke-width="3" fill="none" stroke-linecap="round"/>')
-    return (f'<defs><pattern id="{pid}" width="40" height="28" patternUnits="userSpaceOnUse">{tuft}</pattern></defs>'
-            f'<rect y="{y}" width="800" height="{600 - y}" fill="#8fb36a"/>'
-            f'<rect y="{y}" width="800" height="{600 - y}" fill="url(#{pid})"/>')
-
-
-def house(x, y, s=1.0):
-    return (f'<g transform="translate({x} {y}) scale({s})">'
-            '<rect x="-70" y="0" width="140" height="70" fill="#a0703c"/>'
-            '<path d="M-90 5 L0 -60 L90 5Z" fill="#7a5a2c"/><path d="M-90 5 L0 -60 L90 5" stroke="#5e4320" stroke-width="4" fill="none"/>'
-            '<rect x="-15" y="20" width="30" height="50" fill="#5e4320"/>'
-            '<rect x="-62" y="70" width="8" height="40" fill="#5e4320"/><rect x="54" y="70" width="8" height="40" fill="#5e4320"/>'
-            '<rect x="-4" y="70" width="8" height="40" fill="#5e4320"/></g>')
+def longhouse(x, y, s=1.0):
+    """A bamboo house on stilts with a thatched roof."""
+    stilts = "".join(f'<rect x="{px}" y="40" width="10" height="56" fill="#8a5a32" {O2}/>' for px in (-80, -30, 20, 70))
+    slats = "".join(f'<path d="M{px} -12 V40" stroke="#b07a42" stroke-width="2"/>' for px in range(-84, 90, 14))
+    return g(f'{stilts}<rect x="-95" y="-14" width="190" height="56" rx="4" fill="#d9a35b" {O}/>{slats}'
+             f'<path d="M-118 -10 L0 -96 L118 -10 Z" fill="#c9923d" {O}/>'
+             f'<path d="M-100 -22 L0 -86 L100 -22" fill="none" stroke="#a87428" stroke-width="3"/>'
+             f'<path d="M-80 -36 L0 -76 L80 -36" fill="none" stroke="#a87428" stroke-width="3"/>'
+             f'<rect x="-16" y="4" width="32" height="38" fill="#6b4423" {O2}/>'
+             f'<rect x="38" y="2" width="30" height="20" fill="#6b4423" {O2}/>'
+             f'<path d="M-30 96 L-14 42 M-38 82 h20 M-34 66 h18" stroke="#8a5a32" stroke-width="5" stroke-linecap="round"/>', x, y, s)
 
 
 def tree(x, y, s=1.0, nunuk=False):
     if nunuk:
-        roots = "".join(f'<path d="M{dx} -40 q{dx // 6} 30 {dx // 3} 70" stroke="#6b4a2b" stroke-width="5" fill="none"/>'
-                        for dx in (-70, -40, 40, 70))
-        return (f'<g transform="translate({x} {y}) scale({s})"><rect x="-22" y="-60" width="44" height="90" fill="#6b4a2b"/>{roots}'
-                '<ellipse cx="0" cy="-110" rx="130" ry="80" fill="#2f6a2b"/><ellipse cx="-60" cy="-130" rx="70" ry="50" fill="#3a7d33"/>'
-                '<ellipse cx="60" cy="-125" rx="70" ry="50" fill="#3a7d33"/></g>')
-    return (f'<g transform="translate({x} {y}) scale({s})"><rect x="-8" y="-40" width="16" height="50" fill="#6b4a2b"/>'
-            '<circle cx="0" cy="-60" r="40" fill="#3a7d33"/></g>')
+        roots = "".join(f'<path d="M{dx} -50 q{dx // 4} 30 {dx // 2} 80" stroke="#7a4f2c" stroke-width="7" fill="none" stroke-linecap="round"/>'
+                        for dx in (-80, -50, 50, 80))
+        return g(f'<rect x="-26" y="-70" width="52" height="100" rx="10" fill="#8a5a32" {O}/>{roots}'
+                 f'<ellipse cx="0" cy="-130" rx="140" ry="78" fill="#2f7d3c" {O}/>'
+                 f'<ellipse cx="-70" cy="-150" rx="70" ry="48" fill="#3e9b4f" {O2}/><ellipse cx="66" cy="-146" rx="72" ry="48" fill="#3e9b4f" {O2}/>'
+                 f'<ellipse cx="0" cy="-176" rx="68" ry="40" fill="#5cb85c" {O2}/>', x, y, s)
+    return g(f'<rect x="-9" y="-46" width="18" height="56" rx="6" fill="#8a5a32" {O2}/>'
+             f'<circle cx="0" cy="-74" r="44" fill="#3e9b4f" {O}/><circle cx="-16" cy="-86" r="16" fill="#5cb85c"/>', x, y, s)
+
+
+def palm(x, y, s=1.0):
+    leaves = "".join(f'<path d="M0 -150 q{dx} {dy} {dx * 2} {dy * 2 + 30}" stroke="#3e9b4f" stroke-width="16" fill="none" stroke-linecap="round"/>'
+                     for dx, dy in [(-50, -10), (50, -10), (-30, 20), (34, 18), (0, -30)])
+    return g(f'<path d="M-6 0 Q-14 -80 0 -150 L10 -150 Q-2 -80 8 0Z" fill="#9c6b3c" {O2}/>{leaves}'
+             f'<circle cx="-6" cy="-142" r="8" fill="#8a5a32" {O2}/><circle cx="8" cy="-140" r="8" fill="#8a5a32" {O2}/>', x, y, s)
 
 
 def ship(x, y, s=1.0):
-    return (f'<g transform="translate({x} {y}) scale({s})">'
-            '<path d="M-110 0 H110 L80 40 H-80Z" fill="#7a3b1c"/><rect x="-4" y="-130" width="8" height="130" fill="#5e4320"/>'
-            '<path d="M6 -125 Q80 -80 6 -20Z" fill="#f2e6c9"/><path d="M-6 -110 Q-60 -70 -6 -30Z" fill="#e8d6ae"/>'
-            f'<path d="M4 -130 l26 8 -26 8z" fill="{RED}"/></g>')
+    return g(f'<path d="M-120 0 H120 L88 46 H-88Z" fill="#a0522d" {O}/><path d="M-100 16 H100" stroke="{GOLD}" stroke-width="5"/>'
+             f'<rect x="-5" y="-140" width="10" height="140" fill="#6b4423" {O2}/>'
+             f'<path d="M8 -130 Q96 -80 8 -20Z" fill="#fdf2d0" {O}/><path d="M-8 -116 Q-70 -70 -8 -30Z" fill="#f4e2b4" {O}/>'
+             f'<path d="M5 -140 l30 10 -30 10z" fill="{RED}" {O2}/>', x, y, s)
 
 
-# ---------------------------------------------------------------- people
-def person(x, y, s=1.0, skin=SKIN[0], outfit=BLACK, trim=GOLD, hair=BLACK, long_hair=False,
-           headwear=None, arms="down", basket=False, eyes="open"):
-    """A simple standing figure; (x, y) is where the feet touch the ground."""
-    arm_paths = {
-        "down": "M-26 -110 q-14 30 -10 60 M26 -110 q14 30 10 60",
-        "up": "M-26 -110 q-30 -20 -40 -55 M26 -110 q30 -20 40 -55",
-        "out": "M-26 -110 q-40 0 -70 -10 M26 -110 q40 0 70 -10",
-        "hug": "M-26 -110 q20 20 40 15 M26 -110 q-20 20 -40 15",
-    }[arms]
-    hair_shape = (f'<path d="M-24 -170 q0 -32 24 -32 q24 0 24 32 v{55 if long_hair else 6} h-8 v-30 q-16 -14 -32 0 v30 h-8z" fill="{hair}"/>'
-                  if hair else "")
-    hat = ""
-    if headwear == "siga":
-        hat = (f'<path d="M-26 -178 q26 -28 52 0z" fill="{RED}"/><path d="M-26 -178 h52" stroke="{GOLD}" stroke-width="4"/>'
-               f'<path d="M20 -190 l16 -12 -4 18z" fill="{RED}"/>')
-    elif headwear == "crown":
-        hat = f'<path d="M-24 -190 l8 -20 8 14 8 -18 8 18 8 -14 8 20z" fill="{GOLD}"/>'
-    elif headwear == "topknot":
-        hat = f'<circle cx="0" cy="-205" r="10" fill="{hair}"/><rect x="-6" y="-214" width="12" height="6" fill="{GOLD}"/>'
-    elif headwear == "priestess":
-        hat = f'<path d="M-28 -182 h56 l-8 -16 h-40z" fill="{GOLD}"/><path d="M-22 -198 l-8 -22 M22 -198 l8 -22 M0 -198 v-26" stroke="{RED}" stroke-width="4"/>'
-    eye = ('<path d="M-9 -168 q4 3 8 0 M3 -168 q4 3 8 0" stroke="#1b1b1b" stroke-width="2" fill="none"/>' if eyes == "closed"
-           else '<circle cx="-7" cy="-168" r="2.5" fill="#1b1b1b"/><circle cx="7" cy="-168" r="2.5" fill="#1b1b1b"/>')
-    wakid = (f'<path d="M-46 -150 h30 l-4 90 h-22z" fill="#c9a061" stroke="#8a6a32" stroke-width="3"/>'
-             '<path d="M-44 -130 h26 M-42 -105 h22 M-40 -80 h20" stroke="#8a6a32" stroke-width="2"/>' if basket else "")
-    return (f'<g transform="translate({x} {y}) scale({s})">{wakid}'
-            f'<path d="M-28 -120 h56 l14 120 h-84z" fill="{outfit}"/>'
-            f'<path d="M-42 -6 h84" stroke="{trim}" stroke-width="6"/><path d="M-28 -120 l28 30 28 -30" stroke="{trim}" stroke-width="4" fill="none"/>'
-            f'<path d="{arm_paths}" stroke="{skin}" stroke-width="10" fill="none" stroke-linecap="round"/>'
-            f'<rect x="-6" y="-140" width="12" height="22" fill="{skin}"/>'
-            f'{hair_shape}<circle cx="0" cy="-165" r="22" fill="{skin}"/>{hat}{eye}'
-            '<path d="M-6 -156 q6 5 12 0" stroke="#1b1b1b" stroke-width="2" fill="none"/></g>')
+def sparkles(points, color=SUNNY):
+    return "".join(
+        f'<path d="M{x} {y - 14} Q{x + 2} {y - 2} {x + 14} {y} Q{x + 2} {y + 2} {x} {y + 14} Q{x - 2} {y + 2} {x - 14} {y} Q{x - 2} {y - 2} {x} {y - 14}Z" fill="{color}" {O2}/>'
+        for x, y in points)
 
 
-def huminodun(x, y, s=1.0, **kw):
-    return person(x, y, s, skin=SKIN[2], outfit=BLACK, trim=GOLD, long_hair=True, **kw)
-
-
-def kinoingan(x, y, s=1.0, **kw):
-    return person(x, y, s, skin=SKIN[1], outfit=BLACK, trim=RED, **{"headwear": "siga", **kw})
-
-
-def suminundu(x, y, s=1.0, **kw):
-    return person(x, y, s, skin=SKIN[0], outfit="#3b2a4a", trim=GOLD, long_hair=True, **kw)
-
-
-def widow(x, y, s=1.0, **kw):
-    return person(x, y, s, skin=SKIN[0], outfit=BLACK, trim=GOLD, long_hair=True, **kw)
-
-
-def prince(x, y, s=1.0, **kw):
-    return person(x, y, s, skin=SKIN[2], outfit="#2f5f9f", trim=GOLD, **{"headwear": "topknot", **kw})
-
-
-def villager(x, y, s=1.0, i=0, **kw):
-    return person(x, y, s, skin=SKIN[i % 4], outfit=[BLACK, "#5a3b22", "#3b2a4a", BLACK][i % 4],
-                  trim=[GOLD, RED, GOLD, RED][i % 4], long_hair=i % 2 == 1, **kw)
-
-
-# ---------------------------------------------------------------- objects
+# ================================================================ objects
 def gong(x, y, s=1.0):
-    return (f'<g transform="translate({x} {y}) scale({s})"><path d="M-40 -90 h80" stroke="#5e4320" stroke-width="6"/>'
-            '<path d="M-30 -90 v20 M30 -90 v20" stroke="#5e4320" stroke-width="3"/>'
-            f'<circle cx="0" cy="-30" r="42" fill="{GOLD}" stroke="#9c7608" stroke-width="5"/><circle cx="0" cy="-30" r="12" fill="#e9c24a"/></g>')
+    return g(f'<path d="M-50 -100 H50" stroke="#6b4423" stroke-width="8" stroke-linecap="round"/>'
+             f'<path d="M-34 -100 v24 M34 -100 v24" stroke="#6b4423" stroke-width="3"/>'
+             f'<circle cx="0" cy="-34" r="48" fill="{GOLD}" {O}/><circle cx="0" cy="-34" r="34" fill="none" stroke="{GOLD_DK}" stroke-width="3"/>'
+             f'<circle cx="0" cy="-34" r="14" fill="#ffe27a" {O2}/>', x, y, s)
 
 
 def jar(x, y, s=1.0):
-    return (f'<g transform="translate({x} {y}) scale({s})"><path d="M-30 -110 h60 q36 30 30 80 q-6 30 -60 30 q-54 0 -60 -30 q-6 -50 30 -80z" fill="#6b3b22"/>'
-            f'<rect x="-26" y="-122" width="52" height="14" fill="#4a2814"/><path d="M-50 -60 h100" stroke="{GOLD}" stroke-width="4"/>'
-            '<path d="M20 -122 q30 -40 60 -60" stroke="#c9a061" stroke-width="5" fill="none"/></g>')
+    return g(f'<path d="M-30 -112 h60 q38 30 32 82 q-6 30 -62 30 q-56 0 -62 -30 q-6 -52 32 -82z" fill="#8b4a2b" {O}/>'
+             f'<rect x="-26" y="-126" width="52" height="16" rx="4" fill="#5e2f18" {O2}/>'
+             f'<path d="M-52 -62 h104" stroke="{GOLD}" stroke-width="6"/><path d="M-50 -46 h100" stroke="{RED}" stroke-width="4"/>'
+             f'<path d="M20 -124 q30 -40 62 -62" stroke="#d9b36a" stroke-width="6" fill="none" stroke-linecap="round"/>', x, y, s)
 
 
 def sompoton(x, y, s=1.0):
-    pipes = "".join(f'<rect x="{-24 + i * 9}" y="-150" width="8" height="{90 + (i % 3) * 18}" fill="#c9b36a" stroke="#8a7a3a"/>' for i in range(6))
-    return (f'<g transform="translate({x} {y}) scale({s})">{pipes}'
-            '<ellipse cx="0" cy="-30" rx="38" ry="34" fill="#a0703c"/><path d="M0 4 q10 30 0 50" stroke="#a0703c" stroke-width="12" fill="none"/></g>')
+    pipes = "".join(f'<rect x="{-26 + i * 9}" y="{-154 + (i % 3) * 8}" width="8" height="{96 + (i % 3) * 16}" rx="3" fill="#e2c97a" {O2}/>' for i in range(6))
+    return g(f'{pipes}<ellipse cx="0" cy="-30" rx="40" ry="34" fill="#b07a42" {O}/>'
+             f'<path d="M0 4 q10 30 0 52" stroke="#b07a42" stroke-width="14" fill="none" stroke-linecap="round"/>', x, y, s)
 
 
 def rice_stalk(x, y, s=1.0):
-    grains = "".join(f'<ellipse cx="{10 + (i % 2) * 8}" cy="{-150 + i * 10}" rx="5" ry="8" fill="{GOLD}"/>' for i in range(9))
-    return (f'<g transform="translate({x} {y}) scale({s})"><path d="M0 0 q0 -100 14 -160" stroke="{DGREEN}" stroke-width="5" fill="none"/>'
-            f'<path d="M0 -40 q-40 -20 -50 -60 M0 -70 q36 -20 44 -60" stroke="{GREEN}" stroke-width="6" fill="none"/>{grains}</g>')
+    grains = "".join(f'<ellipse cx="{12 + (i % 2) * 10}" cy="{-150 + i * 11}" rx="6" ry="9" fill="{GOLD}" {O2}/>' for i in range(9))
+    return g(f'<path d="M0 0 q0 -100 16 -160" stroke="{FOREST}" stroke-width="6" fill="none" stroke-linecap="round"/>'
+             f'<path d="M0 -40 q-40 -20 -52 -62 M0 -70 q36 -20 46 -62" stroke="{PADDY}" stroke-width="8" fill="none" stroke-linecap="round"/>{grains}', x, y, s)
 
 
-def sparkles(points):
-    return "".join(f'<path d="M{x} {y - 12} L{x + 4} {y - 4} L{x + 12} {y} L{x + 4} {y + 4} L{x} {y + 12} L{x - 4} {y + 4} L{x - 12} {y} L{x - 4} {y - 4}Z" fill="{YELLOW}"/>'
-                   for x, y in points)
+def wakid(x, y, s=1.0):
+    weave = "".join(f'<path d="M-30 {yy} h60" stroke="#8a6a32" stroke-width="2"/>' for yy in range(-96, 0, 16))
+    return g(f'<path d="M-36 -110 h72 l-10 110 h-52z" fill="#d9b36a" {O}/>{weave}'
+             f'<path d="M-36 -110 q36 -16 72 0" fill="none" {O2}/>', x, y, s)
 
 
+# ================================================================ characters
+def _head(skin, hair_style, eyes, headwear, expression):
+    """Head centred at (0, -170) in character space; radius 46."""
+    parts = []
+    if hair_style in ("long", "bun"):
+        parts.append(f'<path d="M-50 -176 Q-58 -100 -40 -84 L40 -84 Q58 -100 50 -176Z" fill="{HAIR}" {O}/>')
+    parts.append(f'<circle cx="-44" cy="-166" r="10" fill="{skin}" {O2}/><circle cx="44" cy="-166" r="10" fill="{skin}" {O2}/>')
+    parts.append(f'<circle cx="0" cy="-170" r="46" fill="{skin}" {O}/>')
+    if hair_style in ("long", "bun", "short"):
+        parts.append(f'<path d="M-47 -170 Q-50 -224 0 -222 Q50 -224 47 -170 Q34 -194 6 -192 Q-20 -204 -47 -170Z" fill="{HAIR}" {O}/>')
+    if hair_style == "bun":
+        parts.append(f'<circle cx="0" cy="-226" r="20" fill="{HAIR}" {O}/>')
+    if hair_style == "grey":
+        parts.append(f'<path d="M-47 -170 Q-50 -224 0 -222 Q50 -224 47 -170 Q34 -194 6 -192 Q-20 -204 -47 -170Z" fill="#cfcfd6" {O}/>')
+    if eyes == "closed":
+        parts.append(f'<path d="M-24 -166 q8 8 16 0 M8 -166 q8 8 16 0" fill="none" {O}/>')
+    else:
+        for ex in (-16, 16):
+            parts.append(f'<ellipse cx="{ex}" cy="-166" rx="8" ry="10" fill="{INK}"/><circle cx="{ex + 3}" cy="-170" r="3" fill="#fff"/>')
+    parts.append(f'<ellipse cx="-30" cy="-150" rx="8" ry="5" fill="{CHEEK}" opacity=".7"/><ellipse cx="30" cy="-150" rx="8" ry="5" fill="{CHEEK}" opacity=".7"/>')
+    mouth = {"smile": "M-10 -146 Q0 -136 10 -146", "open": "M-9 -148 Q0 -132 9 -148Z", "sad": "M-9 -140 Q0 -148 9 -140",
+             "calm": "M-7 -144 Q0 -140 7 -144"}[expression]
+    fill = RED_DK if expression == "open" else "none"
+    parts.append(f'<path d="{mouth}" fill="{fill}" {O}/>')
+    parts.append(_headwear(headwear))
+    return "".join(parts)
+
+
+def _headwear(kind):
+    if kind == "siga":  # woven head-cloth folded into a Kinabalu-like peak
+        return (f'<path d="M-50 -186 Q0 -206 50 -186 L46 -204 L30 -214 L22 -236 L8 -222 L-4 -244 L-14 -220 L-30 -230 L-40 -206 Z" fill="{RED}" {O}/>'
+                f'<path d="M-48 -192 Q0 -210 48 -192" stroke="{GOLD}" stroke-width="5" fill="none"/>'
+                f'<path d="M-30 -214 l6 8 6 -8 M-6 -226 l6 8 6 -8 M16 -218 l6 8 6 -8" stroke="{GOLD}" stroke-width="3" fill="none"/>'
+                f'<path d="M46 -196 l18 22 -6 6 -16 -18z" fill="{RED}" {O2}/>')
+    if kind == "flower":  # hibiscus in the hair
+        petals = "".join(f'<ellipse cx="{36 + math.cos(a) * 9:.1f}" cy="{-208 + math.sin(a) * 9:.1f}" rx="9" ry="7" '
+                         f'transform="rotate({math.degrees(a):.0f} {36 + math.cos(a) * 9:.1f} {-208 + math.sin(a) * 9:.1f})" fill="{RED}" {O2}/>'
+                         for a in [i * 2 * math.pi / 5 for i in range(5)])
+        return petals + f'<circle cx="36" cy="-208" r="4" fill="{SUNNY}"/>'
+    if kind == "crown":  # Unduk Ngadau crown: gold band, paddy-gold spikes and feathers
+        feathers = "".join(f'<path d="M{fx} -230 Q{fx + d} -280 {fx + d * 2} -298 Q{fx + d * 3} -262 {fx + 4} -230Z" fill="{c}" {O2}/>'
+                           for fx, d, c in [(-30, -6, "#fff"), (-14, -3, RED), (0, 0, "#fff"), (14, 3, RED), (28, 6, "#fff")])
+        dangles = "".join(f'<path d="M{dx} -206 v10" stroke="{GOLD}" stroke-width="3"/><circle cx="{dx}" cy="-193" r="3" fill="{GOLD}"/>'
+                          for dx in range(-36, 40, 12))
+        return (feathers + f'<path d="M-46 -206 L-40 -236 L-24 -224 L-12 -244 L0 -226 L12 -244 L24 -224 L40 -236 L46 -206Z" fill="{GOLD}" {O}/>'
+                f'<circle cx="0" cy="-218" r="6" fill="{RED}" {O2}/>' + dangles)
+    if kind == "priestess":  # Bobohizan: red head-cloth with bead strings
+        beads = "".join(f'<circle cx="{bx}" cy="{-198 + abs(bx) * 0.05:.0f}" r="3.5" fill="{c}" {O2}/>'
+                        for bx, c in zip(range(-40, 44, 10), [GOLD, "#fff", RED, GOLD, "#fff", RED, GOLD, "#fff", RED]))
+        return (f'<path d="M-50 -184 Q-50 -236 0 -236 Q50 -236 50 -184 Q0 -200 -50 -184Z" fill="{RED}" {O}/>'
+                f'<path d="M-50 -184 Q0 -200 50 -184" stroke="{GOLD}" stroke-width="4" fill="none"/>' + beads +
+                f'<path d="M44 -200 q22 30 10 60" stroke="{RED}" stroke-width="10" fill="none" stroke-linecap="round"/>')
+    if kind == "topknot":
+        return f'<circle cx="0" cy="-228" r="14" fill="{HAIR}" {O}/><rect x="-14" y="-232" width="28" height="7" rx="3" fill="{GOLD}" {O2}/>'
+    if kind == "scarf":
+        return f'<path d="M-52 -168 Q-56 -232 0 -232 Q56 -232 52 -168 Q44 -200 0 -202 Q-44 -200 -52 -168Z" fill="#6c5ce7" {O}/><path d="M-40 -214 Q0 -226 40 -214" stroke="{GOLD}" stroke-width="3" fill="none"/>'
+    return ""
+
+
+def _arms(pose, sleeve, skin):
+    shapes = {
+        "down": [("M-34 -112 Q-50 -80 -44 -54", "M34 -112 Q50 -80 44 -54")],
+        "up": [("M-34 -112 Q-62 -130 -66 -168", "M34 -112 Q62 -130 66 -168")],
+        "wave": [("M-34 -112 Q-50 -80 -44 -54", "M34 -112 Q62 -130 66 -168")],
+        "out": [("M-34 -112 Q-64 -110 -86 -120", "M34 -112 Q64 -110 86 -120")],
+        "hug": [("M-34 -112 Q-14 -80 6 -88", "M34 -112 Q14 -80 -6 -88")],
+        "hold": [("M-34 -112 Q-40 -82 -16 -78", "M34 -112 Q40 -82 16 -78")],
+    }[pose][0]
+    out = ""
+    for d in shapes:
+        end = d.split()[-2:]
+        out += f'<path d="{d}" stroke="{INK}" stroke-width="20" fill="none" stroke-linecap="round"/>'
+        out += f'<path d="{d}" stroke="{sleeve}" stroke-width="14" fill="none" stroke-linecap="round"/>'
+        out += f'<circle cx="{end[0]}" cy="{end[1]}" r="9" fill="{skin}" {O2}/>'
+    return out
+
+
+def _outfit(kind, accent=RED):
+    """Body from y=-128 (shoulders) to y=0 (feet)."""
+    if kind == "sinuangga":  # woman / girl: velvet blouse, gold trim + buttons, banded tapi skirt, coin belt
+        buttons = "".join(f'<circle cx="0" cy="{-116 + i * 9}" r="3" fill="{GOLD}" {O2}/>' for i in range(5))
+        coins = "".join(f'<circle cx="{cx}" cy="-66" r="5" fill="{SILVER}" {O2}/>' for cx in range(-30, 34, 10))
+        return (f'<path d="M-24 0 v-12 M24 0 v-12" stroke="{INK}" stroke-width="10" stroke-linecap="round"/>'
+                f'<path d="M-40 -66 L-46 -6 Q0 4 46 -6 L40 -66Z" fill="{VELVET}" {O}/>'
+                f'<path d="M-44 -30 Q0 -22 44 -30" stroke="{accent}" stroke-width="6" fill="none"/>'
+                f'<path d="M-45 -20 Q0 -12 45 -20" stroke="{GOLD}" stroke-width="3" fill="none"/>'
+                f'<path d="M-42 -46 l8 6 8 -6 8 6 8 -6 8 6 8 -6 8 6 8 -6 8 6 8 -6" stroke="{GOLD}" stroke-width="2" fill="none"/>'
+                f'<path d="M-36 -128 Q0 -136 36 -128 L42 -66 Q0 -58 -42 -66Z" fill="{VELVET}" {O}/>'
+                f'<path d="M-20 -130 L0 -104 L20 -130" stroke="{GOLD}" stroke-width="4" fill="none"/>'
+                f'<path d="M0 -104 V-70" stroke="{GOLD}" stroke-width="2"/>' + buttons +
+                f'<path d="M-42 -68 Q0 -60 42 -68" stroke="#b9c2cc" stroke-width="4" fill="none"/>' + coins)
+    if kind == "jacket":  # man / boy: black jacket with gold trim, red sash, trousers
+        buttons = "".join(f'<circle cx="6" cy="{-112 + i * 12}" r="3" fill="{GOLD}" {O2}/>' for i in range(4))
+        return (f'<path d="M-30 -50 L-30 -4 L-8 -4 L-4 -40 L4 -40 L8 -4 L30 -4 L30 -50Z" fill="{VELVET}" {O}/>'
+                f'<path d="M-30 -10 h22 M8 -10 h22" stroke="{GOLD}" stroke-width="3"/>'
+                f'<path d="M-36 -128 Q0 -136 36 -128 L40 -50 Q0 -42 -40 -50Z" fill="{VELVET}" {O}/>'
+                f'<path d="M-18 -130 L0 -110 L0 -48 M18 -130 L0 -110" stroke="{GOLD}" stroke-width="3" fill="none"/>' + buttons +
+                f'<path d="M-40 -66 Q0 -56 40 -66 L40 -54 Q0 -44 -40 -54Z" fill="{accent}" {O2}/>'
+                f'<path d="M30 -60 l12 26 -10 2z" fill="{accent}" {O2}/>')
+    if kind == "robe":  # foreign prince: long blue robe with gold collar
+        return (f'<path d="M-36 -128 Q0 -136 36 -128 L48 -4 Q0 6 -48 -4Z" fill="#2f6fb5" {O}/>'
+                f'<path d="M-20 -130 L8 -60 M20 -130 L-4 -100" stroke="{GOLD}" stroke-width="5" fill="none"/>'
+                f'<path d="M-40 -70 Q0 -62 40 -70" stroke="{RED}" stroke-width="8" fill="none"/>'
+                f'<path d="M-46 -16 Q0 -6 46 -16" stroke="{GOLD}" stroke-width="4" fill="none"/>')
+    if kind == "priestess":  # Bobohizan: black dress, red sash, bead necklace
+        beads = "".join(f'<circle cx="{-22 + i * 5.5:.1f}" cy="{-118 + abs(i - 4) * -2 + 10:.0f}" r="3" fill="{c}" {O2}/>'
+                        for i, c in enumerate([GOLD, RED, "#fff", GOLD, RED, "#fff", GOLD, RED, "#fff"]))
+        return (f'<path d="M-36 -128 Q0 -136 36 -128 L48 -4 Q0 6 -48 -4Z" fill="{VELVET}" {O}/>'
+                f'<path d="M-30 -126 L30 -60" stroke="{RED}" stroke-width="12"/>'
+                f'<path d="M-46 -20 Q0 -10 46 -20" stroke="{GOLD}" stroke-width="4" fill="none"/>' + beads)
+    # plain villager clothes
+    return (f'<path d="M-24 0 v-14 M24 0 v-14" stroke="{INK}" stroke-width="10" stroke-linecap="round"/>'
+            f'<path d="M-36 -128 Q0 -136 36 -128 L42 -14 Q0 -6 -42 -14Z" fill="{accent}" {O}/>'
+            f'<path d="M-40 -40 Q0 -32 40 -40" stroke="{GOLD}" stroke-width="3" fill="none"/>')
+
+
+def person(x, y, s=1.0, outfit="plain", skin=SKINS[0], hair="short", headwear="", arms="down",
+           eyes="open", mouth="smile", accent=RED, basket=False, flip=False, stone=False):
+    """A chibi character standing with feet at (x, y). About 300 units tall at s=1."""
+    back = wakid(-40, -80, 0.62) if basket else ""
+    body = _outfit(outfit, accent)
+    sleeve = {"sinuangga": VELVET, "jacket": VELVET, "robe": "#2f6fb5", "priestess": VELVET}.get(outfit, accent)
+    content = back + body + _arms(arms, sleeve, skin) + _head(skin, hair, eyes, headwear, mouth)
+    if stone:
+        content = f'<g filter="url(#stone)">{content}</g>'
+    return g(content, x, y, s, flip)
+
+
+STONE_FILTER = ('<defs><filter id="stone"><feColorMatrix type="saturate" values="0"/>'
+                '<feComponentTransfer><feFuncR type="linear" slope=".7" intercept=".18"/><feFuncG type="linear" slope=".7" intercept=".18"/>'
+                '<feFuncB type="linear" slope=".7" intercept=".22"/></feComponentTransfer></filter></defs>')
+
+
+def huminodun(x, y, s=1.0, **kw):
+    kw.setdefault("headwear", "flower")
+    return person(x, y, s, outfit="sinuangga", skin=SKINS[0], hair="bun", **kw)
+
+
+def kinoingan(x, y, s=1.0, **kw):
+    return person(x, y, s, outfit="jacket", skin=SKINS[2], hair="short", headwear="siga", **kw)
+
+
+def suminundu(x, y, s=1.0, **kw):
+    return person(x, y, s, outfit="sinuangga", skin=SKINS[1], hair="bun", headwear="scarf", accent="#6c5ce7", **kw)
+
+
+def widow(x, y, s=1.0, **kw):
+    kw.setdefault("headwear", "flower")
+    return person(x, y, s, outfit="sinuangga", skin=SKINS[1], hair="long", **kw)
+
+
+def prince(x, y, s=1.0, **kw):
+    kw.setdefault("headwear", "topknot")
+    return person(x, y, s, outfit="robe", skin=SKINS[0], hair="short", **kw)
+
+
+def bobohizan(x, y, s=1.0, **kw):
+    return person(x, y, s, outfit="priestess", skin=SKINS[3], hair="grey", headwear="priestess", **kw)
+
+
+def villager(x, y, s=1.0, i=0, **kw):
+    looks = [
+        dict(outfit="jacket", skin=SKINS[2], hair="short", headwear="siga"),
+        dict(outfit="sinuangga", skin=SKINS[0], hair="bun", headwear="flower"),
+        dict(outfit="plain", skin=SKINS[3], hair="short", accent="#3e9b4f"),
+        dict(outfit="sinuangga", skin=SKINS[1], hair="long", accent="#2f6fb5"),
+    ][i % 4]
+    looks.update(kw)
+    return person(x, y, s, **looks)
+
+
+# ================================================================ scenes
 def frame(title):
-    """A thin siga-patterned border used on covers."""
-    return (f'<rect x="10" y="10" width="780" height="580" fill="none" stroke="{GOLD}" stroke-width="8"/>'
-            f'<rect x="22" y="22" width="756" height="556" fill="none" stroke="{RED}" stroke-width="3" stroke-dasharray="12 8"/>'
-            f'<rect x="120" y="470" width="560" height="80" rx="16" fill="{BLACK}" opacity=".85"/>'
-            f'<text x="400" y="522" text-anchor="middle" font-family="Georgia, serif" font-size="38" fill="{GOLD}">{title}</text>')
+    """Cover frame: gold border with a linangkit-style diamond band and a title ribbon."""
+    diamonds = "".join(f'<path d="M{x} 576 l10 -10 10 10 -10 10z" fill="{GOLD}"/>' for x in range(30, 780, 30))
+    return (f'<rect x="8" y="8" width="784" height="584" rx="22" fill="none" stroke="{INK}" stroke-width="8"/>'
+            f'<rect x="0" y="560" width="800" height="40" fill="{VELVET}"/>{diamonds}'
+            f'<rect x="110" y="470" width="580" height="74" rx="37" fill="{VELVET}" {O}/>'
+            f'<rect x="120" y="478" width="560" height="58" rx="29" fill="none" stroke="{GOLD}" stroke-width="3"/>'
+            f'<text x="400" y="519" text-anchor="middle" font-family="\'Baloo 2\', \'Trebuchet MS\', sans-serif" '
+            f'font-weight="800" font-size="34" fill="{GOLD}">{title}</text>')
 
 
-# ---------------------------------------------------------------- scenes
 HUMINODUN = {
-    "cover": [sky(), sun(), hills(), paddy(420, golden=True), huminodun(400, 470, 1.4), frame("The Legend of Huminodun")],
-    "p1": [sky(), sun(), cloud(160, 100), hills(), ground(), house(620, 330, .9), kinoingan(260, 520), suminundu(370, 520),
-           huminodun(470, 520, .8)],
-    "p2": [sky("#f2c27a", "#fbe6c0"), sun(640, 100, 60), ground("#b89a5a"), tree(150, 430, 1.1),
-           '<path d="M500 600 Q520 520 600 470 T780 430" stroke="#7fb6d8" stroke-width="10" fill="none"/>',
-           villager(330, 520, i=1, arms="out")],
-    "p3": [night_sky(), ground("#6b5a3a"), house(560, 360, 1.0), villager(250, 540, i=0), villager(340, 545, .7, i=3),
-           kinoingan(650, 540, .9)],
-    "p4": [sky("#f7c58c", "#fde8cc"), hills("#8bb26a"), ground(), kinoingan(300, 530), huminodun(400, 530, .85, arms="hug"),
-           suminundu(500, 530)],
-    "p5": [sky("#f3a86b", "#fde0b8"), sun(400, 330, 70), ground("#7c9b55", 440), huminodun(330, 530, .85),
-           kinoingan(470, 530)],
-    "p6": [night_sky(), ground("#4d6b3a"), kinoingan(560, 540, 1.0), '<ellipse cx="300" cy="500" rx="140" ry="30" fill="#3d5a2c"/>',
-           sparkles([(240, 470), (320, 450), (380, 480)])],
-    "p7": [sky(), sun(), paddy(400), rice_stalk(200, 520, 1.2), rice_stalk(320, 540, 1.4), rice_stalk(460, 520, 1.2),
-           tree(680, 420, 1.1), sparkles([(260, 330), (420, 300)])],
-    "p8": [sky("#cfe9f6", "#fff8e6"), paddy(380, golden=True), rice_stalk(400, 560, 1.8),
-           '<circle cx="400" cy="260" r="80" fill="#fff6c9" opacity=".7"/>', huminodun(400, 330, .6),
-           sparkles([(300, 220), (500, 240), (400, 160)])],
-    "p9": [sky(), sun(), paddy(420, golden=True), villager(200, 540, i=0, basket=True), villager(330, 545, i=1, arms="up"),
-           villager(470, 540, i=2, basket=True), villager(600, 545, i=3, arms="up")],
-    "p10": [sky("#f7d79b", "#fff1d6"), ground("#8a6a3a"), gong(140, 430, 1.1), jar(660, 520),
-            person(400, 540, skin=SKIN[3], outfit=BLACK, trim=GOLD, headwear="priestess", long_hair=True, arms="up"),
-            villager(250, 545, .85, i=1, arms="out"), villager(540, 545, .85, i=2, arms="out")],
-    "p11": [sky(), sun(), hills(), ground(), huminodun(400, 540, 1.1, headwear="crown"), villager(250, 545, .8, i=1),
-            villager(550, 545, .8, i=3), rice_stalk(110, 560), rice_stalk(700, 560)],
+    "cover": [sky(), sun(), cloud(150, 110), kinabalu(560, 400, 0.7), terraces(400, golden=True),
+              huminodun(400, 470, 1.15, arms="wave", mouth="open"), rice_stalk(150, 470, 1.1), rice_stalk(650, 470, 1.1),
+              frame("The Legend of Huminodun")],
+    "p1": [sky(), sun(), cloud(170, 100), hills(), ground(), longhouse(620, 330, 0.95),
+           kinoingan(250, 520, 0.9), suminundu(380, 520, 0.9), huminodun(490, 525, 0.72, arms="wave", mouth="open")],
+    "p2": [sky("#f6c56e", "#fde8c2"), sun(640, 100, 54), ground("#c9a865"),
+           '<path d="M60 600 Q160 520 120 470" stroke="#9c7a43" stroke-width="5" fill="none"/>', tree(150, 450, 1.1),
+           '<path d="M480 600 Q520 520 620 480 T790 440" stroke="#8fc6de" stroke-width="12" fill="none" stroke-linecap="round"/>',
+           villager(340, 540, 0.85, i=2, arms="out", mouth="sad")],
+    "p3": [night_sky(), ground("#5d6b4a"), longhouse(580, 360, 1.0),
+           villager(230, 550, 0.8, i=1, mouth="sad", arms="hug"), villager(330, 555, 0.6, i=2, mouth="sad"),
+           kinoingan(450, 555, 0.85, mouth="sad")],
+    "p4": [sky("#ffcf9e", "#fff0dc"), hills("#b5dc95", "#93c978"), ground(),
+           kinoingan(270, 540, 0.95, mouth="calm"), huminodun(400, 540, 0.8, arms="hug", mouth="smile"),
+           suminundu(530, 540, 0.95, mouth="sad")],
+    "p5": [sky("#ffb27a", "#ffe2c0"), sun(400, 330, 70, rays=False), ground("#86b363", 450),
+           huminodun(330, 545, 0.85, eyes="closed", mouth="calm"), kinoingan(480, 545, 0.92, mouth="sad")],
+    "p6": [night_sky(), ground("#4d6b3a"), '<ellipse cx="300" cy="510" rx="150" ry="32" fill="#3d5a2c" stroke="#2b2233" stroke-width="3"/>',
+           sparkles([(240, 470), (310, 440), (380, 476), (300, 400)]), kinoingan(580, 560, 0.95, mouth="calm")],
+    "p7": [sky(), sun(), terraces(390), rice_stalk(200, 520, 1.2), rice_stalk(330, 545, 1.45), rice_stalk(470, 520, 1.2),
+           palm(690, 430, 1.0), sparkles([(260, 320), (430, 300), (370, 230)])],
+    "p8": [sky("#d4f0fb", "#fff8e6"), terraces(380, golden=True), rice_stalk(400, 580, 1.9),
+           '<circle cx="400" cy="250" r="96" fill="#fff6c9" opacity=".75"/>', huminodun(400, 330, 0.55, eyes="closed", mouth="smile"),
+           sparkles([(290, 210), (510, 230), (400, 130)])],
+    "p9": [sky(), sun(), terraces(420, golden=True),
+           villager(180, 560, 0.75, i=1, basket=True), villager(320, 565, 0.75, i=0, arms="up", mouth="open"),
+           villager(470, 560, 0.75, i=3, basket=True), villager(620, 565, 0.75, i=2, arms="up", mouth="open")],
+    "p10": [sky("#ffe08a", "#fff4d6"), ground("#b38a4f"), gong(130, 430, 1.1), jar(680, 530),
+            bobohizan(400, 550, 0.95, arms="up", mouth="open"),
+            villager(250, 555, 0.78, i=1, arms="out"), villager(545, 555, 0.78, i=0, arms="out")],
+    "p11": [sky(), sun(), hills(), ground(), huminodun(400, 555, 1.05, headwear="crown", arms="wave", mouth="open"),
+            villager(235, 560, 0.72, i=1, arms="up"), villager(565, 560, 0.72, i=3, arms="up"),
+            rice_stalk(100, 570), rice_stalk(710, 570)],
 }
 
 KINABALU = {
-    "cover": [sky(), cloud(150, 120), kinabalu_mountain(400, 470), hills(), widow(560, 520, 1.1, basket=True),
+    "cover": [sky(), cloud(160, 120), cloud(600, 90, 0.8), kinabalu(400, 470, 1.15), hills(),
+              widow(250, 520, 1.0, basket=True, arms="wave", mouth="open"), prince(560, 520, 0.95, arms="wave"),
               frame("The Legend of Mount Kinabalu")],
-    "p1": [sky(), sun(), kinabalu_mountain(420, 420, .9), hills(), house(220, 380, .9), tree(680, 450, 1.0),
-           widow(480, 540, basket=True)],
-    "p2": [sky("#bfe1f3", "#fff4d6"), cloud(200, 110), cloud(560, 80, .8), kinabalu_mountain(400, 470, 1.2),
-           villager(200, 560, .8, i=0), villager(600, 560, .8, i=1),
-           '<path d="M400 160 q-30 -40 0 -60 q30 20 0 60z" fill="#fff" opacity=".6"/>'],
-    "p3": [sky(), sun(), kinabalu_mountain(600, 360, .6), sea(380), ship(330, 430, 1.1),
-           '<path d="M560 150 q30 -30 60 0 q-10 20 -30 10" stroke="#3a6a2b" stroke-width="6" fill="none"/>',
-           '<circle cx="640" cy="140" r="10" fill="#fff" stroke="' + GOLD + '" stroke-width="3"/>'],
-    "p4": [sky("#f2c27a", "#fbe6c0"), tree(120, 450, 1.2), ground(), widow(300, 530), prince(420, 530),
-           person(580, 530, skin=SKIN[1], outfit="#5a3b22", trim=RED, headwear="siga"), sompoton(640, 470, .7)],
-    "p5": [sky(), sun(), ground(), gong(120, 420), widow(340, 530, headwear="crown"), prince(450, 530, headwear="siga"),
-           villager(600, 540, .8, i=2, arms="up"), villager(690, 545, .8, i=3, arms="up")],
-    "p6": [sky("#f7c58c", "#fde8cc"), sea(400), ship(560, 420, .9), ground("#c9a76a", 470), widow(250, 560, arms="out")],
-    "p7": [sky(), kinabalu_mountain(400, 600, 1.6, snow=False, color="#6f7f8c"), tree(560, 470, .9, nunuk=True),
-           widow(330, 470, .8, basket=True), sea(560)],
+    "p1": [sky(), sun(), kinabalu(420, 410, 0.9), hills(), longhouse(200, 380, 0.85), tree(690, 460, 1.0),
+           widow(470, 560, 0.95, basket=True, arms="wave", mouth="open")],
+    "p2": [sky("#c5e8f7", "#f4fbff"), cloud(200, 110), cloud(560, 80, 0.8), kinabalu(400, 470, 1.2),
+           villager(200, 570, 0.72, i=0, mouth="calm"), villager(600, 570, 0.72, i=1, mouth="calm"),
+           '<path d="M400 150 q-34 -44 0 -64 q34 20 0 64z" fill="#fff" opacity=".8" stroke="#2b2233" stroke-width="2"/>'],
+    "p3": [sky(), sun(), kinabalu(620, 360, 0.6), sea(380), ship(320, 440, 1.1),
+           '<path d="M560 150 q30 -30 60 0 q-10 20 -30 10" stroke="#2f7d3c" stroke-width="7" fill="none"/>',
+           f'<circle cx="640" cy="138" r="12" fill="#fff" stroke="{GOLD}" stroke-width="4"/>', sparkles([(668, 120)])],
+    "p4": [sky("#f6c56e", "#fde8c2"), tree(110, 460, 1.2), ground(),
+           widow(290, 545, 0.9, mouth="smile"), prince(420, 545, 0.9, mouth="smile"),
+           villager(580, 545, 0.85, i=0, arms="hold"), sompoton(580, 470, 0.45)],
+    "p5": [sky(), sun(), ground(), gong(110, 420),
+           widow(320, 545, 0.95, headwear="crown", mouth="open"), prince(440, 545, 0.95, headwear="siga", mouth="open"),
+           villager(590, 555, 0.72, i=1, arms="up"), villager(690, 555, 0.72, i=2, arms="up")],
+    "p6": [sky("#ffcf9e", "#fff0dc"), sea(400), ship(570, 420, 0.9), ground("#d9b97a", 470),
+           widow(250, 575, 0.9, arms="wave", mouth="sad")],
+    "p7": [sky(), kinabalu(400, 600, 1.6, snow=False, color="#7d8ca8"), tree(570, 470, 0.85, nunuk=True),
+           widow(330, 470, 0.7, basket=True, mouth="calm"), sea(560)],
     "p8": [sky("#9aa7b4", "#d9dee3"), '<rect width="800" height="600" fill="#fff" opacity=".25"/>',
-           kinabalu_mountain(400, 600, 1.6, snow=False, color="#5e6a74"), widow(400, 360, .7),
-           "".join(f'<path d="M{x} {y} l-10 30" stroke="#cfd8e3" stroke-width="3"/>' for x, y in
-                   [(100, 80), (220, 140), (330, 60), (480, 120), (600, 70), (700, 150), (160, 260), (650, 260)])],
-    "p9": [sky("#cbbfd8", "#f5ead8"), kinabalu_mountain(400, 600, 1.6, snow=False, color="#6f7680"),
-           person(400, 380, .8, skin="#8f9499", outfit="#7a8087", trim="#a0a6ad", long_hair=True, hair="#6a6f75"),
-           sea(560), sparkles([(330, 180), (470, 200)])],
-    "p10": [sky(), sun(620, 90, 40), cloud(200, 120), kinabalu_mountain(400, 480, 1.3), hills("#5f9a4c"),
-            villager(250, 560, .7, i=0, basket=True), villager(330, 565, .7, i=1), villager(520, 565, .7, i=2)],
+           kinabalu(400, 600, 1.6, snow=False, color="#6b7685"), widow(400, 360, 0.6, mouth="sad"),
+           "".join(f'<path d="M{x} {y} l-10 30" stroke="#e3eaf2" stroke-width="4" stroke-linecap="round"/>' for x, y in
+                   [(100, 80), (220, 140), (330, 60), (480, 120), (600, 70), (700, 150), (160, 260), (650, 260), (420, 220)])],
+    "p9": [sky("#cbbfd8", "#f5ead8"), STONE_FILTER, kinabalu(400, 600, 1.6, snow=False, color="#777e8a"),
+           widow(400, 380, 0.7, eyes="closed", mouth="calm", stone=True), sea(560), sparkles([(320, 170), (480, 190)])],
+    "p10": [sky(), sun(620, 90, 40), cloud(200, 120), kinabalu(400, 480, 1.3), hills("#8fd06f", "#5cb85c"),
+            villager(250, 570, 0.62, i=0, basket=True), villager(340, 575, 0.62, i=1, arms="wave"),
+            villager(520, 575, 0.62, i=2, arms="wave", mouth="open")],
 }
 
 
-# ---------------------------------------------------------------- term icons
+# ================================================================ term icons
 def icon(*parts, bg="#fff4d6"):
-    return svg(f'<rect width="200" height="200" rx="28" fill="{bg}"/>', *parts, w=200, h=200)
+    return svg(f'<rect x="4" y="4" width="192" height="192" rx="34" fill="{bg}" stroke="{INK}" stroke-width="4"/>',
+               *parts, w=200, h=200)
 
 
-def scaled(part, s=0.5, dx=100, dy=190):
+def fit(part, s=0.5, dx=100, dy=190):
     return f'<g transform="translate({dx} {dy}) scale({s})">{part}</g>'
 
 
 TERMS = {
-    "kinoingan": icon(scaled(kinoingan(0, 0), .75)),
-    "suminundu": icon(scaled(suminundu(0, 0), .75)),
-    "parai": icon(scaled(rice_stalk(0, 0), .95)),
-    "bambazon": icon(scaled(rice_stalk(0, 0), .9), '<circle cx="110" cy="60" r="40" fill="#fff6c9" opacity=".8"/>',
-                     sparkles([(70, 50), (150, 80)]), bg="#e6f1d9"),
-    "kaamatan": icon(scaled(gong(0, 0), .9, 70, 150), scaled(rice_stalk(0, 0), .7, 150, 190)),
-    "bobohizan": icon(scaled(person(0, 0, skin=SKIN[3], headwear="priestess", long_hair=True, arms="up"), .7)),
-    "magavau": icon(scaled(rice_stalk(0, 0), .7, 70, 190), scaled(person(0, 0, skin=SKIN[3], headwear="priestess", arms="up"), .55, 140, 190)),
-    "tapai": icon(scaled(jar(0, 0), .9, 90, 180)),
-    "sumazau": icon(scaled(villager(0, 0, i=1, arms="out"), .75)),
-    "unduk-ngadau": icon(scaled(huminodun(0, 0, headwear="crown"), .75)),
-    "wakid": icon('<path d="M70 40 h60 l-8 130 h-44z" fill="#c9a061" stroke="#8a6a32" stroke-width="4"/>'
-                  '<path d="M72 70 h56 M74 100 h52 M76 130 h48" stroke="#8a6a32" stroke-width="3"/>'),
-    "aki-nabalu": icon(scaled(kinabalu_mountain(0, 0), .3, 100, 160), '<path d="M100 70 q-14 -20 0 -30 q14 10 0 30z" fill="#fff"/>', bg="#dbeaf3"),
-    "sompoton": icon(scaled(sompoton(0, 0), .9, 100, 160)),
-    "sinuangga": icon('<path d="M60 40 h80 l20 140 h-120z" fill="#1b1b1b"/><path d="M60 40 l40 40 40 -40" stroke="#d4a017" stroke-width="6" fill="none"/>'
-                      '<path d="M45 150 h110" stroke="#d4a017" stroke-width="8"/><circle cx="80" cy="120" r="6" fill="#d4a017"/>'
-                      '<circle cx="100" cy="120" r="6" fill="#d4a017"/><circle cx="120" cy="120" r="6" fill="#d4a017"/>'),
-    "siga": icon('<rect x="40" y="40" width="120" height="120" fill="#b22222" transform="rotate(45 100 100)"/>'
-                 '<rect x="70" y="70" width="60" height="60" fill="#1b1b1b" transform="rotate(45 100 100)"/>'
-                 '<rect x="88" y="88" width="24" height="24" fill="#d4a017" transform="rotate(45 100 100)"/>'),
-    "nunuk": icon(scaled(tree(0, 0, nunuk=True), .6, 100, 175), bg="#e6f1d9"),
-    "sogit": icon('<ellipse cx="100" cy="150" rx="60" ry="14" fill="#c9a061"/>', scaled(jar(0, 0), .45, 70, 150),
-                  '<circle cx="130" cy="130" r="14" fill="#f6d36b"/>', sparkles([(100, 60)])),
-    "kinabalu": icon(scaled(kinabalu_mountain(0, 0), .32, 100, 170), bg="#dbeaf3"),
+    "kinoingan": icon(fit(kinoingan(0, 0), 0.62, 100, 196), bg="#ffe9a8"),
+    "suminundu": icon(fit(suminundu(0, 0), 0.62, 100, 196), bg="#e7defc"),
+    "parai": icon(fit(rice_stalk(0, 0), 0.95, 92, 182), bg="#e3f5d6"),
+    "bambazon": icon('<circle cx="100" cy="96" r="62" fill="#fff6c9"/>', fit(rice_stalk(0, 0), 0.85, 92, 186),
+                     sparkles([(54, 54), (152, 74), (150, 150)]), bg="#e3f5d6"),
+    "kaamatan": icon(fit(gong(0, 0), 0.75, 70, 150), fit(rice_stalk(0, 0), 0.7, 148, 186), bg="#ffe9a8"),
+    "bobohizan": icon(fit(bobohizan(0, 0, arms="up"), 0.6, 100, 196), bg="#fde0e0"),
+    "magavau": icon(fit(rice_stalk(0, 0), 0.65, 52, 188), fit(bobohizan(0, 0, arms="up"), 0.5, 128, 196), bg="#fde0e0"),
+    "tapai": icon(fit(jar(0, 0), 0.9, 90, 176), bg="#fde9d6"),
+    "sumazau": icon(fit(villager(0, 0, i=1, arms="out", mouth="open"), 0.6, 100, 196), bg="#e7defc"),
+    "unduk-ngadau": icon(fit(huminodun(0, 0, headwear="crown"), 0.55, 100, 196), bg="#ffe9a8"),
+    "wakid": icon(fit(wakid(0, 0), 1.25, 100, 172), bg="#fde9d6"),
+    "aki-nabalu": icon(fit(kinabalu(0, 0), 0.3, 100, 156), '<path d="M100 64 q-16 -22 0 -32 q16 10 0 32z" fill="#fff" stroke="#2b2233" stroke-width="2"/>', bg="#dbeefa"),
+    "sompoton": icon(fit(sompoton(0, 0), 0.9, 100, 156), bg="#fde9d6"),
+    "sinuangga": icon(fit(widow(0, 0, mouth="smile"), 0.6, 100, 196), bg="#ffe9a8"),
+    "siga": icon(fit(_headwear("siga"), 1.4, 100, 340), bg="#fde0e0"),
+    "nunuk": icon(fit(tree(0, 0, nunuk=True), 0.55, 100, 176), bg="#e3f5d6"),
+    "sogit": icon(f'<ellipse cx="100" cy="154" rx="62" ry="15" fill="#d9b36a" {O2}/>', fit(jar(0, 0), 0.45, 72, 152),
+                  f'<circle cx="132" cy="136" r="14" fill="{GOLD}" {O2}/>', sparkles([(100, 56)]), bg="#e7defc"),
+    "kinabalu": icon(fit(kinabalu(0, 0), 0.32, 100, 166), bg="#dbeefa"),
 }
+
+
+# ================================================================ avatars and hero
+AVATARS = [  # background, character
+    ("#ffe9a8", lambda: huminodun(0, 0, mouth="open")),
+    ("#fde0e0", lambda: kinoingan(0, 0, mouth="open")),
+    ("#e7defc", lambda: huminodun(0, 0, headwear="crown")),
+    ("#dbeefa", lambda: person(0, 0, outfit="jacket", skin=SKINS[3], hair="short", headwear="siga", accent="#2f6fb5")),
+    ("#e3f5d6", lambda: widow(0, 0, mouth="open", headwear="")),
+    ("#fde9d6", lambda: person(0, 0, outfit="plain", skin=SKINS[1], hair="short", accent=PADDY, mouth="open")),
+]
+
+
+def avatar(bg, who):
+    return svg(f'<defs><clipPath id="c"><circle cx="64" cy="64" r="60"/></clipPath></defs>'
+               f'<circle cx="64" cy="64" r="62" fill="{bg}" stroke="{INK}" stroke-width="4"/>'
+               f'<g clip-path="url(#c)">{fit(who(), 0.58, 64, 176)}</g>', w=128, h=128)
+
+
+def hero():
+    """Wide landing-page illustration."""
+    return svg(sky(gid="hsky", w=1200, h=520), sun(1040, 100, 50), cloud(220, 110), cloud(760, 80, 0.8),
+               g(kinabalu(0, 0, 1.0), 760, 360),
+               '<g transform="translate(0 -40) scale(1.5 1)">' + terraces(400, pid="hterr") + '</g>',
+               longhouse(150, 310, 0.8), palm(1130, 430, 0.85),
+               kinoingan(690, 480, 0.85, arms="wave", mouth="open"), huminodun(810, 480, 0.85, arms="wave", mouth="open"),
+               person(930, 482, 0.7, outfit="plain", skin=SKINS[1], hair="short", accent="#2f6fb5", arms="up", mouth="open"),
+               gong(1040, 460, 0.7), rice_stalk(575, 505, 0.9),
+               w=1200, h=520)
 
 
 def main():
@@ -307,7 +528,11 @@ def main():
     (OUT / "terms").mkdir(parents=True, exist_ok=True)
     for slug, content in TERMS.items():
         (OUT / "terms" / f"{slug}.svg").write_text(content, encoding="utf-8")
-    print(f"Wrote {len(HUMINODUN) + len(KINABALU)} scenes and {len(TERMS)} term icons to {OUT}")
+    (STATIC / "avatars").mkdir(parents=True, exist_ok=True)
+    for i, (bg, who) in enumerate(AVATARS, 1):
+        (STATIC / "avatars" / f"a{i}.svg").write_text(avatar(bg, who), encoding="utf-8")
+    (STATIC / "hero.svg").write_text(hero(), encoding="utf-8")
+    print(f"Wrote {len(HUMINODUN) + len(KINABALU)} scenes, {len(TERMS)} term icons, {len(AVATARS)} avatars and the hero")
 
 
 if __name__ == "__main__":

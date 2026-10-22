@@ -1,19 +1,25 @@
+{% macro link(endpoint, label, prefixes=()) -%}
+  {%- set here = request.endpoint == endpoint or (request.endpoint and request.endpoint.split('.')[0] in prefixes) -%}
+  <a href="{{ url_for(endpoint) }}" {% if here %}aria-current="page"{% endif %}>{{ label }}</a>
+{%- endmacro %}
 <nav class="nav" aria-label="Main">
   {% if current_user.is_authenticated %}
     {% if current_user.is_teacher %}
-      <a href="{{ url_for('main.teacher_home') }}">Dashboard</a>
-      <a href="{{ url_for('classes.list_classes') }}">Classes</a>
-      <a href="{{ url_for('narration.manage') }}">Narration</a>
-      <a href="{{ url_for('feedback.review') }}">Feedback</a>
-      <a href="{{ url_for('quizzes.teacher_list') }}">Quizzes</a>
+      {{ link('main.teacher_home', 'Dashboard', ('dashboard',)) }}
+      {{ link('classes.list_classes', 'Classes', ('classes',)) }}
+      {{ link('quizzes.teacher_list', 'Quizzes') }}
+      {{ link('narration.manage', 'Narration', ('narration',)) }}
+      {{ link('feedback.review', 'Feedback') }}
+      {{ link('stories.library', 'Stories', ('stories',)) }}
+      {{ link('encyclopedia.index', 'Words', ('encyclopedia',)) }}
     {% else %}
-      <a href="{{ url_for('main.pupil_home') }}">My Journey</a>
-      <a href="{{ url_for('quizzes.pupil_list') }}">Quizzes</a>
+      {{ link('main.pupil_home', 'My Journey') }}
+      {{ link('stories.library', 'Stories', ('stories',)) }}
+      {{ link('encyclopedia.index', 'Words', ('encyclopedia',)) }}
+      {{ link('quizzes.pupil_list', 'Quizzes', ('quizzes',)) }}
+      {{ link('feedback.new', 'Feedback') }}
     {% endif %}
-    <a href="{{ url_for('stories.library') }}">Stories</a>
-    <a href="{{ url_for('encyclopedia.index') }}">Words</a>
-    {% if current_user.is_pupil %}<a href="{{ url_for('feedback.new') }}">Feedback</a>{% endif %}
-    <a href="{{ url_for('auth.profile') }}" title="My profile">
+    <a class="nav-avatar" href="{{ url_for('auth.profile') }}" title="My profile" {% if request.endpoint == 'auth.profile' %}aria-current="page"{% endif %}>
       <img class="avatar" src="{{ url_for('static', filename='img/avatars/' ~ current_user.avatar ~ '.svg') }}" alt="My profile">
     </a>
     <form method="post" action="{{ url_for('auth.logout') }}">
@@ -21,6 +27,6 @@
       <button class="linklike" type="submit">Log out</button>
     </form>
   {% else %}
-    <a href="{{ url_for('auth.login') }}">Log in</a>
+    {{ link('auth.login', 'Log in') }}
   {% endif %}
 </nav>

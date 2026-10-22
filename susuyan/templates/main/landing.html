@@ -1,41 +1,37 @@
 {% extends "base.html" %}
 {% block title %}Welcome{% endblock %}
 {% block content %}
-<section class="hero landing">
-  <p class="kicker">Kopivosian! Selamat datang! Welcome!</p>
-  <h1>Susuyan</h1>
-  <p class="lead">Read, listen and discover the stories of the KadazanDusun people.</p>
-  <div class="role-buttons">
-    <a class="role-btn pupil" href="{{ url_for('auth.login') }}">
-      <span class="role-emoji" aria-hidden="true">📖</span>
-      <strong>I'm a pupil</strong>
-      <span class="small">Log in to read stories</span>
-    </a>
-    <a class="role-btn teacher" href="{{ url_for('auth.login') }}">
-      <span class="role-emoji" aria-hidden="true">🍎</span>
-      <strong>I'm a teacher</strong>
-      <span class="small">See my class's progress</span>
-    </a>
+<section class="landing landing-hero">
+  <img class="hero-art" src="{{ url_for('static', filename='img/hero.svg') }}"
+       alt="KadazanDusun children in traditional dress waving in a paddy field below Mount Kinabalu">
+  <div class="hero-panel">
+    <p class="kicker">Kopivosian! Selamat datang! Welcome!</p>
+    <h1>Susuyan</h1>
+    <p class="lead">Read, listen and discover the stories of the KadazanDusun people.</p>
+    <div class="role-buttons">
+      <a class="role-btn pupil" href="{{ url_for('auth.login') }}"><span class="role-emoji" aria-hidden="true">📖</span>I'm a pupil</a>
+      <a class="role-btn teacher" href="{{ url_for('auth.login') }}"><span class="role-emoji" aria-hidden="true">🍎</span>I'm a teacher</a>
+    </div>
+    <p class="small">New here? <a href="{{ url_for('auth.register_pupil') }}">Join with a class code</a> or
+      <a href="{{ url_for('auth.register_teacher') }}">sign up as a teacher</a>.</p>
   </div>
-  <p class="small muted">New here? <a href="{{ url_for('auth.register_pupil') }}">Join with a class code</a> ·
-    <a href="{{ url_for('auth.register_teacher') }}">Sign up as a teacher</a></p>
 </section>
 
-<section class="landing-stories">
+<section class="landing-stories" aria-label="Storybooks">
   <figure>
     <img src="{{ url_for('content_file', filename='huminodun/cover.svg') }}" alt="Cover of The Legend of Huminodun">
-    <figcaption>The Legend of Huminodun</figcaption>
+    <figcaption>The Legend of Huminodun: how rice came to the people</figcaption>
   </figure>
   <figure>
     <img src="{{ url_for('content_file', filename='kinabalu/cover.svg') }}" alt="Cover of The Legend of Mount Kinabalu">
-    <figcaption>The Legend of Mount Kinabalu</figcaption>
+    <figcaption>The Legend of Mount Kinabalu: the faithful wait on the great mountain</figcaption>
   </figure>
 </section>
 
-<section class="landing-features">
-  <div><strong>📚 Stories</strong><span>Read folktales page by page in English, Bahasa Melayu and KadazanDusun.</span></div>
+<section class="landing-features" aria-label="What you can do">
+  <div><strong>📚 Read stories</strong><span>Turn the pages in English, Bahasa Melayu and KadazanDusun.</span></div>
   <div><strong>🔊 Listen</strong><span>Hear every page read aloud.</span></div>
-  <div><strong>🪶 Collect words</strong><span>Unlock cultural words for your own encyclopedia.</span></div>
+  <div><strong>🪶 Collect words</strong><span>Tap special words to add them to your own encyclopedia.</span></div>
   <div><strong>⭐ Earn badges</strong><span>Answer quizzes, collect stars and see how far you have come.</span></div>
 </section>
 {% endblock %}
