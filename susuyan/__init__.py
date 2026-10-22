@@ -37,9 +37,9 @@ def create_app(config_class=Config):
     def load_user(user_id):
         return db.session.get(models.User, int(user_id))
 
-    from .blueprints import auth, classes, main, stories
+    from .blueprints import auth, classes, encyclopedia, main, stories
 
-    for blueprint in (main.bp, auth.bp, classes.bp, stories.bp):
+    for blueprint in (main.bp, auth.bp, classes.bp, stories.bp, encyclopedia.bp):
         app.register_blueprint(blueprint)
 
     @app.route("/content/<path:filename>")

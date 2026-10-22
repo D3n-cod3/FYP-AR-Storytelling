@@ -202,3 +202,15 @@ body.is-teacher { background: #f7f5f0; }
   .reader-page { grid-template-columns: 1.1fr 1fr; align-items: center; }
   .reader-text { padding: 24px 28px 24px 8px; }
 }
+
+/* ---------- encyclopedia ---------- */
+.filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 16px; }
+.filters .field { margin: 0; flex: 1 1 160px; }
+.term-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); }
+.term-card { text-decoration: none; color: inherit; text-align: center; padding: 14px; margin: 0; }
+.term-card img, .term-card .silhouette { width: 110px; height: 110px; margin: 0 auto 8px; display: block; }
+.term-card.locked { background: #f1ece2; border-style: dashed; }
+.term-card .silhouette { border-radius: 24px; background: #d9d1c2; color: #fff; font: 800 3.5rem/110px var(--font-display); }
+.term-detail { display: grid; gap: 20px; }
+.term-detail > img { width: 100%; max-width: 260px; margin: 0 auto; }
+@media (min-width: 760px) { .term-detail { grid-template-columns: 260px 1fr; } }

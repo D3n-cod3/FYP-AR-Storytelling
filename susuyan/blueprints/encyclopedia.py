@@ -1,0 +1,77 @@
+"""Module 3: cultural encyclopedia. Pupils unlock terms by reading the stories."""
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask_login import current_user, login_required
+
+from ..decorators import role_required
+from ..models import CollectedTerm, SchoolClass, Story, Term, User
+
+bp = Blueprint("encyclopedia", __name__, url_prefix="/encyclopedia")
+
+CATEGORIES = ["food", "festival", "belief", "object", "place", "music", "people"]
+
+
+def unlocked_term_ids(user):
+    """Which terms this user can see. Locking only applies to pupils whose progress is saved."""
+    if not user.can_be_tracked:
+        return None  # None means "everything is unlocked"
+    return {row.term_id for row in CollectedTerm.query.filter_by(user_id=user.id)}
+
+
+def term_or_404(slug):
+    term = Term.query.filter_by(slug=slug).first()
+    if term is None:
+        abort(404)
+    return term
+
+
+@bp.route("")
+@login_required
+def index():
+    category = request.args.get("category", "")
+    story_slug = request.args.get("story", "")
+    q = request.args.get("q", "").strip()
+
+    query = Term.query.order_by(Term.word)
+    if category in CATEGORIES:
+        query = query.filter(Term.category == category)
+    story = Story.query.filter_by(slug=story_slug).first() if story_slug else None
+    if story:
+        query = query.filter(Term.story_id == story.id)
+
+    unlocked = unlocked_term_ids(current_user)
+    terms = query.all()
+    if q:
+        # Search only matches words the pupil has already unlocked, so it can't reveal locked ones.
+        terms = [t for t in terms if q.lower() in t.word.lower() and (unlocked is None or t.id in unlocked)]
+
+    return render_template(
+        "encyclopedia/index.html",
+        terms=terms, unlocked=unlocked, categories=CATEGORIES, stories=Story.query.order_by(Story.position).all(),
+        category=category, story_slug=story_slug, q=q,
+        total=Term.query.count(), collected=len(unlocked) if unlocked is not None else None,
+    )
+
+
+@bp.route("/<slug>")
+@login_required
+def detail(slug):
+    term = term_or_404(slug)
+    unlocked = unlocked_term_ids(current_user)
+    if unlocked is not None and term.id not in unlocked:
+        flash("Keep reading to find this word!", "info")
+        return redirect(url_for("encyclopedia.index"))
+    return render_template("encyclopedia/detail.html", term=term)
+
+
+@bp.route("/<slug>/who")
+@role_required("teacher")
+def who(slug):
+    term = term_or_404(slug)
+    rows = (
+        CollectedTerm.query.join(User, CollectedTerm.user_id == User.id)
+        .join(SchoolClass, User.class_id == SchoolClass.id)
+        .filter(CollectedTerm.term_id == term.id, SchoolClass.teacher_id == current_user.id)
+        .order_by(SchoolClass.name, User.display_name)
+        .all()
+    )
+    return render_template("encyclopedia/who.html", term=term, rows=rows)

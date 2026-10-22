@@ -109,7 +109,7 @@ def read(slug, number):
                 "pronunciation": t.pronunciation,
                 "meaning": t.meaning_ms if lang == "ms" else t.meaning_en,
                 "image": url_for("content_file", filename=t.image) if t.image else None,
-                "url": f"/encyclopedia/{t.slug}",
+                "url": url_for("encyclopedia.detail", slug=t.slug),
             }
             for t in page.terms
         },

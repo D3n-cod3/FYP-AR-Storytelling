@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Who collected {{ term.word }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('encyclopedia.detail', slug=term.slug) }}" class="small">← {{ term.word }}</a>
+<h1>Pupils who collected "{{ term.word }}"</h1>
+{% if rows %}
+<div class="table-wrap card">
+  <table class="data">
+    <thead><tr><th>Pupil</th><th>Class</th><th>Collected on</th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+      <tr><td>{{ row.user.display_name }}</td><td>{{ row.user.school_class.name }}</td><td>{{ row.collected_at.strftime('%d %b %Y') }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  <p class="muted">None of your pupils have collected this word yet.</p>
+{% endif %}
+{% endblock %}

@@ -5,6 +5,8 @@
     {% else %}
       <a href="{{ url_for('main.pupil_home') }}">My Journey</a>
     {% endif %}
+    <a href="{{ url_for('stories.library') }}">Stories</a>
+    <a href="{{ url_for('encyclopedia.index') }}">Words</a>
     <a href="{{ url_for('auth.profile') }}" title="My profile">
       <img class="avatar" src="{{ url_for('static', filename='img/avatars/' ~ current_user.avatar ~ '.svg') }}" alt="My profile">
     </a>

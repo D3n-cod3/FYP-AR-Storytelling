@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ term.word }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('encyclopedia.index') }}" class="small">← Encyclopedia</a>
+<article class="card term-detail">
+  <img src="{{ url_for('content_file', filename=term.image) }}" alt="Picture of {{ term.word }}">
+  <div>
+    <span class="pill">{{ term.category }}</span>
+    <h1>{{ term.word }}</h1>
+    <p class="lead">Say it: <strong>{{ term.pronunciation }}</strong></p>
+    <button type="button" class="btn btn-gold btn-small listen-btn"
+            {% if term.audio %}data-audio="{{ url_for('content_file', filename=term.audio) }}"{% endif %}
+            data-tts="{{ term.word }}">🔊 Listen</button>
+    <h2>Meaning</h2>
+    <p><strong>English:</strong> {{ term.meaning_en }}</p>
+    <p><strong>Bahasa Melayu:</strong> {{ term.meaning_ms }}</p>
+    <h2>About this word</h2>
+    <p>{{ term.explanation }}</p>
+    {% if term.story %}
+      <p><a class="btn btn-small btn-ghost" href="{{ url_for('stories.read', slug=term.story.slug, number=term.page_number) }}">
+        Read it in {{ term.story.title_en }}, page {{ term.page_number }}</a></p>
+    {% endif %}
+    {% if current_user.is_teacher %}
+      <p><a href="{{ url_for('encyclopedia.who', slug=term.slug) }}">Which of my pupils have collected this word?</a></p>
+    {% endif %}
+  </div>
+</article>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/narration.js') }}"></script>{% endblock %}

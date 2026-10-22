@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Encyclopedia{% endblock %}
+{% block content %}
+<div class="section-head">
+  <h1>Cultural Encyclopedia</h1>
+  {% if collected is not none %}
+    <p class="pill pill-green" style="font-size:1rem">You have collected {{ collected }} of {{ total }} words</p>
+  {% endif %}
+</div>
+
+<form class="filters" method="get">
+  <div class="field">
+    <label for="q">Search</label>
+    <input type="text" id="q" name="q" value="{{ q }}" placeholder="Type a word">
+  </div>
+  <div class="field">
+    <label for="category">Type</label>
+    <select id="category" name="category" onchange="this.form.submit()">
+      <option value="">All types</option>
+      {% for c in categories %}<option value="{{ c }}" {{ 'selected' if c == category }}>{{ c|capitalize }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="story">Story</label>
+    <select id="story" name="story" onchange="this.form.submit()">
+      <option value="">All stories</option>
+      {% for s in stories %}<option value="{{ s.slug }}" {{ 'selected' if s.slug == story_slug }}>{{ s.title_en }}</option>{% endfor %}
+    </select>
+  </div>
+  <button class="btn btn-small" type="submit">Search</button>
+</form>
+
+{% if not terms %}<p class="muted">No words found.</p>{% endif %}
+<div class="grid term-grid">
+  {% for t in terms %}
+    {% if unlocked is none or t.id in unlocked %}
+      <a class="card term-card" href="{{ url_for('encyclopedia.detail', slug=t.slug) }}">
+        <img src="{{ url_for('content_file', filename=t.image) }}" alt="">
+        <h3>{{ t.word }}</h3>
+        <p class="small muted">{{ t.meaning_ms if current_user.reader_lang == 'ms' else t.meaning_en }}</p>
+        <span class="pill">{{ t.category }}</span>
+      </a>
+    {% else %}
+      <a class="card term-card locked" href="{{ url_for('stories.resume', slug=t.story.slug) }}">
+        <div class="silhouette" aria-hidden="true">?</div>
+        <h3>Locked word</h3>
+        <p class="small muted">Find me in <em>{{ t.story.title_en }}</em></p>
+      </a>
+    {% endif %}
+  {% endfor %}
+</div>
+{% endblock %}
