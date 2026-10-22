@@ -236,3 +236,54 @@ body.is-teacher { background: #f7f5f0; }
 .choice-row { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
 .choice-row input[type=radio] { width: 24px; height: 24px; flex: none; accent-color: var(--green); }
 .choice-row input[type=text] { flex: 1; min-height: 44px; padding: 8px 12px; border: 2px solid var(--line); border-radius: 10px; font: inherit; }
+
+/* ---------- My Journey & badges ---------- */
+.journey-head { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+.avatar-big { width: 72px; height: 72px; }
+.journey-story { display: grid; grid-template-columns: 110px 1fr; gap: 14px; align-items: center; }
+.journey-story img { width: 110px; border-radius: 12px; aspect-ratio: 4 / 3; object-fit: cover; }
+.journey-story h3 { margin-bottom: 6px; }
+.journey-story .progress { margin-bottom: 4px; }
+.todo-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.badge-shelf { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); margin-bottom: 20px; }
+.badge { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.badge img { width: 72px; height: 72px; }
+.badge.locked img { filter: grayscale(1); opacity: .4; }
+.badge.locked { background: #f6f2ea; }
+
+/* ---------- celebration ---------- */
+.celebrate .modal { overflow: hidden; }
+.celebrate-badge { display: flex; gap: 12px; align-items: center; text-align: left; margin: 12px 0; }
+.celebrate-badge img { width: 72px; height: 72px; animation: pop .6s ease-out; }
+@keyframes pop { 0% { transform: scale(.2) rotate(-20deg); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
+.confetti { position: absolute; inset: 0; pointer-events: none; }
+.confetti i { position: absolute; top: -12px; width: 8px; height: 14px; border-radius: 2px; animation: fall 1.8s ease-in forwards; }
+.confetti i:nth-child(3n) { background: var(--gold); }
+.confetti i:nth-child(3n+1) { background: var(--red); }
+.confetti i:nth-child(3n+2) { background: var(--green); }
+.confetti i:nth-child(1) { left: 0%; animation-delay: 0.00s; }
+.confetti i:nth-child(2) { left: 41%; animation-delay: 0.12s; }
+.confetti i:nth-child(3) { left: 82%; animation-delay: 0.24s; }
+.confetti i:nth-child(4) { left: 23%; animation-delay: 0.36s; }
+.confetti i:nth-child(5) { left: 64%; animation-delay: 0.48s; }
+.confetti i:nth-child(6) { left: 5%; animation-delay: 0.60s; }
+.confetti i:nth-child(7) { left: 46%; animation-delay: 0.00s; }
+.confetti i:nth-child(8) { left: 87%; animation-delay: 0.12s; }
+.confetti i:nth-child(9) { left: 28%; animation-delay: 0.24s; }
+.confetti i:nth-child(10) { left: 69%; animation-delay: 0.36s; }
+.confetti i:nth-child(11) { left: 10%; animation-delay: 0.48s; }
+.confetti i:nth-child(12) { left: 51%; animation-delay: 0.60s; }
+.confetti i:nth-child(13) { left: 92%; animation-delay: 0.00s; }
+.confetti i:nth-child(14) { left: 33%; animation-delay: 0.12s; }
+.confetti i:nth-child(15) { left: 74%; animation-delay: 0.24s; }
+.confetti i:nth-child(16) { left: 15%; animation-delay: 0.36s; }
+.confetti i:nth-child(17) { left: 56%; animation-delay: 0.48s; }
+.confetti i:nth-child(18) { left: 97%; animation-delay: 0.60s; }
+.confetti i:nth-child(19) { left: 38%; animation-delay: 0.00s; }
+.confetti i:nth-child(20) { left: 79%; animation-delay: 0.12s; }
+.confetti i:nth-child(21) { left: 20%; animation-delay: 0.24s; }
+.confetti i:nth-child(22) { left: 61%; animation-delay: 0.36s; }
+.confetti i:nth-child(23) { left: 2%; animation-delay: 0.48s; }
+.confetti i:nth-child(24) { left: 43%; animation-delay: 0.60s; }
+@keyframes fall { to { transform: translateY(420px) rotate(540deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .confetti { display: none; } .celebrate-badge img { animation: none; } }

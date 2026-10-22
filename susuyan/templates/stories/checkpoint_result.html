@@ -2,7 +2,7 @@
 {% from "quizzes/_question.html" import stars, result_list %}
 {% block title %}Checkpoint result{% endblock %}
 {% block content %}
-<div class="quiz-wrap" data-new-badges='{{ new_badges|tojson }}'>
+<div class="quiz-wrap">
   <div class="card center score-card">
     <h1>{{ attempt.score }} out of {{ attempt.max_score }}</h1>
     <div class="big-stars">{{ stars(attempt.stars) }}</div>
@@ -22,4 +22,3 @@
   </div>
 </div>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static', filename='js/celebrate.js') }}"></script>{% endblock %}

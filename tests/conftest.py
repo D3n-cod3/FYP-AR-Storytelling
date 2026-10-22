@@ -16,6 +16,19 @@ from susuyan.models import SchoolClass, User
 _counter = itertools.count(1)
 
 
+@pytest.fixture(autouse=True)
+def fast_password_hashing(monkeypatch):
+    """Secure password hashing is deliberately slow; tests use a quick setting instead."""
+    from werkzeug.security import generate_password_hash
+
+    import susuyan.models
+
+    monkeypatch.setattr(
+        susuyan.models, "generate_password_hash",
+        lambda pw: generate_password_hash(pw, method="pbkdf2:sha256:1000"),
+    )
+
+
 @pytest.fixture
 def app():
     app = create_app(TestConfig)

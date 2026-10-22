@@ -3,6 +3,7 @@ from flask import Blueprint, redirect, render_template, url_for
 from flask_login import current_user
 
 from ..decorators import role_required
+from ..services.badges import journey_summary
 
 bp = Blueprint("main", __name__)
 
@@ -17,7 +18,7 @@ def landing():
 @bp.route("/home")
 @role_required("pupil")
 def pupil_home():
-    return render_template("main/home.html")
+    return render_template("main/home.html", summary=journey_summary(current_user))
 
 
 @bp.route("/teacher")

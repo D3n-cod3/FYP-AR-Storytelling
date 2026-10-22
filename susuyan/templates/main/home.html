@@ -1,8 +1,65 @@
 {% extends "base.html" %}
+{% from "quizzes/_question.html" import stars %}
 {% block title %}My Journey{% endblock %}
 {% block content %}
-<h1>Hello, {{ current_user.display_name }}!</h1>
+<div class="journey-head">
+  <img class="avatar avatar-big" src="{{ url_for('static', filename='img/avatars/' ~ current_user.avatar ~ '.svg') }}" alt="">
+  <div>
+    <h1>Hello, {{ current_user.display_name }}!</h1>
+    <p class="muted">Here is how far you have travelled.</p>
+  </div>
+</div>
+
 {% if not current_user.can_be_tracked %}
   <div class="flash">Your teacher will turn on progress saving soon. You can still read and explore!</div>
 {% endif %}
+
+<div class="stat-grid">
+  <div class="stat"><div class="value">⭐ {{ summary.total_stars }}</div><div class="label">Stars</div></div>
+  <a class="stat" href="{{ url_for('encyclopedia.index') }}" style="text-decoration:none;color:inherit">
+    <div class="value">{{ summary.terms_collected }} of {{ summary.terms_total }}</div><div class="label">Words collected</div></a>
+  <div class="stat"><div class="value">🏅 {{ summary.badges_earned|length }}</div><div class="label">Badges</div></div>
+</div>
+
+{% if summary.quizzes_todo %}
+<div class="card">
+  <h2>Quizzes to do</h2>
+  <ul class="todo-list">
+    {% for quiz, assignment in summary.quizzes_todo %}
+      <li><a class="btn btn-small btn-gold" href="{{ url_for('quizzes.take', quiz_id=quiz.id) }}">{{ quiz.title }}</a>
+        {% if assignment.due_date %}<span class="small muted">due {{ assignment.due_date.strftime('%d %b') }}</span>{% endif %}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<h2>My stories</h2>
+<div class="grid-2">
+  {% for s in summary.stories %}
+    <div class="card journey-story">
+      <img src="{{ url_for('content_file', filename=s.story.cover) }}" alt="">
+      <div>
+        <h3>{{ s.story.title_en }}</h3>
+        <div class="progress"><span style="width: {{ s.percent }}%"></span></div>
+        <p class="small muted">
+          {% if s.completed %}<span class="pill pill-green">Finished!</span>{% else %}Page {{ s.furthest_page }} of {{ s.page_count }}{% endif %}
+          · {{ stars(s.stars, s.max_stars) if s.max_stars <= 9 else s.stars ~ ' stars' }}
+        </p>
+        <a class="btn btn-small" href="{{ url_for('stories.resume', slug=s.story.slug) }}">{{ 'Read again' if s.completed else ('Continue' if s.furthest_page else 'Start') }}</a>
+        {% if s.completed %}<a class="small" href="/sus" style="margin-left:8px">Tell us what you think</a>{% endif %}
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+<h2>My badges</h2>
+<div class="badge-shelf">
+  {% for b in summary.badges_earned %}
+    <div class="badge earned"><img src="{{ url_for('static', filename='img/badges/' ~ b.icon) }}" alt=""><strong>{{ b.name }}</strong></div>
+  {% endfor %}
+  {% for b in summary.badges_locked %}
+    <div class="badge locked"><img src="{{ url_for('static', filename='img/badges/' ~ b.icon) }}" alt=""><strong>{{ b.name }}</strong>
+      <span class="small muted">How to earn: {{ b.description }}</span></div>
+  {% endfor %}
+</div>
 {% endblock %}

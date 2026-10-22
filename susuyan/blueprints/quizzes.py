@@ -1,12 +1,13 @@
 """Module 4b: quizzes that teachers write and assign to their classes."""
 from datetime import date
 
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, redirect, render_template, request, session, url_for
 from flask_login import current_user
 
 from ..decorators import role_required
 from ..extensions import db
 from ..models import Choice, Question, Quiz, QuizAssignment, QuizAttempt, SchoolClass
+from ..services.badges import celebration, check_badges
 from ..services.quiz import best_attempt, grade_attempt, parse_answers, pupil_assigned_quizzes
 
 bp = Blueprint("quizzes", __name__)
@@ -216,8 +217,9 @@ def take(quiz_id):
     if request.method == "POST":
         attempt = grade_attempt(current_user, quiz, parse_answers(request.form, quiz))
         if current_user.can_be_tracked:
+            session["celebrate"] = celebration(check_badges(current_user))
             return redirect(url_for("quizzes.result", quiz_id=quiz.id, attempt_id=attempt.id))
-        return render_template("quizzes/result.html", quiz=quiz, attempt=attempt, best=attempt, new_badges=[])
+        return render_template("quizzes/result.html", quiz=quiz, attempt=attempt, best=attempt)
     return render_template("quizzes/take.html", quiz=quiz, assignment=assignment, today=date.today())
 
 
@@ -229,4 +231,4 @@ def result(quiz_id, attempt_id):
     if attempt is None or attempt.user_id != current_user.id or attempt.quiz_id != quiz.id:
         abort(404)
     return render_template("quizzes/result.html", quiz=quiz, attempt=attempt,
-                           best=best_attempt(current_user, quiz), new_badges=[])
+                           best=best_attempt(current_user, quiz), celebrate=session.pop("celebrate", None))

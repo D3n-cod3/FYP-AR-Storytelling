@@ -2,7 +2,7 @@
 {% from "quizzes/_question.html" import stars, result_list %}
 {% block title %}{{ quiz.title }}: result{% endblock %}
 {% block content %}
-<div class="quiz-wrap" data-new-badges='{{ new_badges|tojson }}'>
+<div class="quiz-wrap">
   <div class="card center score-card">
     <p class="muted">{{ quiz.title }}</p>
     <h1>{{ attempt.score }} out of {{ attempt.max_score }}</h1>
@@ -16,4 +16,3 @@
   </div>
 </div>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static', filename='js/celebrate.js') }}"></script>{% endblock %}

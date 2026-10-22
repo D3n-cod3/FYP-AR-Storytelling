@@ -10,6 +10,7 @@ from ..models import Quiz, Story, Term
 from ..services.progress import (
     allowed_page, blocking_checkpoint, checkpoint_pages, collect_term, get_progress, record_page_read,
 )
+from ..services.badges import celebration, check_badges
 from ..services.quiz import best_attempt, grade_attempt, parse_answers
 
 bp = Blueprint("stories", __name__)
@@ -95,6 +96,7 @@ def read(slug, number):
         return redirect(url_for("stories.read", slug=slug, number=limit))
 
     new_terms = record_page_read(current_user, story, number)
+    new_badges = check_badges(current_user)
     lang = current_user.reader_lang if current_user.reader_lang in LANGUAGES else "en"
     text, kd_missing = page_text(page, lang)
     return render_template(
@@ -103,7 +105,7 @@ def read(slug, number):
         next_url=next_url_for(story, number),
         prev_url=url_for("stories.read", slug=slug, number=number - 1) if number > 1 else None,
         allowed=allowed_page(current_user, story),
-        new_terms=new_terms,
+        celebrate=celebration(new_badges, new_terms),
         term_data={
             t.slug: {
                 "word": t.word,
@@ -143,7 +145,7 @@ def checkpoint(slug, number):
         best = best_attempt(current_user, quiz) if current_user.can_be_tracked else attempt
         return render_template("stories/checkpoint_result.html", story=story, quiz=quiz, number=number,
                                attempt=attempt, best=best, lang=lang, continue_url=continue_url,
-                               new_badges=[])
+                               celebrate=celebration(check_badges(current_user)))
 
     return render_template("stories/checkpoint.html", story=story, quiz=quiz, number=number, lang=lang)
 
