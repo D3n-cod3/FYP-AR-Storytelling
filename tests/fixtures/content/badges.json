@@ -1,0 +1,9 @@
+[
+  {"slug": "first-steps", "name": "First Steps", "description": "Read your first page", "icon": "first-steps.svg"},
+  {"slug": "story-finisher-demo", "name": "Story Finisher: Demo", "description": "Finish the demo story", "icon": "story-finisher.svg"},
+  {"slug": "culture-explorer", "name": "Culture Explorer", "description": "Finish every story", "icon": "culture-explorer.svg"},
+  {"slug": "word-collector", "name": "Word Collector", "description": "Collect 5 words", "icon": "word-collector.svg"},
+  {"slug": "word-keeper", "name": "Word Keeper", "description": "Collect every word", "icon": "word-keeper.svg"},
+  {"slug": "sharp-mind", "name": "Sharp Mind", "description": "Get 3 stars on a checkpoint", "icon": "sharp-mind.svg"},
+  {"slug": "quiz-champion", "name": "Quiz Champion", "description": "Score 100% on a teacher quiz", "icon": "quiz-champion.svg"}
+]

@@ -1,0 +1,233 @@
+{
+  "slug": "huminodun",
+  "position": 1,
+  "title": {"en": "The Legend of Huminodun", "ms": "Legenda Huminodun", "kd": "Huminodun"},
+  "summary": {
+    "en": "How a kind girl's love brought rice to the people, and why we celebrate Kaamatan.",
+    "ms": "Bagaimana kasih seorang gadis yang baik hati membawa padi kepada rakyat, dan mengapa kita meraikan Kaamatan."
+  },
+  "cover": "huminodun/cover.svg",
+  "pages": [
+    {
+      "number": 1,
+      "image": "huminodun/p1.svg",
+      "text": {
+        "en": "Long, long ago, the creator Kinoingan lived with his wife Suminundu. They had a daughter named Huminodun. She was kind, gentle and loved by everyone.",
+        "ms": "Pada zaman dahulu kala, Kinoingan, sang pencipta, tinggal bersama isterinya Suminundu. Mereka mempunyai seorang anak perempuan bernama Huminodun. Dia baik hati, lemah lembut dan disayangi semua orang.",
+        "kd": "translation needed"
+      },
+      "terms": ["kinoingan", "suminundu"],
+      "checkpoint": null,
+      "ar_scene": "huminodun-family"
+    },
+    {
+      "number": 2,
+      "image": "huminodun/p2.svg",
+      "text": {
+        "en": "In those days, people did not have rice. They ate roots, leaves and wild fruits from the forest. Then a long, dry season came. The rivers grew thin and the plants dried up.",
+        "ms": "Pada masa itu, manusia tidak mempunyai padi. Mereka makan ubi, daun dan buah-buahan liar dari hutan. Kemudian datanglah musim kemarau yang panjang. Sungai menjadi cetek dan tumbuh-tumbuhan menjadi kering.",
+        "kd": "translation needed"
+      },
+      "terms": [],
+      "checkpoint": null,
+      "ar_scene": null
+    },
+    {
+      "number": 3,
+      "image": "huminodun/p3.svg",
+      "text": {
+        "en": "Soon there was almost nothing left to eat. The people grew weak and the children cried at night. Kinoingan watched them, and his heart was heavy. \"How can I help my people?\" he wondered.",
+        "ms": "Tidak lama kemudian, hampir tiada lagi makanan. Rakyat menjadi lemah dan kanak-kanak menangis pada waktu malam. Kinoingan melihat mereka dan hatinya sangat sedih. \"Bagaimanakah aku boleh membantu rakyatku?\" fikirnya.",
+        "kd": "translation needed"
+      },
+      "terms": [],
+      "checkpoint": {
+        "questions": [
+          {
+            "id": "hum-cp3-q1",
+            "prompt": {"en": "Who were Huminodun's parents?", "ms": "Siapakah ibu bapa Huminodun?"},
+            "choices": [
+              {"text": {"en": "Kinoingan and Suminundu", "ms": "Kinoingan dan Suminundu"}, "correct": true},
+              {"text": {"en": "A prince and a princess", "ms": "Seorang putera dan puteri"}, "correct": false},
+              {"text": {"en": "Two farmers from the village", "ms": "Dua orang petani dari kampung"}, "correct": false}
+            ],
+            "explanation": {"en": "Huminodun was the daughter of Kinoingan, the creator, and his wife Suminundu.", "ms": "Huminodun ialah anak kepada Kinoingan, sang pencipta, dan isterinya Suminundu."}
+          },
+          {
+            "id": "hum-cp3-q2",
+            "prompt": {"en": "Why were the people hungry?", "ms": "Mengapakah rakyat kelaparan?"},
+            "choices": [
+              {"text": {"en": "A long dry season dried up the plants", "ms": "Musim kemarau yang panjang mengeringkan tumbuh-tumbuhan"}, "correct": true},
+              {"text": {"en": "They did not like to eat", "ms": "Mereka tidak suka makan"}, "correct": false},
+              {"text": {"en": "A big flood washed away the houses", "ms": "Banjir besar menghanyutkan rumah"}, "correct": false}
+            ],
+            "explanation": {"en": "The long dry season made the rivers thin and the plants dry, so there was little food.", "ms": "Musim kemarau yang panjang menyebabkan sungai cetek dan tumbuhan kering, jadi makanan sangat sedikit."}
+          }
+        ]
+      },
+      "ar_scene": null
+    },
+    {
+      "number": 4,
+      "image": "huminodun/p4.svg",
+      "text": {
+        "en": "Huminodun saw how sad her father was. \"Father, I want to help our people,\" she said softly. \"I will give everything I have, so that they never go hungry again.\" Kinoingan and Suminundu held her close. They loved her very much.",
+        "ms": "Huminodun melihat betapa sedihnya bapanya. \"Ayah, saya mahu membantu rakyat kita,\" katanya dengan lembut. \"Saya akan memberikan segala-galanya supaya mereka tidak akan kelaparan lagi.\" Kinoingan dan Suminundu memeluknya erat. Mereka sangat menyayanginya.",
+        "kd": "translation needed"
+      },
+      "terms": [],
+      "checkpoint": null,
+      "ar_scene": null
+    },
+    {
+      "number": 5,
+      "image": "huminodun/p5.svg",
+      "text": {
+        "en": "Huminodun hugged her mother goodbye. She walked with her father to a quiet field. There, she closed her eyes peacefully, as if falling into a deep, gentle sleep, and she did not wake again.",
+        "ms": "Huminodun memeluk ibunya untuk mengucapkan selamat tinggal. Dia berjalan bersama bapanya ke sebuah ladang yang sunyi. Di situ, dia menutup matanya dengan tenang, seolah-olah tidur dengan lena, dan dia tidak bangun lagi.",
+        "kd": "translation needed"
+      },
+      "terms": [],
+      "checkpoint": null,
+      "ar_scene": null
+    },
+    {
+      "number": 6,
+      "image": "huminodun/p6.svg",
+      "text": {
+        "en": "With great care, Kinoingan laid his daughter's gift into the earth. He watched over the field day and night. Then, something wonderful began to happen.",
+        "ms": "Dengan penuh kasih, Kinoingan menyemadikan pemberian anaknya ke dalam tanah. Dia menjaga ladang itu siang dan malam. Kemudian, sesuatu yang menakjubkan mula berlaku.",
+        "kd": "translation needed"
+      },
+      "terms": [],
+      "checkpoint": {
+        "questions": [
+          {
+            "id": "hum-cp6-q1",
+            "prompt": {"en": "What did Huminodun want to do?", "ms": "Apakah yang ingin dilakukan oleh Huminodun?"},
+            "choices": [
+              {"text": {"en": "Help her people so they would never go hungry", "ms": "Membantu rakyatnya supaya mereka tidak kelaparan lagi"}, "correct": true},
+              {"text": {"en": "Go on a long holiday", "ms": "Pergi bercuti panjang"}, "correct": false},
+              {"text": {"en": "Find a hidden treasure", "ms": "Mencari harta karun"}, "correct": false}
+            ],
+            "explanation": {"en": "Huminodun loved her people and gave everything she had to help them.", "ms": "Huminodun menyayangi rakyatnya dan memberikan segala-galanya untuk membantu mereka."}
+          },
+          {
+            "id": "hum-cp6-q2",
+            "prompt": {"en": "What did Kinoingan do after Huminodun's gift?", "ms": "Apakah yang dilakukan oleh Kinoingan selepas pemberian Huminodun?"},
+            "choices": [
+              {"text": {"en": "He watched over the field day and night", "ms": "Dia menjaga ladang itu siang dan malam"}, "correct": true},
+              {"text": {"en": "He sailed away on a ship", "ms": "Dia belayar dengan kapal"}, "correct": false},
+              {"text": {"en": "He forgot about the field", "ms": "Dia melupakan ladang itu"}, "correct": false}
+            ],
+            "explanation": {"en": "Kinoingan cared for the field every day and night.", "ms": "Kinoingan menjaga ladang itu setiap siang dan malam."}
+          },
+          {
+            "id": "hum-cp6-q3",
+            "prompt": {"en": "How do you think Huminodun's parents felt?", "ms": "Pada pendapat anda, bagaimanakah perasaan ibu bapa Huminodun?"},
+            "choices": [
+              {"text": {"en": "Sad, but proud of her kindness", "ms": "Sedih, tetapi bangga dengan kebaikannya"}, "correct": true},
+              {"text": {"en": "Angry with the people", "ms": "Marah kepada rakyat"}, "correct": false},
+              {"text": {"en": "They did not care", "ms": "Mereka tidak peduli"}, "correct": false}
+            ],
+            "explanation": {"en": "They loved her very much, so they were sad, but her gift showed how kind she was.", "ms": "Mereka sangat menyayanginya, jadi mereka sedih, tetapi pemberiannya menunjukkan betapa baiknya dia."}
+          }
+        ]
+      },
+      "ar_scene": null
+    },
+    {
+      "number": 7,
+      "image": "huminodun/p7.svg",
+      "text": {
+        "en": "Little green shoots pushed up from the ground. They grew taller and taller until they became parai, the rice plant, heavy with golden grain. Maize, ginger and coconut trees grew there too.",
+        "ms": "Pucuk-pucuk hijau kecil muncul dari tanah. Ia tumbuh semakin tinggi sehingga menjadi parai, iaitu pokok padi, yang sarat dengan bijian keemasan. Jagung, halia dan pokok kelapa juga tumbuh di situ.",
+        "kd": "translation needed"
+      },
+      "terms": ["parai"],
+      "checkpoint": null,
+      "ar_scene": "huminodun-paddy"
+    },
+    {
+      "number": 8,
+      "image": "huminodun/p8.svg",
+      "text": {
+        "en": "The spirit of Huminodun lived on inside the rice. The people call this rice spirit Bambazon. That is why they take good care of every grain and never waste it.",
+        "ms": "Semangat Huminodun terus hidup di dalam padi. Rakyat memanggil semangat padi ini Bambazon. Itulah sebabnya mereka menjaga setiap butir padi dengan baik dan tidak membazirkannya.",
+        "kd": "translation needed"
+      },
+      "terms": ["bambazon"],
+      "checkpoint": null,
+      "ar_scene": null
+    },
+    {
+      "number": 9,
+      "image": "huminodun/p9.svg",
+      "text": {
+        "en": "From then on, the people never went hungry again. Every year, after the rice harvest, they come together to give thanks. This celebration is called Kaamatan, the harvest festival.",
+        "ms": "Sejak itu, rakyat tidak pernah kelaparan lagi. Setiap tahun, selepas menuai padi, mereka berkumpul untuk bersyukur. Perayaan ini dipanggil Kaamatan, iaitu Pesta Menuai.",
+        "kd": "translation needed"
+      },
+      "terms": ["kaamatan"],
+      "checkpoint": {
+        "questions": [
+          {
+            "id": "hum-cp9-q1",
+            "prompt": {"en": "What is parai?", "ms": "Apakah itu parai?"},
+            "choices": [
+              {"text": {"en": "The rice plant", "ms": "Pokok padi"}, "correct": true},
+              {"text": {"en": "A kind of fish", "ms": "Sejenis ikan"}, "correct": false},
+              {"text": {"en": "A musical instrument", "ms": "Sejenis alat muzik"}, "correct": false}
+            ],
+            "explanation": {"en": "Parai is the rice plant that grew from Huminodun's gift.", "ms": "Parai ialah pokok padi yang tumbuh daripada pemberian Huminodun."}
+          },
+          {
+            "id": "hum-cp9-q2",
+            "prompt": {"en": "What do the people call the spirit that lives in the rice?", "ms": "Apakah nama semangat yang tinggal di dalam padi?"},
+            "choices": [
+              {"text": {"en": "Bambazon", "ms": "Bambazon"}, "correct": true},
+              {"text": {"en": "Sompoton", "ms": "Sompoton"}, "correct": false},
+              {"text": {"en": "Kinabalu", "ms": "Kinabalu"}, "correct": false}
+            ],
+            "explanation": {"en": "Bambazon is the rice spirit, the spirit of Huminodun.", "ms": "Bambazon ialah semangat padi, iaitu semangat Huminodun."}
+          },
+          {
+            "id": "hum-cp9-q3",
+            "prompt": {"en": "When is Kaamatan celebrated?", "ms": "Bilakah Kaamatan disambut?"},
+            "choices": [
+              {"text": {"en": "After the rice harvest", "ms": "Selepas menuai padi"}, "correct": true},
+              {"text": {"en": "Before planting rice", "ms": "Sebelum menanam padi"}, "correct": false},
+              {"text": {"en": "Only when it rains", "ms": "Hanya apabila hujan"}, "correct": false}
+            ],
+            "explanation": {"en": "Kaamatan is the harvest festival, held after the rice harvest to give thanks.", "ms": "Kaamatan ialah Pesta Menuai, disambut selepas menuai padi sebagai tanda kesyukuran."}
+          }
+        ]
+      },
+      "ar_scene": null
+    },
+    {
+      "number": 10,
+      "image": "huminodun/p10.svg",
+      "text": {
+        "en": "At Kaamatan, a Bobohizan, the ritual priestess, leads the Magavau ceremony to thank the rice spirit. Families share food and tapai, and everyone dances the sumazau to the sound of the gongs.",
+        "ms": "Semasa Kaamatan, seorang Bobohizan, iaitu ketua upacara wanita, mengetuai upacara Magavau untuk berterima kasih kepada semangat padi. Keluarga berkongsi makanan dan tapai, dan semua orang menari sumazau mengikut bunyi gong.",
+        "kd": "translation needed"
+      },
+      "terms": ["bobohizan", "magavau", "tapai", "sumazau"],
+      "checkpoint": null,
+      "ar_scene": "huminodun-kaamatan"
+    },
+    {
+      "number": 11,
+      "image": "huminodun/p11.svg",
+      "text": {
+        "en": "Young women also take part in the Unduk Ngadau, a pageant that honours Huminodun's beauty and her kind heart. And every grain of rice we eat reminds us of her great love.",
+        "ms": "Gadis-gadis juga menyertai Unduk Ngadau, iaitu pertandingan yang memperingati kecantikan Huminodun dan hatinya yang baik. Setiap butir nasi yang kita makan mengingatkan kita tentang kasih sayangnya yang besar.",
+        "kd": "translation needed"
+      },
+      "terms": ["unduk-ngadau"],
+      "checkpoint": null,
+      "ar_scene": null
+    }
+  ]
+}

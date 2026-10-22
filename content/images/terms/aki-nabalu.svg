@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<rect width="200" height="200" rx="28" fill="#dbeaf3"/>
+<g transform="translate(100 160) scale(0.3)"><path d="M-300 0 L-200 -140 L-150 -190 L-110 -170 L-70 -250 L-40 -215 L-10 -280 L20 -230 L50 -265 L80 -205 L130 -235 L170 -150 L300 0Z" fill="#5b6b7a"/><path d="M-80 -232 L-70 -250 L-40 -215 L-10 -280 L20 -230 L50 -265 L80 -205 L60 -200 L20 -215 L-10 -255 L-40 -200Z" fill="#dfe6ee"/></g>
+<path d="M100 70 q-14 -20 0 -30 q14 10 0 30z" fill="#fff"/>
+</svg>

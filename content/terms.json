@@ -1,0 +1,128 @@
+[
+  {
+    "slug": "kinoingan", "word": "Kinoingan", "pronunciation": "ki-no-i-ngan",
+    "meaning_en": "The creator in KadazanDusun belief.",
+    "meaning_ms": "Pencipta dalam kepercayaan KadazanDusun.",
+    "explanation": "In traditional KadazanDusun belief, Kinoingan (also spelled Kinorohingan) is the creator of the world and of people. In the legend, he is Huminodun's father.",
+    "category": "belief", "image": "terms/kinoingan.svg", "story": "huminodun", "page": 1
+  },
+  {
+    "slug": "suminundu", "word": "Suminundu", "pronunciation": "su-mi-nun-du",
+    "meaning_en": "The wife of Kinoingan and mother of Huminodun.",
+    "meaning_ms": "Isteri Kinoingan dan ibu Huminodun.",
+    "explanation": "Suminundu (also called Umunsumundu in some tellings) is the creator's wife. Together with Kinoingan, she is remembered as a parent of the people.",
+    "category": "people", "image": "terms/suminundu.svg", "story": "huminodun", "page": 1
+  },
+  {
+    "slug": "parai", "word": "parai", "pronunciation": "pa-rai",
+    "meaning_en": "Rice (the rice plant and its grain).",
+    "meaning_ms": "Padi (pokok padi dan bijirinnya).",
+    "explanation": "Rice is the most important food for KadazanDusun families. Many families still plant paddy in wet fields or on hill farms, and the planting and harvest follow old customs.",
+    "category": "food", "image": "terms/parai.svg", "story": "huminodun", "page": 7
+  },
+  {
+    "slug": "bambazon", "word": "Bambazon", "pronunciation": "bam-ba-zon",
+    "meaning_en": "The spirit of the rice.",
+    "meaning_ms": "Semangat padi.",
+    "explanation": "Bambazon (also spelled Bambaazon or Bambarayon) is the rice spirit. It is believed to be the spirit of Huminodun. People respect rice and avoid wasting it so that Bambazon is not hurt.",
+    "category": "belief", "image": "terms/bambazon.svg", "story": "huminodun", "page": 8
+  },
+  {
+    "slug": "kaamatan", "word": "Kaamatan", "pronunciation": "ka-a-ma-tan",
+    "meaning_en": "The harvest festival.",
+    "meaning_ms": "Pesta Menuai.",
+    "explanation": "Kaamatan is celebrated in Sabah every year, with the main celebration on 30 and 31 May. It is a time to give thanks for the rice harvest, with music, dances, food and the Unduk Ngadau pageant.",
+    "category": "festival", "image": "terms/kaamatan.svg", "story": "huminodun", "page": 9
+  },
+  {
+    "slug": "bobohizan", "word": "Bobohizan", "pronunciation": "bo-bo-hi-zan",
+    "meaning_en": "A ritual priestess who leads ceremonies.",
+    "meaning_ms": "Ketua upacara (pendeta wanita) yang mengetuai ritual.",
+    "explanation": "A Bobohizan (called Bobolian in some areas) knows the long chants and prayers of the old ways. She leads important ceremonies, such as thanking the rice spirit at harvest time.",
+    "category": "people", "image": "terms/bobohizan.svg", "story": "huminodun", "page": 10
+  },
+  {
+    "slug": "magavau", "word": "Magavau", "pronunciation": "ma-ga-vau",
+    "meaning_en": "A ceremony to thank and call back the rice spirit.",
+    "meaning_ms": "Upacara untuk berterima kasih dan memanggil semula semangat padi.",
+    "explanation": "After the harvest, the Bobohizan performs the Magavau ceremony to call back any part of the rice spirit that may have been lost or hurt during harvesting, and to thank it for the rice.",
+    "category": "festival", "image": "terms/magavau.svg", "story": "huminodun", "page": 10
+  },
+  {
+    "slug": "tapai", "word": "tapai", "pronunciation": "ta-pai",
+    "meaning_en": "A traditional drink made from fermented rice.",
+    "meaning_ms": "Minuman tradisional yang diperbuat daripada beras yang diperam.",
+    "explanation": "Tapai is made by fermenting rice in large jars. It is served to guests at celebrations such as Kaamatan and weddings. It is an adult drink.",
+    "category": "food", "image": "terms/tapai.svg", "story": "huminodun", "page": 10
+  },
+  {
+    "slug": "sumazau", "word": "sumazau", "pronunciation": "su-ma-zau",
+    "meaning_en": "A traditional dance.",
+    "meaning_ms": "Tarian tradisional.",
+    "explanation": "In the sumazau, dancers move slowly with their arms spread out like birds flying. It is danced to gong music at Kaamatan, weddings and other celebrations.",
+    "category": "music", "image": "terms/sumazau.svg", "story": "huminodun", "page": 10
+  },
+  {
+    "slug": "unduk-ngadau", "word": "Unduk Ngadau", "pronunciation": "un-duk nga-dau",
+    "meaning_en": "The Kaamatan pageant that honours Huminodun.",
+    "meaning_ms": "Pertandingan semasa Kaamatan untuk memperingati Huminodun.",
+    "explanation": "Unduk Ngadau means something like 'the crown of the sun'. Young women wear traditional costumes, and the winner is chosen for her beauty, character and knowledge of culture, in memory of Huminodun.",
+    "category": "festival", "image": "terms/unduk-ngadau.svg", "story": "huminodun", "page": 11
+  },
+  {
+    "slug": "wakid", "word": "wakid", "pronunciation": "wa-kid",
+    "meaning_en": "A tall basket carried on the back.",
+    "meaning_ms": "Bakul tinggi yang digalas di belakang.",
+    "explanation": "A wakid is woven from bamboo or rattan. Straps go over the shoulders so people can carry crops, firewood and forest food home from the farm.",
+    "category": "object", "image": "terms/wakid.svg", "story": "kinabalu", "page": 1
+  },
+  {
+    "slug": "aki-nabalu", "word": "Aki Nabalu", "pronunciation": "a-ki na-ba-lu",
+    "meaning_en": "The sacred name of Mount Kinabalu, home of the ancestors' spirits.",
+    "meaning_ms": "Nama suci Gunung Kinabalu, tempat semangat nenek moyang.",
+    "explanation": "Many KadazanDusun people believe the spirits of the dead travel to the mountain to rest. Aki can mean 'grandfather' or 'ancestor', so the name shows deep respect.",
+    "category": "belief", "image": "terms/aki-nabalu.svg", "story": "kinabalu", "page": 2
+  },
+  {
+    "slug": "sompoton", "word": "sompoton", "pronunciation": "som-po-ton",
+    "meaning_en": "A mouth organ made from bamboo pipes and a dried gourd.",
+    "meaning_ms": "Alat muzik tiup daripada batang buluh dan labu kering.",
+    "explanation": "The player blows into the gourd and covers holes on the bamboo pipes to make different notes. The sompoton is often played at celebrations and for entertainment.",
+    "category": "music", "image": "terms/sompoton.svg", "story": "kinabalu", "page": 4
+  },
+  {
+    "slug": "sinuangga", "word": "sinuangga", "pronunciation": "si-nu-ang-ga",
+    "meaning_en": "A traditional women's costume of black cloth with golden decoration.",
+    "meaning_ms": "Pakaian tradisional wanita daripada kain hitam berhias emas.",
+    "explanation": "The traditional costume of Kadazan women from Penampang is made of black velvet decorated with gold lace and buttons, worn with a belt of silver coins. Different KadazanDusun groups have their own costumes.",
+    "category": "object", "image": "terms/sinuangga.svg", "story": "kinabalu", "page": 5
+  },
+  {
+    "slug": "siga", "word": "siga", "pronunciation": "si-ga",
+    "meaning_en": "A woven head cloth worn by men.",
+    "meaning_ms": "Kain tenun ikat kepala yang dipakai oleh lelaki.",
+    "explanation": "The siga is a square of hand-woven cloth with colourful patterns. It is folded and tied around the head in special ways for celebrations and traditional events.",
+    "category": "object", "image": "terms/siga.svg", "story": "kinabalu", "page": 5
+  },
+  {
+    "slug": "nunuk", "word": "nunuk", "pronunciation": "nu-nuk",
+    "meaning_en": "The banyan tree.",
+    "meaning_ms": "Pokok ara (beringin).",
+    "explanation": "The nunuk is a huge tree with hanging roots. In KadazanDusun history, Nunuk Ragang (the red banyan tree) is remembered as the place where the ancestors first lived together.",
+    "category": "place", "image": "terms/nunuk.svg", "story": "kinabalu", "page": 7
+  },
+  {
+    "slug": "sogit", "word": "sogit", "pronunciation": "so-git",
+    "meaning_en": "An offering made to restore peace and balance.",
+    "meaning_ms": "Persembahan untuk memulihkan kedamaian dan keseimbangan.",
+    "explanation": "In KadazanDusun custom (adat), a sogit is given to make things right after a wrong, or to calm the spirits and restore harmony between people and nature.",
+    "category": "belief", "image": "terms/sogit.svg", "story": "kinabalu", "page": 9
+  },
+  {
+    "slug": "kinabalu", "word": "Kinabalu", "pronunciation": "ki-na-ba-lu",
+    "meaning_en": "The highest mountain in Malaysia, in Sabah.",
+    "meaning_ms": "Gunung tertinggi di Malaysia, di Sabah.",
+    "explanation": "Mount Kinabalu is about 4,095 metres high and is part of Kinabalu Park, a UNESCO World Heritage Site. People tell different stories about where its name comes from.",
+    "category": "place", "image": "terms/kinabalu.svg", "story": "kinabalu", "page": 10
+  }
+]

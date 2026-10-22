@@ -1,0 +1,4 @@
+[
+  {"slug": "t1", "word": "gong", "pronunciation": "gong", "meaning_en": "A metal drum", "meaning_ms": "Alat muzik logam", "explanation": "Played at festivals.", "category": "music", "image": "terms/gong.svg", "story": "demo", "page": 1},
+  {"slug": "t2", "word": "tapai", "pronunciation": "ta-pai", "meaning_en": "Rice wine", "meaning_ms": "Tapai beras", "explanation": "Served at Kaamatan.", "category": "food", "image": "terms/tapai.svg", "story": "demo", "page": 3}
+]

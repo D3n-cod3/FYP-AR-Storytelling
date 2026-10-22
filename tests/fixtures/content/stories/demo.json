@@ -1,0 +1,22 @@
+{
+  "slug": "demo",
+  "position": 1,
+  "title": {"en": "Demo Story", "ms": "Cerita Demo", "kd": "Demo"},
+  "summary": {"en": "A tiny story for tests.", "ms": "Cerita kecil untuk ujian."},
+  "cover": "demo/cover.svg",
+  "pages": [
+    {"number": 1, "image": "demo/p1.svg", "text": {"en": "Page one about the gong.", "ms": "Halaman satu tentang gong.", "kd": "translation needed"}, "terms": ["t1"], "checkpoint": null, "ar_scene": null},
+    {"number": 2, "image": "demo/p2.svg", "text": {"en": "Page two.", "ms": "Halaman dua.", "kd": "translation needed"}, "terms": [],
+     "checkpoint": {"questions": [
+       {"id": "demo-cp2-q1", "prompt": {"en": "Q one?", "ms": "S satu?"},
+        "choices": [{"text": {"en": "Right", "ms": "Betul"}, "correct": true}, {"text": {"en": "Wrong", "ms": "Salah"}, "correct": false}, {"text": {"en": "Also wrong", "ms": "Juga salah"}, "correct": false}],
+        "explanation": {"en": "Because.", "ms": "Kerana."}},
+       {"id": "demo-cp2-q2", "prompt": {"en": "Q two?", "ms": "S dua?"},
+        "choices": [{"text": {"en": "No", "ms": "Tidak"}, "correct": false}, {"text": {"en": "Yes", "ms": "Ya"}, "correct": true}],
+        "explanation": {"en": "Yes it is.", "ms": "Ya."}}
+     ]},
+     "ar_scene": "demo-scene"},
+    {"number": 3, "image": "demo/p3.svg", "text": {"en": "Page three with tapai.", "ms": "Halaman tiga dengan tapai.", "kd": "translation needed"}, "terms": ["t2"], "checkpoint": null, "ar_scene": null},
+    {"number": 4, "image": "demo/p4.svg", "text": {"en": "The end.", "ms": "Tamat.", "kd": "translation needed"}, "terms": [], "checkpoint": null, "ar_scene": null}
+  ]
+}

@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<rect width="200" height="200" rx="28" fill="#fff4d6"/>
+<g transform="translate(90 180) scale(0.9)"><g transform="translate(0 0) scale(1.0)"><path d="M-30 -110 h60 q36 30 30 80 q-6 30 -60 30 q-54 0 -60 -30 q-6 -50 30 -80z" fill="#6b3b22"/><rect x="-26" y="-122" width="52" height="14" fill="#4a2814"/><path d="M-50 -60 h100" stroke="#d4a017" stroke-width="4"/><path d="M20 -122 q30 -40 60 -60" stroke="#c9a061" stroke-width="5" fill="none"/></g></g>
+</svg>

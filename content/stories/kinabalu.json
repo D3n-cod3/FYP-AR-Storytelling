@@ -1,0 +1,201 @@
+{
+  "slug": "kinabalu",
+  "position": 2,
+  "title": {"en": "The Legend of Mount Kinabalu", "ms": "Legenda Gunung Kinabalu", "kd": "Aki Nabalu"},
+  "summary": {
+    "en": "A faithful woman waits for her prince on the great mountain, and the mountain gets its name.",
+    "ms": "Seorang wanita yang setia menunggu putera di gunung yang agung, lalu gunung itu mendapat namanya."
+  },
+  "cover": "kinabalu/cover.svg",
+  "pages": [
+    {
+      "number": 1,
+      "image": "kinabalu/p1.svg",
+      "text": {
+        "en": "Long ago, in a village at the foot of a great mountain, there lived a kind young woman. Every morning she carried her wakid on her back and went into the forest to gather food.",
+        "ms": "Pada zaman dahulu, di sebuah kampung di kaki gunung yang besar, tinggal seorang wanita muda yang baik hati. Setiap pagi dia menggalas wakid di belakangnya dan masuk ke hutan untuk mencari makanan.",
+        "kd": "translation needed"
+      },
+      "terms": ["wakid"],
+      "checkpoint": null,
+      "ar_scene": "kinabalu-village"
+    },
+    {
+      "number": 2,
+      "image": "kinabalu/p2.svg",
+      "text": {
+        "en": "The villagers believed the mountain was a sacred place, where the spirits of their ancestors rested. They called it Aki Nabalu, and they always spoke of it with respect.",
+        "ms": "Penduduk kampung percaya bahawa gunung itu tempat yang suci, tempat semangat nenek moyang mereka berehat. Mereka memanggilnya Aki Nabalu dan sentiasa menyebutnya dengan penuh hormat.",
+        "kd": "translation needed"
+      },
+      "terms": ["aki-nabalu"],
+      "checkpoint": null,
+      "ar_scene": null
+    },
+    {
+      "number": 3,
+      "image": "kinabalu/p3.svg",
+      "text": {
+        "en": "One day, a big ship sailed in from far across the sea. On board was a prince from China. He had heard that a shining pearl was kept on top of the mountain, guarded by a dragon.",
+        "ms": "Pada suatu hari, sebuah kapal besar belayar dari seberang laut. Di dalamnya ada seorang putera dari negeri China. Dia pernah mendengar bahawa sebutir mutiara yang bersinar tersimpan di puncak gunung itu, dijaga oleh seekor naga.",
+        "kd": "translation needed"
+      },
+      "terms": [],
+      "checkpoint": {
+        "questions": [
+          {
+            "id": "kin-cp3-q1",
+            "prompt": {"en": "What did the young woman carry on her back?", "ms": "Apakah yang digalas oleh wanita muda itu di belakangnya?"},
+            "choices": [
+              {"text": {"en": "A wakid, a woven basket", "ms": "Wakid, sejenis bakul anyaman"}, "correct": true},
+              {"text": {"en": "A drum", "ms": "Sebuah gendang"}, "correct": false},
+              {"text": {"en": "A fishing boat", "ms": "Sebuah perahu nelayan"}, "correct": false}
+            ],
+            "explanation": {"en": "A wakid is a basket carried on the back, used to carry things from the forest and farm.", "ms": "Wakid ialah bakul yang digalas di belakang untuk membawa barang dari hutan dan ladang."}
+          },
+          {
+            "id": "kin-cp3-q2",
+            "prompt": {"en": "Why did the villagers respect the mountain?", "ms": "Mengapakah penduduk kampung menghormati gunung itu?"},
+            "choices": [
+              {"text": {"en": "They believed the spirits of their ancestors rested there", "ms": "Mereka percaya semangat nenek moyang mereka berehat di situ"}, "correct": true},
+              {"text": {"en": "It was full of gold", "ms": "Gunung itu penuh dengan emas"}, "correct": false},
+              {"text": {"en": "It was very small", "ms": "Gunung itu sangat kecil"}, "correct": false}
+            ],
+            "explanation": {"en": "Aki Nabalu is a sacred place, the resting place of the ancestors' spirits.", "ms": "Aki Nabalu ialah tempat suci, tempat semangat nenek moyang berehat."}
+          }
+        ]
+      },
+      "ar_scene": "kinabalu-ship"
+    },
+    {
+      "number": 4,
+      "image": "kinabalu/p4.svg",
+      "text": {
+        "en": "The prince met the young woman, and she showed him the paths through the forest. He learned the villagers' language and their ways. In the evenings, he listened to them play the sompoton.",
+        "ms": "Putera itu bertemu dengan wanita muda tersebut, dan dia menunjukkan jalan-jalan di dalam hutan. Putera itu belajar bahasa dan adat penduduk kampung. Pada waktu petang, dia mendengar mereka bermain sompoton.",
+        "kd": "translation needed"
+      },
+      "terms": ["sompoton"],
+      "checkpoint": null,
+      "ar_scene": null
+    },
+    {
+      "number": 5,
+      "image": "kinabalu/p5.svg",
+      "text": {
+        "en": "The prince and the young woman fell in love and were married. She wore her black sinuangga with golden trim, and a colourful siga was tied around the prince's head. The whole village celebrated.",
+        "ms": "Putera dan wanita muda itu jatuh cinta lalu berkahwin. Dia memakai sinuangga hitam berhias benang emas, dan siga yang berwarna-warni diikat di kepala putera. Seluruh kampung meraikannya.",
+        "kd": "translation needed"
+      },
+      "terms": ["sinuangga", "siga"],
+      "checkpoint": null,
+      "ar_scene": null
+    },
+    {
+      "number": 6,
+      "image": "kinabalu/p6.svg",
+      "text": {
+        "en": "One day, a message arrived. The prince's father wanted him to come home. \"I will come back to you, I promise,\" said the prince. He boarded his ship and sailed away across the sea.",
+        "ms": "Pada suatu hari, satu pesanan tiba. Ayahanda putera mahu dia pulang ke negerinya. \"Aku akan kembali kepadamu, aku berjanji,\" kata putera itu. Dia menaiki kapalnya dan belayar merentasi laut.",
+        "kd": "translation needed"
+      },
+      "terms": [],
+      "checkpoint": {
+        "questions": [
+          {
+            "id": "kin-cp6-q1",
+            "prompt": {"en": "What is a sompoton?", "ms": "Apakah itu sompoton?"},
+            "choices": [
+              {"text": {"en": "A musical instrument made from bamboo and a gourd", "ms": "Alat muzik yang diperbuat daripada buluh dan labu"}, "correct": true},
+              {"text": {"en": "A kind of food", "ms": "Sejenis makanan"}, "correct": false},
+              {"text": {"en": "A boat", "ms": "Sebuah perahu"}, "correct": false}
+            ],
+            "explanation": {"en": "The sompoton is a mouth organ made from bamboo pipes and a dried gourd.", "ms": "Sompoton ialah alat muzik tiup yang diperbuat daripada batang buluh dan labu kering."}
+          },
+          {
+            "id": "kin-cp6-q2",
+            "prompt": {"en": "What did the prince promise?", "ms": "Apakah janji putera itu?"},
+            "choices": [
+              {"text": {"en": "That he would come back", "ms": "Bahawa dia akan kembali"}, "correct": true},
+              {"text": {"en": "That he would bring a dragon", "ms": "Bahawa dia akan membawa seekor naga"}, "correct": false},
+              {"text": {"en": "That he would build a ship", "ms": "Bahawa dia akan membina kapal"}, "correct": false}
+            ],
+            "explanation": {"en": "Before he sailed away, the prince promised to come back to his wife.", "ms": "Sebelum belayar, putera itu berjanji akan kembali kepada isterinya."}
+          }
+        ]
+      },
+      "ar_scene": null
+    },
+    {
+      "number": 7,
+      "image": "kinabalu/p7.svg",
+      "text": {
+        "en": "Every day, the young woman climbed up the mountain to look out at the sea, hoping to see his ship. She rested in the shade of a great nunuk tree and waited.",
+        "ms": "Setiap hari, wanita muda itu mendaki gunung untuk memandang ke laut, berharap dapat melihat kapal suaminya. Dia berehat di bawah teduhan pokok nunuk yang besar dan terus menunggu.",
+        "kd": "translation needed"
+      },
+      "terms": ["nunuk"],
+      "checkpoint": null,
+      "ar_scene": "kinabalu-climb"
+    },
+    {
+      "number": 8,
+      "image": "kinabalu/p8.svg",
+      "text": {
+        "en": "Seasons came and went. There was rain, wind and cold mist on the mountain. Still, the ship did not come. Her family worried, but she would not stop waiting.",
+        "ms": "Musim datang dan pergi. Hujan, angin dan kabus sejuk menyelubungi gunung. Namun, kapal itu tidak juga tiba. Keluarganya risau, tetapi dia tidak mahu berhenti menunggu.",
+        "kd": "translation needed"
+      },
+      "terms": [],
+      "checkpoint": {
+        "questions": [
+          {
+            "id": "kin-cp8-q1",
+            "prompt": {"en": "Why did the young woman climb the mountain every day?", "ms": "Mengapakah wanita muda itu mendaki gunung setiap hari?"},
+            "choices": [
+              {"text": {"en": "To watch the sea for the prince's ship", "ms": "Untuk memerhati laut mencari kapal putera"}, "correct": true},
+              {"text": {"en": "To look for the dragon's pearl", "ms": "Untuk mencari mutiara naga"}, "correct": false},
+              {"text": {"en": "To pick rice", "ms": "Untuk memetik padi"}, "correct": false}
+            ],
+            "explanation": {"en": "She hoped to see her husband's ship coming back.", "ms": "Dia berharap dapat melihat kapal suaminya kembali."}
+          },
+          {
+            "id": "kin-cp8-q2",
+            "prompt": {"en": "Which word best describes the young woman?", "ms": "Perkataan manakah paling sesuai menggambarkan wanita muda itu?"},
+            "choices": [
+              {"text": {"en": "Faithful", "ms": "Setia"}, "correct": true},
+              {"text": {"en": "Lazy", "ms": "Malas"}, "correct": false},
+              {"text": {"en": "Greedy", "ms": "Tamak"}, "correct": false}
+            ],
+            "explanation": {"en": "She kept her husband in her heart and kept waiting for him, through every season.", "ms": "Dia sentiasa mengingati suaminya dan terus menunggu, walau apa pun musimnya."}
+          }
+        ]
+      },
+      "ar_scene": null
+    },
+    {
+      "number": 9,
+      "image": "kinabalu/p9.svg",
+      "text": {
+        "en": "She waited at the top of the mountain for so long that, one day, she became still and silent like the rock around her, still facing the sea. The villagers made a sogit to ask the spirits for peace.",
+        "ms": "Dia menunggu di puncak gunung begitu lama sehingga, pada suatu hari, dia menjadi diam dan kaku seperti batu di sekelilingnya, masih menghadap ke laut. Penduduk kampung membuat sogit untuk memohon kedamaian daripada semangat.",
+        "kd": "translation needed"
+      },
+      "terms": ["sogit"],
+      "checkpoint": null,
+      "ar_scene": null
+    },
+    {
+      "number": 10,
+      "image": "kinabalu/p10.svg",
+      "text": {
+        "en": "From then on, people called the mountain Kinabalu. Some say the name comes from \"Cina Balu\", the widow of the Chinese prince. Today, Mount Kinabalu reminds us of faithful love, and climbers still treat it with respect.",
+        "ms": "Sejak itu, orang ramai memanggil gunung itu Kinabalu. Ada yang berkata nama itu berasal daripada \"Cina Balu\", iaitu balu putera China. Hari ini, Gunung Kinabalu mengingatkan kita tentang kasih yang setia, dan para pendaki masih menghormatinya.",
+        "kd": "translation needed"
+      },
+      "terms": ["kinabalu"],
+      "checkpoint": null,
+      "ar_scene": "kinabalu-mountain"
+    }
+  ]
+}

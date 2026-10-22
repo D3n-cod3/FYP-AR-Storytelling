@@ -2,7 +2,9 @@
 
 create_app() builds the Flask application and plugs in one blueprint per module.
 """
-from flask import Flask
+from pathlib import Path
+
+from flask import Flask, send_from_directory
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
 
@@ -39,6 +41,15 @@ def create_app(config_class=Config):
 
     for blueprint in (main.bp, auth.bp, classes.bp):
         app.register_blueprint(blueprint)
+
+    @app.route("/content/<path:filename>")
+    def content_file(filename):
+        # Story pictures live in content/images, separate from the code.
+        return send_from_directory(Path(app.config["CONTENT_DIR"]) / "images", filename)
+
+    from .cli import register_cli
+
+    register_cli(app)
 
     with app.app_context():
         db.create_all()
