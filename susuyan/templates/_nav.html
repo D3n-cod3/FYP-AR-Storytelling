@@ -1,6 +1,7 @@
 <nav class="nav" aria-label="Main">
   {% if current_user.is_authenticated %}
     {% if current_user.is_teacher %}
+      <a href="{{ url_for('main.teacher_home') }}">Dashboard</a>
       <a href="{{ url_for('classes.list_classes') }}">Classes</a>
       <a href="{{ url_for('quizzes.teacher_list') }}">Quizzes</a>
     {% else %}

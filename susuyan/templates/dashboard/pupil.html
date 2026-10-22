@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "quizzes/_question.html" import stars %}
+{% block title %}{{ pupil.display_name }}{% endblock %}
+{% block content %}
+<a class="small" href="{{ url_for('dashboard.index', class_id=school_class.id) }}">← {{ school_class.name }}</a>
+<div class="journey-head">
+  <img class="avatar avatar-big" src="{{ url_for('static', filename='img/avatars/' ~ pupil.avatar ~ '.svg') }}" alt="">
+  <div>
+    <h1>{{ pupil.display_name }}</h1>
+    <p class="muted small">Username {{ pupil.username }} ·
+      {% if pupil.consent_status == 'confirmed' %}Consent confirmed{% else %}<span class="pill">Waiting for consent</span>{% endif %}
+      {% if pupil.last_active_at %}· Last active {{ pupil.last_active_at.strftime('%d %b %Y') }}{% endif %}</p>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat"><div class="value">{{ summary.total_stars }}</div><div class="label">Stars</div></div>
+  <div class="stat"><div class="value">{{ summary.terms_collected }} / {{ summary.terms_total }}</div><div class="label">Words collected</div></div>
+  <div class="stat"><div class="value">{{ summary.badges_earned|length }}</div><div class="label">Badges</div></div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Stories</h2>
+    {% for s in summary.stories %}
+      <p><strong>{{ s.story.title_en }}</strong><br>
+        <span class="small muted">Page {{ s.furthest_page }} of {{ s.page_count }}{% if s.completed %} · finished{% endif %} · {{ s.stars }} / {{ s.max_stars }} stars</span></p>
+      <div class="progress" style="margin-bottom:12px"><span style="width: {{ s.percent }}%"></span></div>
+    {% endfor %}
+    <h3>Badges</h3>
+    <p>{{ summary.badges_earned|map(attribute='name')|join(', ') or 'None yet' }}</p>
+  </div>
+  <div class="card">
+    <h2>Words collected</h2>
+    {% if terms %}<p>{% for t in terms %}<span class="pill" style="margin:2px">{{ t.term.word }}</span>{% endfor %}</p>
+    {% else %}<p class="muted">None yet.</p>{% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <h2>Quiz attempts</h2>
+  {% if attempts %}
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Quiz</th><th>Type</th><th>Score</th><th>Stars</th><th>Date</th></tr></thead>
+      <tbody>
+      {% for a in attempts %}
+        <tr><td>{{ a.quiz.title }}</td><td>{{ 'Story checkpoint' if a.quiz.kind == 'checkpoint' else 'Teacher quiz' }}</td>
+          <td>{{ a.score }} / {{ a.max_score }}</td><td>{{ stars(a.stars) }}</td>
+          <td>{{ a.finished_at.strftime('%d %b %Y %H:%M') if a.finished_at else '' }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="muted">No quizzes answered yet.</p>{% endif %}
+</div>
+{% endblock %}

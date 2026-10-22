@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ quiz.title }}: report{% endblock %}
+{% block content %}
+<a class="small" href="{{ url_for('dashboard.index', class_id=school_class.id) }}">← {{ school_class.name }}</a>
+<div class="section-head">
+  <h1>{{ quiz.title }}</h1>
+  <a class="btn btn-small btn-ghost" href="{{ url_for('dashboard.export_quiz', class_id=school_class.id, quiz_id=quiz.id) }}">Download CSV (no names)</a>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Scores</h2>
+    {% if report.rows %}
+    <table class="data">
+      <thead><tr><th>Pupil</th><th>Best score</th><th>Attempts</th></tr></thead>
+      <tbody>
+      {% for r in report.rows %}<tr><td>{{ r.name }}</td><td>{{ r.best_score }} / {{ r.max_score }}</td><td>{{ r.attempts }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="muted">No pupils have answered yet.</p>{% endif %}
+  </div>
+  <div class="card">
+    <h2>Hardest questions</h2>
+    <p class="small muted">Share of pupils who got it wrong on their first try.</p>
+    {% for h in report.hardest %}
+      <p style="margin-bottom:4px">{{ h.prompt }}</p>
+      <div class="progress" style="margin-bottom:4px"><span style="width: {{ h.wrong_pct }}%; background: var(--red)"></span></div>
+      <p class="small muted">{{ h.wrong_pct }}% wrong</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

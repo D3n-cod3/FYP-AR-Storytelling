@@ -287,3 +287,9 @@ body.is-teacher { background: #f7f5f0; }
 .confetti i:nth-child(24) { left: 43%; animation-delay: 0.60s; }
 @keyframes fall { to { transform: translateY(420px) rotate(540deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .confetti { display: none; } .celebrate-badge img { animation: none; } }
+
+/* ---------- dashboard ---------- */
+.chart-grid { display: grid; gap: 16px; grid-template-columns: 1fr; margin-bottom: 4px; }
+@media (min-width: 860px) { .chart-grid { grid-template-columns: 1fr 1fr; } }
+.chart-grid .card { margin-bottom: 0; }
+.chart-grid canvas { max-height: 260px; }

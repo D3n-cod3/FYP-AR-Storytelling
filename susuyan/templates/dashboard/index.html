@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Dashboard: {{ school_class.name }}{% endblock %}
+{% block content %}
+<div class="section-head">
+  <div>
+    <h1>{{ school_class.name }}</h1>
+    <p class="muted small">Join code {{ school_class.join_code }} · <a href="{{ url_for('classes.detail', class_id=school_class.id) }}">Manage pupils</a></p>
+  </div>
+  {% if classes|length > 1 %}
+  <form method="get" onchange="location.href='/dashboard/' + this.elements.c.value">
+    <label class="sr-only" for="c">Class</label>
+    <select id="c" name="c" class="btn btn-ghost btn-small">
+      {% for c in classes %}<option value="{{ c.id }}" {{ 'selected' if c.id == school_class.id }}>{{ c.name }}</option>{% endfor %}
+    </select>
+  </form>
+  {% endif %}
+</div>
+
+<div class="stat-grid">
+  <div class="stat"><div class="value">{{ summary.pupil_count }}</div><div class="label">Pupils ({{ summary.confirmed_count }} with consent)</div></div>
+  <div class="stat"><div class="value">{{ summary.avg_completion_pct }}%</div><div class="label">Average story completion</div></div>
+  <div class="stat"><div class="value">{{ summary.avg_quiz_pct }}%</div><div class="label">Average quiz score</div></div>
+  <div class="stat"><div class="value">{{ summary.terms_collected_total }}</div><div class="label">Cultural words collected</div></div>
+  <div class="stat"><div class="value">{{ summary.active_last_7_days }}</div><div class="label">Active in the last 7 days</div></div>
+</div>
+
+{% if summary.pupil_count != summary.confirmed_count %}
+  <p class="small muted">Numbers only include pupils whose parental consent has been confirmed.</p>
+{% endif %}
+
+<div class="chart-grid">
+  <div class="card"><h3>Pupils who finished each story</h3><canvas id="chart-completion" height="220"></canvas></div>
+  <div class="card"><h3>Average score per quiz (%)</h3><canvas id="chart-quizzes" height="220"></canvas>
+    {% if not quizzes %}<p class="small muted">No quizzes assigned yet.</p>{% endif %}</div>
+  <div class="card"><h3>Words collected per pupil</h3><canvas id="chart-terms" height="220"></canvas></div>
+  <div class="card"><h3>Active pupils, last 14 days</h3><canvas id="chart-activity" height="220"></canvas></div>
+</div>
+
+<div class="card">
+  <div class="section-head">
+    <h2>Pupils</h2>
+    <div class="btn-row">
+      <a class="btn btn-small btn-ghost" href="{{ url_for('dashboard.export_pupils', class_id=school_class.id) }}">Download CSV (no names)</a>
+      <a class="btn btn-small btn-ghost" href="{{ url_for('dashboard.export_pupils', class_id=school_class.id, anonymise=0) }}">Download CSV (with names)</a>
+    </div>
+  </div>
+  {% if rows %}
+  <div class="table-wrap">
+    <table class="data sortable">
+      <thead><tr>
+        <th data-sort="text">Name</th><th data-sort="num">Pages read</th><th data-sort="num">Stories finished</th>
+        <th data-sort="num">Stars</th><th data-sort="num">Words</th><th data-sort="num">Avg quiz %</th><th data-sort="text">Last active</th>
+      </tr></thead>
+      <tbody>
+      {% for r in rows %}
+        <tr>
+          <td><a href="{{ url_for('dashboard.pupil', class_id=school_class.id, pupil_id=r._id) }}">{{ r.name }}</a>
+            {% if r._consent != 'confirmed' %}<span class="pill">No consent yet</span>{% endif %}</td>
+          <td>{{ r.pages_read }}</td><td>{{ r.stories_completed }}</td><td>{{ r.stars }}</td>
+          <td>{{ r.terms }}</td><td>{{ r.avg_quiz_pct }}</td><td>{{ r.last_active or '-' }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="muted">No pupils yet.</p>{% endif %}
+</div>
+
+{% if quizzes %}
+<div class="card">
+  <h2>Quiz reports</h2>
+  <ul>
+    {% for q in quizzes %}<li><a href="{{ url_for('dashboard.quiz', class_id=school_class.id, quiz_id=q.id) }}">{{ q.title }}</a></li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<script type="application/json" id="chart-data">{{ charts|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}
