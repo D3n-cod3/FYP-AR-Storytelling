@@ -39,7 +39,8 @@ class User(UserMixin, db.Model):
     school_class = db.relationship("SchoolClass", back_populates="pupils", foreign_keys=[class_id])
     reading_progress = db.relationship("ReadingProgress", backref="user", **_OWNED)
     collected_terms = db.relationship("CollectedTerm", backref="user", **_OWNED)
-    attempts = db.relationship("QuizAttempt", backref="user", **_OWNED)
+    # Not passive: the ORM must delete each attempt so its answers are deleted too.
+    attempts = db.relationship("QuizAttempt", backref="user", cascade="all, delete-orphan")
     user_badges = db.relationship("UserBadge", backref="user", **_OWNED)
     feedback = db.relationship("Feedback", backref="user", **_OWNED)
     sus_responses = db.relationship("SusResponse", backref="user", **_OWNED)
@@ -253,7 +254,7 @@ class AttemptAnswer(db.Model):
     __tablename__ = "attempt_answers"
 
     id = db.Column(db.Integer, primary_key=True)
-    attempt_id = db.Column(db.Integer, db.ForeignKey("quiz_attempts.id"), nullable=False)
+    attempt_id = db.Column(db.Integer, db.ForeignKey("quiz_attempts.id", ondelete="CASCADE"), nullable=False)
     question_id = db.Column(db.Integer, db.ForeignKey("questions.id"), nullable=False)
     choice_id = db.Column(db.Integer, db.ForeignKey("choices.id"))  # None = not answered
     is_correct = db.Column(db.Boolean, nullable=False, default=False)

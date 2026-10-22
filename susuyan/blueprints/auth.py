@@ -63,8 +63,9 @@ def login():
     if form.validate_on_submit():
         user = User.query.filter_by(username=form.username.data.strip().lower()).first()
         if user and user.check_password(form.password.data):
-            user.last_active_at = utcnow()
-            db.session.commit()
+            if user.is_teacher or user.can_be_tracked:  # nothing is recorded before consent
+                user.last_active_at = utcnow()
+                db.session.commit()
             login_user(user)
             return redirect(home_url_for(user))
         flash("Wrong username or password.", "error")

@@ -102,3 +102,34 @@ def test_profile_change_password_needs_current(client, make_teacher, login):
     client.post("/profile", data={"display_name": t.display_name, "avatar": "a1",
                                   "current_password": "pass1234", "new_password": "newpass99"})
     assert t.check_password("newpass99")
+
+
+def test_pending_pupil_login_not_recorded(client, make_teacher, make_class, make_pupil, login):
+    pending = make_pupil(make_class(make_teacher()), consent="pending")
+    login(client, pending)
+    assert pending.last_active_at is None
+
+
+def test_join_code_with_space_inside(client, make_teacher, make_class):
+    c = make_class(make_teacher(), join_code="KDN4A7")
+    client.post("/register/pupil", data={**PUPIL_FORM, "join_code": "kdn 4a7"})
+    assert User.query.filter_by(username="ana").one().class_id == c.id
+
+
+def test_csrf_protection_is_on_outside_tests(make_teacher, make_class, make_pupil):
+    """With CSRF switched on (as in the real app), posts without a token are refused."""
+    from susuyan import create_app
+    from susuyan.config import TestConfig
+
+    class CsrfConfig(TestConfig):
+        WTF_CSRF_ENABLED = True
+
+    app = create_app(CsrfConfig)
+    client = app.test_client()
+    assert client.post("/login", data={"username": "x", "password": "y"}).status_code == 400
+    assert client.post("/api/reader-lang", json={"lang": "ms"}).status_code == 400
+    # With the token from the page, the login form works.
+    import re
+    page = client.get("/login").data.decode()
+    token = re.search(r'name="csrf_token" type="hidden" value="([^"]+)"', page).group(1)
+    assert client.post("/login", data={"username": "x", "password": "y", "csrf_token": token}).status_code == 200

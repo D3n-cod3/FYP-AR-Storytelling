@@ -16,8 +16,8 @@ def generate_join_code():
 
 
 def normalise_join_code(raw):
-    """Pupils may type the code in lowercase or with spaces: ' kdn4a7 ' -> 'KDN4A7'."""
-    return (raw or "").strip().upper()
+    """Pupils may type the code in lowercase or with spaces: ' kdn 4a7 ' -> 'KDN4A7'."""
+    return "".join((raw or "").split()).upper()
 
 
 def generate_temp_password():

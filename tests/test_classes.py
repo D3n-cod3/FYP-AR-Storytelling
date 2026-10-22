@@ -99,3 +99,30 @@ def test_teacher_cannot_act_on_pupil_from_other_class(client, make_teacher, make
     other_pupil = make_pupil(make_class(make_teacher()), consent="pending")
     login(client, t)
     assert client.post(f"/classes/{mine.id}/pupils/{other_pupil.id}/consent").status_code == 404
+
+
+def test_delete_pupil_with_quiz_attempts(client, demo_story, make_teacher, make_class, make_pupil, login):
+    from susuyan.models import AttemptAnswer, Quiz, QuizAttempt
+    from susuyan.services.quiz import grade_attempt
+
+    t = make_teacher()
+    c = make_class(t)
+    p = make_pupil(c)
+    grade_attempt(p, Quiz.query.filter_by(kind="checkpoint").one(), {})
+    pid = p.id
+    login(client, t)
+    r = client.post(f"/classes/{c.id}/pupils/{pid}/delete")
+    assert r.status_code == 302
+    assert QuizAttempt.query.count() == 0 and AttemptAnswer.query.count() == 0
+
+
+def test_delete_class_with_quiz_attempts(client, demo_story, make_teacher, make_class, make_pupil, login):
+    from susuyan.models import AttemptAnswer, Quiz
+    from susuyan.services.quiz import grade_attempt
+
+    t = make_teacher()
+    c = make_class(t)
+    grade_attempt(make_pupil(c), Quiz.query.filter_by(kind="checkpoint").one(), {})
+    login(client, t)
+    assert client.post(f"/classes/{c.id}/delete").status_code == 302
+    assert SchoolClass.query.count() == 0 and AttemptAnswer.query.count() == 0
