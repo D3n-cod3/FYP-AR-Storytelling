@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Assign quiz{% endblock %}
+{% block content %}
+<div class="card form">
+  <a class="small" href="{{ url_for('quizzes.teacher_list') }}">← My quizzes</a>
+  <h1>Assign "{{ quiz.title }}"</h1>
+  {% if classes %}
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="class_id">Class</label>
+      <select id="class_id" name="class_id">
+        {% for c in classes %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="due_date">Due date (optional)</label>
+      <input type="date" id="due_date" name="due_date">
+    </div>
+    <div class="field">
+      <label class="check"><input type="checkbox" name="allow_retake" value="y" {{ 'checked' if quiz.allow_retake }}>
+        <span>Let pupils try again (their best score counts)</span></label>
+    </div>
+    <button class="btn" type="submit">Assign</button>
+  </form>
+  {% else %}
+    <p>You need a class first. <a href="{{ url_for('classes.list_classes') }}">Create a class</a>.</p>
+  {% endif %}
+</div>
+{% endblock %}

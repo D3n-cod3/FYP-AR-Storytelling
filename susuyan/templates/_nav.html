@@ -2,8 +2,10 @@
   {% if current_user.is_authenticated %}
     {% if current_user.is_teacher %}
       <a href="{{ url_for('classes.list_classes') }}">Classes</a>
+      <a href="{{ url_for('quizzes.teacher_list') }}">Quizzes</a>
     {% else %}
       <a href="{{ url_for('main.pupil_home') }}">My Journey</a>
+      <a href="{{ url_for('quizzes.pupil_list') }}">Quizzes</a>
     {% endif %}
     <a href="{{ url_for('stories.library') }}">Stories</a>
     <a href="{{ url_for('encyclopedia.index') }}">Words</a>

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit quiz' if quiz else 'New quiz' }}{% endblock %}
+
+{% macro question_editor(n, q) %}
+  <fieldset class="card q-editor" data-index="{{ n }}">
+    <div class="section-head">
+      <legend><h3>Question <span class="q-num">{{ n + 1 if n is number else '' }}</span></h3></legend>
+      <button type="button" class="btn btn-small btn-ghost remove-q">Remove</button>
+    </div>
+    <div class="field">
+      <label>Type</label>
+      <select name="questions-{{ n }}-type" class="q-type">
+        <option value="mcq" {{ 'selected' if not q or q.type == 'mcq' }}>Multiple choice</option>
+        <option value="truefalse" {{ 'selected' if q and q.type == 'truefalse' }}>True / False</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Question</label>
+      <input type="text" name="questions-{{ n }}-prompt" value="{{ q.prompt if q }}" maxlength="300">
+    </div>
+    <div class="mcq-part" {% if q and q.type == 'truefalse' %}hidden{% endif %}>
+      <p class="small muted">Write 2 to 4 answers and tick the correct one.</p>
+      {% for m in range(4) %}
+        <div class="choice-row">
+          <input type="radio" name="questions-{{ n }}-correct" value="{{ m }}" aria-label="Answer {{ m + 1 }} is correct"
+                 {% if q and q.type == 'mcq' and q.correct == m %}checked{% endif %}>
+          <input type="text" name="questions-{{ n }}-choice-{{ m }}" placeholder="Answer {{ m + 1 }}" maxlength="200"
+                 value="{{ q.choices[m] if q and q.type == 'mcq' and q.choices|length > m else '' }}">
+        </div>
+      {% endfor %}
+    </div>
+    <div class="tf-part" {% if not q or q.type != 'truefalse' %}hidden{% endif %}>
+      <label class="check"><input type="radio" name="questions-{{ n }}-correct" value="true" {% if q and q.type == 'truefalse' and q.correct == 0 %}checked{% endif %} {% if not q or q.type != 'truefalse' %}disabled{% endif %}> True is correct</label>
+      <label class="check"><input type="radio" name="questions-{{ n }}-correct" value="false" {% if q and q.type == 'truefalse' and q.correct == 1 %}checked{% endif %} {% if not q or q.type != 'truefalse' %}disabled{% endif %}> False is correct</label>
+    </div>
+    <div class="field">
+      <label>Explanation shown after answering (optional)</label>
+      <input type="text" name="questions-{{ n }}-explanation" value="{{ q.explanation if q }}" maxlength="300">
+    </div>
+  </fieldset>
+{% endmacro %}
+
+{% block content %}
+<div class="form form-wide">
+  <a class="small" href="{{ url_for('quizzes.teacher_list') }}">← My quizzes</a>
+  <h1>{{ 'Edit quiz' if quiz else 'New quiz' }}</h1>
+  {% for e in errors %}<div class="flash flash-error">{{ e }}</div>{% endfor %}
+  <form method="post" id="quiz-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="card">
+      <div class="field"><label for="title">Title</label>
+        <input type="text" id="title" name="title" value="{{ data.title if data }}" maxlength="120"></div>
+      <div class="field"><label for="instructions">Instructions for pupils (optional)</label>
+        <textarea id="instructions" name="instructions" maxlength="500">{{ data.instructions if data }}</textarea></div>
+    </div>
+    <div id="questions">
+      {% if data and data.questions %}
+        {% for q in data.questions %}{{ question_editor(loop.index0, q) }}{% endfor %}
+      {% else %}
+        {{ question_editor(0, None) }}
+      {% endif %}
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn btn-ghost" id="add-q">+ Add question</button>
+      <button type="submit" class="btn">Save quiz</button>
+    </div>
+  </form>
+  <template id="q-template">{{ question_editor('__N__', None) }}</template>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/quiz-editor.js') }}"></script>{% endblock %}

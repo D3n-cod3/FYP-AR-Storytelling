@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "quizzes/_question.html" import stars %}
+{% block title %}My quizzes{% endblock %}
+{% block content %}
+<h1>Quizzes from my teacher</h1>
+{% if not rows %}<p class="muted">No quizzes yet. Check back later!</p>{% endif %}
+<div class="grid">
+  {% for quiz, assignment, best in rows %}
+    <div class="card">
+      <h2>{{ quiz.title }}</h2>
+      <p class="small muted">{{ quiz.questions|length }} questions
+        {% if assignment.due_date %}· Due {{ assignment.due_date.strftime('%d %b') }}
+          {% if not best and assignment.due_date < today %}<span class="pill pill-red">Late</span>{% endif %}
+        {% endif %}
+      </p>
+      {% if best %}
+        <p>Best score: {{ best.score }} / {{ best.max_score }} {{ stars(best.stars) }}</p>
+        <div class="btn-row">
+          <a class="btn btn-small btn-ghost" href="{{ url_for('quizzes.result', quiz_id=quiz.id, attempt_id=best.id) }}">See answers</a>
+          {% if quiz.allow_retake %}<a class="btn btn-small" href="{{ url_for('quizzes.take', quiz_id=quiz.id) }}">Try again</a>{% endif %}
+        </div>
+      {% else %}
+        <span class="pill">To do</span>
+        <p style="margin-top:10px"><a class="btn btn-small btn-gold" href="{{ url_for('quizzes.take', quiz_id=quiz.id) }}">Start quiz</a></p>
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

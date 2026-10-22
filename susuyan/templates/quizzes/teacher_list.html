@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_forms.html" import post_button %}
+{% block title %}My quizzes{% endblock %}
+{% block content %}
+<div class="section-head">
+  <h1>My quizzes</h1>
+  <a class="btn" href="{{ url_for('quizzes.new') }}">+ New quiz</a>
+</div>
+{% if quizzes %}
+<div class="table-wrap card">
+  <table class="data">
+    <thead><tr><th>Quiz</th><th>Questions</th><th>Assigned to</th><th>Answers</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for q in quizzes %}
+      <tr>
+        <td><strong>{{ q.title }}</strong>{% if q.allow_retake %}<br><span class="pill">Retakes allowed</span>{% endif %}</td>
+        <td>{{ q.questions|length }}</td>
+        <td>
+          {% for a in q.assignments %}
+            {{ a.school_class.name }}{% if a.due_date %} <span class="small muted">(due {{ a.due_date.strftime('%d %b') }})</span>{% endif %}{% if not loop.last %}, {% endif %}
+          {% else %}<span class="muted">Not assigned</span>{% endfor %}
+        </td>
+        <td>{{ q.attempts|length }}</td>
+        <td class="btn-row">
+          <a class="btn btn-small" href="{{ url_for('quizzes.assign', quiz_id=q.id) }}">Assign</a>
+          {% if not q.attempts %}<a class="btn btn-small btn-ghost" href="{{ url_for('quizzes.edit', quiz_id=q.id) }}">Edit</a>{% endif %}
+          {{ post_button(url_for('quizzes.duplicate', quiz_id=q.id), 'Duplicate', 'btn btn-small btn-ghost') }}
+          {{ post_button(url_for('quizzes.delete', quiz_id=q.id), 'Delete', 'btn btn-small btn-red',
+                         confirm='Delete "' ~ q.title ~ '" and all pupils\' answers to it?') }}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  <p class="muted">You haven't made a quiz yet.</p>
+{% endif %}
+{% endblock %}

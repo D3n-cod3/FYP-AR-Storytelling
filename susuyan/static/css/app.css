@@ -231,3 +231,8 @@ body.is-teacher { background: #f7f5f0; }
 .result { background: #fff; border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; border-left: 8px solid var(--green); box-shadow: var(--shadow); }
 .result.wrong { border-left-color: var(--red); }
 .result p { margin-bottom: 6px; }
+.q-editor { border: 1px solid var(--line); }
+.q-editor legend { padding: 0; }
+.choice-row { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+.choice-row input[type=radio] { width: 24px; height: 24px; flex: none; accent-color: var(--green); }
+.choice-row input[type=text] { flex: 1; min-height: 44px; padding: 8px 12px; border: 2px solid var(--line); border-radius: 10px; font: inherit; }

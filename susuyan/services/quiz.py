@@ -1,6 +1,6 @@
 """Module 4: one quiz engine for both checkpoint quizzes and teacher-assigned quizzes."""
 from ..extensions import db
-from ..models import AttemptAnswer, QuizAttempt, utcnow
+from ..models import AttemptAnswer, Quiz, QuizAssignment, QuizAttempt, utcnow
 
 
 def stars_for(mistakes):
@@ -59,3 +59,17 @@ def parse_answers(form, quiz):
         raw = form.get(f"q{question.id}", "")
         answers[question.id] = int(raw) if raw.isdigit() else None
     return answers
+
+
+def pupil_assigned_quizzes(user):
+    """Teacher quizzes assigned to the pupil's class: [(quiz, assignment, best attempt or None)]."""
+    if not user.is_pupil or not user.class_id:
+        return []
+    rows = (
+        db.session.query(Quiz, QuizAssignment)
+        .join(QuizAssignment, QuizAssignment.quiz_id == Quiz.id)
+        .filter(QuizAssignment.class_id == user.class_id, Quiz.kind == "teacher")
+        .order_by(QuizAssignment.assigned_at.desc())
+        .all()
+    )
+    return [(quiz, assignment, best_attempt(user, quiz)) for quiz, assignment in rows]

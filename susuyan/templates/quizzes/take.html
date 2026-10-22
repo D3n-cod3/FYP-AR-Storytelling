@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "quizzes/_question.html" import question_block %}
+{% block title %}{{ quiz.title }}{% endblock %}
+{% block content %}
+<div class="quiz-wrap">
+  <p class="small"><a href="{{ url_for('quizzes.pupil_list') }}">← My quizzes</a></p>
+  <div class="quiz-head">
+    <h1>{{ quiz.title }}</h1>
+    {% if quiz.instructions %}<p class="lead">{{ quiz.instructions }}</p>{% endif %}
+    {% if assignment.due_date and assignment.due_date < today %}<p><span class="pill pill-red">Late</span> You can still do it!</p>{% endif %}
+  </div>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% for q in quiz.questions %}{{ question_block(q, loop.index, 'en') }}{% endfor %}
+    <button class="btn btn-gold" type="submit">Finish quiz</button>
+  </form>
+</div>
+{% endblock %}
