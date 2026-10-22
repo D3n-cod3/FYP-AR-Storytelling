@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Susuyan{% endblock %} · Susuyan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% if current_user.is_authenticated and current_user.is_teacher %}is-teacher{% else %}is-pupil{% endif %}{% endblock %}">
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="{{ url_for('main.landing') }}">
+        <span class="brand-mark" aria-hidden="true"></span>Susuyan
+      </a>
+      {% include "_nav.html" %}
+    </div>
+    <div class="siga-band" aria-hidden="true"></div>
+  </header>
+
+  <main class="wrap page">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}" role="status">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer wrap">
+    Susuyan · Learning KadazanDusun culture through stories
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
