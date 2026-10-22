@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Storybooks{% endblock %}
+{% block content %}
+<h1>Storybooks</h1>
+<p class="muted">Choose a story to read and listen to.</p>
+<div class="grid-2">
+  {% for story in stories %}
+    {% set p = progress[story.id] %}
+    {% set done = p.furthest_page if p else 0 %}
+    <a class="card story-card" href="{{ url_for('stories.resume', slug=story.slug) }}">
+      <img src="{{ url_for('content_file', filename=story.cover) }}" alt="Cover of {{ story.title_en }}">
+      <div class="story-card-body">
+        <h2>{{ story.title(current_user.reader_lang if current_user.reader_lang != 'kd' else 'en') }}</h2>
+        <p class="muted">{{ story.summary_ms if current_user.reader_lang == 'ms' else story.summary_en }}</p>
+        {% if current_user.can_be_tracked %}
+          <div class="progress" role="progressbar" aria-valuenow="{{ done }}" aria-valuemax="{{ story.page_count }}">
+            <span style="width: {{ (100 * done / story.page_count)|round|int }}%"></span>
+          </div>
+          <p class="small muted">
+            {% if p and p.completed_at %}<span class="pill pill-green">Finished</span>
+            {% else %}Page {{ done }} of {{ story.page_count }}{% endif %}
+          </p>
+        {% endif %}
+        <span class="btn btn-small">{{ 'Continue' if done else 'Start reading' }}</span>
+      </div>
+    </a>
+  {% endfor %}
+</div>
+{% endblock %}

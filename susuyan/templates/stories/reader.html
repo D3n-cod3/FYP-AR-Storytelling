@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{{ story.title_en }}, page {{ page.number }}{% endblock %}
+{% block head %}<meta name="csrf-token" content="{{ csrf_token() }}">{% endblock %}
+{% block content %}
+<div class="reader"
+     data-story="{{ story.slug }}" data-page="{{ page.number }}" data-lang="{{ lang }}"
+     data-has-checkpoint="{{ 'true' if '/checkpoint' in next_url else 'false' }}"
+     data-next-url="{{ next_url }}" data-prev-url="{{ prev_url or '' }}">
+
+  <div class="reader-bar">
+    <a href="{{ url_for('stories.library') }}" class="small">← Storybooks</a>
+    <div class="lang-switch" role="group" aria-label="Story language">
+      {% for code, name in languages.items() %}
+        <button type="button" data-lang="{{ code }}" class="{{ 'active' if code == lang }}"
+                aria-pressed="{{ 'true' if code == lang else 'false' }}" title="{{ name }}">{{ {'en': 'EN', 'ms': 'BM', 'kd': 'KD'}[code] }}</button>
+      {% endfor %}
+    </div>
+  </div>
+
+  <article class="reader-page">
+    <figure class="reader-figure">
+      <img src="{{ url_for('content_file', filename=page.image) }}" alt="Picture for page {{ page.number }}">
+      {% if page.ar_scene %}
+        <span class="ar-badge" title="Augmented reality will be added in the next phase">View in AR · coming soon</span>
+      {% endif %}
+    </figure>
+    <div class="reader-text">
+      <h1 class="reader-title">{{ story.title('en' if lang == 'kd' else lang) }}</h1>
+      {% if kd_missing %}
+        <p class="kd-notice">KadazanDusun text coming soon. Showing English for now.</p>
+      {% endif %}
+      <p class="story-text" lang="{{ 'en' if kd_missing else lang }}">{{ text|highlight_terms(page.terms) }}</p>
+
+      <div class="narration" id="narration">
+        {% block narration %}{% endblock %}
+      </div>
+
+      <a class="small report-link" href="/feedback/new?story={{ story.slug }}&page={{ page.number }}">Report a problem with this page</a>
+    </div>
+  </article>
+
+  <nav class="reader-nav" aria-label="Pages">
+    {% if prev_url %}<a class="btn btn-ghost" href="{{ prev_url }}" data-nav="prev">← Back</a>{% else %}<span></span>{% endif %}
+    <ol class="page-dots">
+      {% for n in range(1, story.page_count + 1) %}
+        <li class="{{ 'current' if n == page.number }}{{ ' locked' if n > allowed }}">
+          {% if n <= allowed and n != page.number %}
+            <a href="{{ url_for('stories.read', slug=story.slug, number=n) }}" aria-label="Page {{ n }}"></a>
+          {% else %}<span aria-label="Page {{ n }}"></span>{% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+    <a class="btn" href="{{ next_url }}" data-nav="next">
+      {% if '/checkpoint' in next_url %}Quiz time! →{% elif page.number == story.page_count %}The End ✓{% else %}Next →{% endif %}
+    </a>
+  </nav>
+</div>
+
+<div class="modal-backdrop" id="term-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="term-word">
+    <button class="close" type="button" aria-label="Close">×</button>
+    <img id="term-image" alt="" style="width:96px;float:right;margin:28px 0 8px 12px">
+    <h2 id="term-word"></h2>
+    <p class="muted" id="term-pron"></p>
+    <p id="term-meaning"></p>
+    <p class="small" id="term-status"></p>
+    <a class="small" id="term-link" href="#">Open in the Encyclopedia</a>
+  </div>
+</div>
+
+<script type="application/json" id="term-data">{{ term_data|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/reader.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,151 @@
+"""Module 2: storybook library and page-by-page reader."""
+import re
+
+from flask import Blueprint, abort, jsonify, redirect, render_template, request, url_for
+from flask_login import current_user, login_required
+from markupsafe import Markup, escape
+
+from ..extensions import db
+from ..models import Story, Term
+from ..services.progress import (
+    allowed_page, blocking_checkpoint, checkpoint_pages, collect_term, get_progress, record_page_read,
+)
+
+bp = Blueprint("stories", __name__)
+
+LANGUAGES = {"en": "English", "ms": "Bahasa Melayu", "kd": "KadazanDusun"}
+KD_MISSING = "translation needed"
+
+
+def story_or_404(slug):
+    story = Story.query.filter_by(slug=slug).first()
+    if story is None:
+        abort(404)
+    return story
+
+
+@bp.app_template_filter("highlight_terms")
+def highlight_terms(text, terms):
+    """Wrap each cultural term found in the text in a tappable button."""
+    html = str(escape(text))
+    if not terms:
+        return Markup(html)
+    by_word = {t.word.lower(): t for t in terms}
+    pattern = re.compile(
+        r"\b(" + "|".join(re.escape(w) for w in sorted(by_word, key=len, reverse=True)) + r")\b",
+        re.IGNORECASE,
+    )
+
+    def wrap(match):
+        term = by_word[match.group(1).lower()]
+        return f'<button type="button" class="term" data-slug="{term.slug}">{match.group(1)}</button>'
+
+    return Markup(pattern.sub(wrap, html))
+
+
+def page_text(page, lang):
+    """Returns (text, missing_kd) for the chosen language, falling back to English for missing KD."""
+    if lang == "kd" and (not page.text_kd or page.text_kd.strip().lower() == KD_MISSING):
+        return page.text_en, True
+    return page.text(lang), False
+
+
+def next_url_for(story, number):
+    """Where the Next button goes: the checkpoint after this page, the next page, or the end."""
+    if number in checkpoint_pages(story):
+        progress = get_progress(current_user, story)
+        if not (current_user.can_be_tracked and progress and progress.passed(number)):
+            return url_for("stories.checkpoint", slug=story.slug, number=number)
+    if number < story.page_count:
+        return url_for("stories.read", slug=story.slug, number=number + 1)
+    return url_for("stories.finished", slug=story.slug)
+
+
+@bp.route("/stories")
+@login_required
+def library():
+    stories = Story.query.order_by(Story.position).all()
+    progress = {s.id: get_progress(current_user, s) for s in stories}
+    return render_template("stories/library.html", stories=stories, progress=progress)
+
+
+@bp.route("/stories/<slug>")
+@login_required
+def resume(slug):
+    story = story_or_404(slug)
+    progress = get_progress(current_user, story) if current_user.can_be_tracked else None
+    number = progress.furthest_page if progress and progress.furthest_page else 1
+    return redirect(url_for("stories.read", slug=slug, number=number))
+
+
+@bp.route("/stories/<slug>/<int:number>")
+@login_required
+def read(slug, number):
+    story = story_or_404(slug)
+    page = story.page(number)
+    if page is None:
+        abort(404)
+
+    limit = allowed_page(current_user, story)
+    if number > limit:
+        blocked_at = blocking_checkpoint(current_user, story)
+        if blocked_at is not None and blocked_at == limit:
+            return redirect(url_for("stories.checkpoint", slug=slug, number=blocked_at))
+        return redirect(url_for("stories.read", slug=slug, number=limit))
+
+    new_terms = record_page_read(current_user, story, number)
+    lang = current_user.reader_lang if current_user.reader_lang in LANGUAGES else "en"
+    text, kd_missing = page_text(page, lang)
+    return render_template(
+        "stories/reader.html",
+        story=story, page=page, lang=lang, languages=LANGUAGES, text=text, kd_missing=kd_missing,
+        next_url=next_url_for(story, number),
+        prev_url=url_for("stories.read", slug=slug, number=number - 1) if number > 1 else None,
+        allowed=allowed_page(current_user, story),
+        new_terms=new_terms,
+        term_data={
+            t.slug: {
+                "word": t.word,
+                "pronunciation": t.pronunciation,
+                "meaning": t.meaning_ms if lang == "ms" else t.meaning_en,
+                "image": url_for("content_file", filename=t.image) if t.image else None,
+                "url": f"/encyclopedia/{t.slug}",
+            }
+            for t in page.terms
+        },
+    )
+
+
+@bp.route("/stories/<slug>/<int:number>/checkpoint", methods=["GET", "POST"])
+@login_required
+def checkpoint(slug, number):
+    # Replaced by the real checkpoint quiz in Task 6.
+    story = story_or_404(slug)
+    return render_template("stories/checkpoint.html", story=story, number=number)
+
+
+@bp.route("/stories/<slug>/finished")
+@login_required
+def finished(slug):
+    story = story_or_404(slug)
+    return render_template("stories/finished.html", story=story)
+
+
+@bp.route("/api/reader-lang", methods=["POST"])
+@login_required
+def set_reader_lang():
+    lang = (request.get_json(silent=True) or {}).get("lang")
+    if lang not in LANGUAGES:
+        return jsonify(error="unknown language"), 400
+    current_user.reader_lang = lang
+    db.session.commit()
+    return jsonify(lang=lang)
+
+
+@bp.route("/api/terms/<slug>/collect", methods=["POST"])
+@login_required
+def collect(slug):
+    term = Term.query.filter_by(slug=slug).first()
+    if term is None:
+        abort(404)
+    return jsonify(new=collect_term(current_user, term))

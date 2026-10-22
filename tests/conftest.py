@@ -49,6 +49,25 @@ def db_session(app):
 
 
 @pytest.fixture
+def demo_story(app):
+    """Seeds tests/fixtures/content: one 4-page story 'demo', checkpoint after page 2,
+    term t1 on page 1 and t2 on page 3."""
+    from pathlib import Path
+
+    from susuyan.models import Story
+    from susuyan.services.seed import load_content
+
+    load_content(Path(__file__).parent / "fixtures" / "content")
+    return Story.query.filter_by(slug="demo").one()
+
+
+@pytest.fixture
+def pupil(make_teacher, make_class, make_pupil):
+    """A confirmed (trackable) pupil."""
+    return make_pupil(make_class(make_teacher()))
+
+
+@pytest.fixture
 def make_teacher(app):
     def _make(password="pass1234", **kw):
         n = next(_counter)
