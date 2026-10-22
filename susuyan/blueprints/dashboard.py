@@ -1,12 +1,13 @@
 """Module 6: teacher analytics dashboard, individual and quiz reports, CSV export."""
 from flask import Blueprint, Response, abort, render_template, request
 from flask_login import current_user
+from sqlalchemy.orm import contains_eager, joinedload
 
 from ..decorators import role_required
 from ..extensions import db
 from ..models import CollectedTerm, Quiz, QuizAssignment, QuizAttempt, SchoolClass, User
 from ..services.badges import journey_summary
-from ..services.reports import chart_data, class_summary, pupil_rows, quiz_report, to_csv
+from ..services.reports import ClassData, chart_data, class_summary, pupil_rows, quiz_report, to_csv
 from .classes import own_class_or_404
 
 bp = Blueprint("dashboard", __name__, url_prefix="/dashboard")
@@ -36,10 +37,11 @@ def index(class_id):
     classes = SchoolClass.query.filter_by(teacher_id=current_user.id).order_by(SchoolClass.name).all()
     quizzes = (Quiz.query.join(QuizAssignment, QuizAssignment.quiz_id == Quiz.id)
                .filter(QuizAssignment.class_id == school_class.id).all())
+    data = ClassData(school_class)  # loaded once, shared by the summary, charts and table
     return render_template(
         "dashboard/index.html", school_class=school_class, classes=classes, quizzes=quizzes,
-        summary=class_summary(school_class), charts=chart_data(school_class),
-        rows=pupil_rows(school_class, anonymise=False),
+        summary=class_summary(school_class, data), charts=chart_data(school_class, data),
+        rows=pupil_rows(school_class, anonymise=False, data=data),
     )
 
 
@@ -50,9 +52,11 @@ def pupil(class_id, pupil_id):
     pupil = db.session.get(User, pupil_id)
     if pupil is None or pupil.class_id != school_class.id:
         abort(404)
+    # quiz and term are loaded in the same queries, not one extra query per row
     attempts = (QuizAttempt.query.filter_by(user_id=pupil.id).join(Quiz, QuizAttempt.quiz_id == Quiz.id)
-                .order_by(QuizAttempt.finished_at.desc()).all())
-    terms = CollectedTerm.query.filter_by(user_id=pupil.id).order_by(CollectedTerm.collected_at).all()
+                .options(contains_eager(QuizAttempt.quiz)).order_by(QuizAttempt.finished_at.desc()).all())
+    terms = (CollectedTerm.query.filter_by(user_id=pupil.id).options(joinedload(CollectedTerm.term))
+             .order_by(CollectedTerm.collected_at).all())
     return render_template("dashboard/pupil.html", school_class=school_class, pupil=pupil,
                            summary=journey_summary(pupil), attempts=attempts, terms=terms)
 

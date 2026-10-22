@@ -14,19 +14,22 @@ def checkpoint_pages(story):
     return [q.after_page for q in rows]
 
 
-def blocking_checkpoint(user, story):
-    """The page number of the first checkpoint the pupil still has to answer, or None."""
+def blocking_checkpoint(user, story, pages=None):
+    """The page number of the first checkpoint the pupil still has to answer, or None.
+
+    pages: the story's checkpoint_pages(), if the caller already has them (saves a query).
+    """
     if not user.can_be_tracked:
         return None
     progress = get_progress(user, story)
     furthest = progress.furthest_page if progress else 0
-    for page_number in checkpoint_pages(story):
+    for page_number in checkpoint_pages(story) if pages is None else pages:
         if page_number <= furthest and not (progress and progress.passed(page_number)):
             return page_number
     return None
 
 
-def allowed_page(user, story):
+def allowed_page(user, story, pages=None):
     """The highest page number this user may open.
 
     Pupils move forward one page at a time and must answer a checkpoint before the page after it.
@@ -37,7 +40,7 @@ def allowed_page(user, story):
     progress = get_progress(user, story)
     furthest = progress.furthest_page if progress else 0
     limit = min(furthest + 1, story.page_count)
-    blocked_at = blocking_checkpoint(user, story)
+    blocked_at = blocking_checkpoint(user, story, pages)
     if blocked_at is not None:
         limit = min(limit, blocked_at)
     return max(limit, 1)
@@ -54,9 +57,9 @@ def collect_term(user, term):
     return True
 
 
-def record_page_read(user, story, page_number):
+def record_page_read(user, story, page_number, pages=None):
     """Save that the pupil reached this page; unlock its terms. Returns the newly collected terms."""
-    if not user.can_be_tracked or not (1 <= page_number <= allowed_page(user, story)):
+    if not user.can_be_tracked or not (1 <= page_number <= allowed_page(user, story, pages)):
         return []
     page = story.page(page_number)
     if page is None:

@@ -1,25 +1,24 @@
 """Module 5: badges, stars and the pupil's "My Journey" summary."""
 from ..extensions import db
 from ..models import Badge, CollectedTerm, Quiz, QuizAttempt, ReadingProgress, Story, Term, UserBadge
-from .quiz import best_attempt, pupil_assigned_quizzes
+from .quiz import best_attempts, pupil_assigned_quizzes
 
 WORD_COLLECTOR_TARGET = 5
 
 
 def _earned_rules(user):
     """Return the set of badge slugs whose rule this pupil currently meets."""
+    slugs = dict(db.session.query(Story.id, Story.slug).all())
     progress = ReadingProgress.query.filter_by(user_id=user.id).all()
-    completed = {p.story.slug for p in progress if p.completed_at}
-    all_story_slugs = {s.slug for s in Story.query.all()}
+    completed = {slugs[p.story_id] for p in progress if p.completed_at}
+    all_story_slugs = set(slugs.values())
     terms_collected = CollectedTerm.query.filter_by(user_id=user.id).count()
     terms_total = Term.query.count()
+    attempts = (db.session.query(Quiz.kind, QuizAttempt.stars, QuizAttempt.score, QuizAttempt.max_score)
+                .join(Quiz, QuizAttempt.quiz_id == Quiz.id).filter(QuizAttempt.user_id == user.id).all())
 
     def has_attempt(kind, condition):
-        return (
-            QuizAttempt.query.join(Quiz, QuizAttempt.quiz_id == Quiz.id)
-            .filter(QuizAttempt.user_id == user.id, Quiz.kind == kind, condition)
-            .first() is not None
-        )
+        return any(a.kind == kind and condition(a) for a in attempts)
 
     met = set()
     if any(p.furthest_page >= 1 for p in progress):
@@ -31,9 +30,9 @@ def _earned_rules(user):
         met.add("word-collector")
     if terms_total and terms_collected >= terms_total:
         met.add("word-keeper")
-    if has_attempt("checkpoint", QuizAttempt.stars == 3):
+    if has_attempt("checkpoint", lambda a: a.stars == 3):
         met.add("sharp-mind")
-    if has_attempt("teacher", QuizAttempt.score == QuizAttempt.max_score):
+    if has_attempt("teacher", lambda a: a.score == a.max_score):
         met.add("quiz-champion")
     return met
 
@@ -42,9 +41,12 @@ def check_badges(user):
     """Award any badges the pupil has newly earned and return them (empty for untracked users)."""
     if not user.can_be_tracked:
         return []
-    have = {ub.badge_id for ub in UserBadge.query.filter_by(user_id=user.id)}
+    have = {slug for (slug,) in db.session.query(Badge.slug).join(UserBadge, UserBadge.badge_id == Badge.id)
+            .filter(UserBadge.user_id == user.id)}
     met = _earned_rules(user)
-    new = [b for b in Badge.query.order_by(Badge.position) if b.slug in met and b.id not in have]
+    if met <= have:  # nothing new: skip loading the badge list (this runs on every page turn)
+        return []
+    new = [b for b in Badge.query.order_by(Badge.position) if b.slug in met and b.slug not in have]
     for badge in new:
         db.session.add(UserBadge(user_id=user.id, badge_id=badge.id))
     if new:
@@ -52,28 +54,24 @@ def check_badges(user):
     return new
 
 
-def story_stars(user, story):
-    """Sum of the best stars over the story's checkpoints."""
-    total = 0
-    for quiz in Quiz.query.filter_by(kind="checkpoint", story_id=story.id):
-        best = best_attempt(user, quiz)
-        total += best.stars if best else 0
-    return total
-
-
 def journey_summary(user):
+    # Loaded in bulk: on Supabase each query is a slow round trip, so no per-story queries.
+    checkpoints = Quiz.query.filter_by(kind="checkpoint").all()
+    bests = best_attempts(user, [q.id for q in checkpoints])
+    progress_by_story = {p.story_id: p for p in ReadingProgress.query.filter_by(user_id=user.id)}
     stories = []
     for story in Story.query.order_by(Story.position):
-        progress = db.session.get(ReadingProgress, (user.id, story.id))
+        progress = progress_by_story.get(story.id)
         furthest = progress.furthest_page if progress else 0
+        story_checkpoints = [q for q in checkpoints if q.story_id == story.id]
         stories.append({
             "story": story,
             "furthest_page": furthest,
             "page_count": story.page_count,
             "percent": round(100 * furthest / story.page_count) if story.page_count else 0,
             "completed": bool(progress and progress.completed_at),
-            "stars": story_stars(user, story),
-            "max_stars": 3 * Quiz.query.filter_by(kind="checkpoint", story_id=story.id).count(),
+            "stars": sum(bests[q.id].stars for q in story_checkpoints if q.id in bests),
+            "max_stars": 3 * len(story_checkpoints),
         })
 
     earned_ids = {ub.badge_id for ub in UserBadge.query.filter_by(user_id=user.id)}

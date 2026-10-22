@@ -2,14 +2,18 @@
 
 Averages only count pupils whose consent is confirmed (nothing is recorded for the others).
 Scores use each pupil's best attempt; "hardest questions" use first attempts.
+
+All the class's data is loaded in a few batch queries (ClassData) and then worked out in Python.
+On Supabase every query is a round trip to the server, so one query per pupil would be far too slow.
 """
 import csv
 import io
+from collections import defaultdict
 from datetime import date, timedelta
 
+from sqlalchemy.orm import selectinload
+
 from ..models import CollectedTerm, Quiz, QuizAssignment, QuizAttempt, ReadingProgress, Story, utcnow
-from .badges import story_stars
-from .quiz import best_attempt, first_attempt
 
 
 def _mean(values):
@@ -17,98 +21,104 @@ def _mean(values):
     return round(sum(values) / len(values), 1) if values else 0.0
 
 
-def _confirmed(school_class):
-    return [p for p in school_class.pupils if p.can_be_tracked]
+def _best(attempts):
+    """Highest score; ties go to the earliest attempt (same rule as services.quiz.best_attempt)."""
+    return min(attempts, key=lambda a: (-a.score, a.id)) if attempts else None
 
 
-def _assigned_quizzes(school_class):
-    return (Quiz.query.join(QuizAssignment, QuizAssignment.quiz_id == Quiz.id)
-            .filter(QuizAssignment.class_id == school_class.id, Quiz.kind == "teacher")
-            .order_by(Quiz.created_at).all())
+class ClassData:
+    """Everything the reports need about one class, loaded in a handful of queries."""
+
+    def __init__(self, school_class):
+        self.pupils = list(school_class.pupils)
+        self.confirmed = [p for p in self.pupils if p.can_be_tracked]
+        ids = [p.id for p in self.pupils] or [-1]
+        self.stories = Story.query.order_by(Story.position).all()
+        self.quizzes = (Quiz.query.join(QuizAssignment, QuizAssignment.quiz_id == Quiz.id)
+                        .filter(QuizAssignment.class_id == school_class.id, Quiz.kind == "teacher")
+                        .order_by(Quiz.created_at).all())
+        self.checkpoints = Quiz.query.filter_by(kind="checkpoint").all()
+
+        self.progress = defaultdict(dict)        # pupil id -> story id -> ReadingProgress
+        for r in ReadingProgress.query.filter(ReadingProgress.user_id.in_(ids)):
+            self.progress[r.user_id][r.story_id] = r
+        self.terms = defaultdict(list)           # pupil id -> [CollectedTerm]
+        for t in CollectedTerm.query.filter(CollectedTerm.user_id.in_(ids)):
+            self.terms[t.user_id].append(t)
+        self.attempts = defaultdict(list)        # (pupil id, quiz id) -> [QuizAttempt]
+        for a in QuizAttempt.query.filter(QuizAttempt.user_id.in_(ids)).order_by(QuizAttempt.id):
+            self.attempts[(a.user_id, a.quiz_id)].append(a)
+
+    def best(self, pupil, quiz):
+        return _best(self.attempts[(pupil.id, quiz.id)])
+
+    def completion_pct(self, pupil, story):
+        r = self.progress[pupil.id].get(story.id)
+        return 100 * (r.furthest_page if r else 0) / story.page_count if story.page_count else 0
+
+    def stars(self, pupil):
+        return sum(b.stars for q in self.checkpoints if (b := self.best(pupil, q)))
+
+    def quiz_pct(self, pupil):
+        bests = [b for q in self.quizzes if (b := self.best(pupil, q))]
+        return _mean(b.percent for b in bests) if bests else None
+
+    def activity_days(self, pupil):
+        """Every date on which the pupil read, collected a word or finished a quiz."""
+        days = {t.collected_at.date() for t in self.terms[pupil.id]}
+        days |= {a.finished_at.date() for (uid, _), atts in self.attempts.items() if uid == pupil.id
+                 for a in atts if a.finished_at}
+        days |= {r.last_read_at.date() for r in self.progress[pupil.id].values() if r.last_read_at}
+        return days
 
 
-def _completion_pct(pupil, story):
-    progress = ReadingProgress.query.filter_by(user_id=pupil.id, story_id=story.id).first()
-    return 100 * (progress.furthest_page if progress else 0) / story.page_count if story.page_count else 0
-
-
-def _pupil_quiz_pct(pupil, quizzes):
-    """Average best-attempt percentage over the quizzes this pupil attempted, or None if none."""
-    bests = [best_attempt(pupil, q) for q in quizzes]
-    bests = [b for b in bests if b]
-    return _mean(b.percent for b in bests) if bests else None
-
-
-def class_summary(school_class):
-    pupils = _confirmed(school_class)
-    stories = Story.query.all()
-    quizzes = _assigned_quizzes(school_class)
+def class_summary(school_class, data=None):
+    data = data or ClassData(school_class)
+    pupils = data.confirmed
     week_ago = utcnow() - timedelta(days=7)
-    bests = [best_attempt(p, q) for p in pupils for q in quizzes]
+    bests = [b for p in pupils for q in data.quizzes if (b := data.best(p, q))]
     return {
-        "pupil_count": len(school_class.pupils),
+        "pupil_count": len(data.pupils),
         "confirmed_count": len(pupils),
-        "avg_completion_pct": _mean(_completion_pct(p, s) for p in pupils for s in stories),
-        "avg_quiz_pct": _mean(b.percent for b in bests if b),
-        "terms_collected_total": sum(CollectedTerm.query.filter_by(user_id=p.id).count() for p in pupils),
+        "avg_completion_pct": _mean(data.completion_pct(p, s) for p in pupils for s in data.stories),
+        "avg_quiz_pct": _mean(b.percent for b in bests),
+        "terms_collected_total": sum(len(data.terms[p.id]) for p in pupils),
         "active_last_7_days": sum(1 for p in pupils if p.last_active_at and p.last_active_at >= week_ago),
     }
 
 
-def _activity_days(pupil):
-    """Every date on which the pupil read, collected a word or finished a quiz."""
-    days = {row.collected_at.date() for row in CollectedTerm.query.filter_by(user_id=pupil.id)}
-    days |= {a.finished_at.date() for a in QuizAttempt.query.filter_by(user_id=pupil.id) if a.finished_at}
-    days |= {r.last_read_at.date() for r in ReadingProgress.query.filter_by(user_id=pupil.id) if r.last_read_at}
-    return days
-
-
-def chart_data(school_class):
-    pupils = _confirmed(school_class)
-    stories = Story.query.order_by(Story.position).all()
-    quizzes = _assigned_quizzes(school_class)
-
-    completed = []
-    for story in stories:
-        completed.append(sum(
-            1 for p in pupils
-            if ReadingProgress.query.filter(ReadingProgress.user_id == p.id, ReadingProgress.story_id == story.id,
-                                            ReadingProgress.completed_at.isnot(None)).first()
-        ))
-
-    quiz_values = []
-    for quiz in quizzes:
-        bests = [best_attempt(p, quiz) for p in pupils]
-        quiz_values.append(_mean(b.percent for b in bests if b))
-
+def chart_data(school_class, data=None):
+    data = data or ClassData(school_class)
+    pupils = data.confirmed
+    completed = [sum(1 for p in pupils if (r := data.progress[p.id].get(s.id)) and r.completed_at)
+                 for s in data.stories]
+    quiz_values = [_mean(b.percent for p in pupils if (b := data.best(p, q))) for q in data.quizzes]
     today = date.today()
     days = [today - timedelta(days=i) for i in range(13, -1, -1)]
-    activity_by_pupil = [_activity_days(p) for p in pupils]
-
+    activity_by_pupil = [data.activity_days(p) for p in pupils]
     return {
-        "story_completion": {"labels": [s.title_en for s in stories], "values": completed},
-        "quiz_averages": {"labels": [q.title for q in quizzes], "values": quiz_values},
+        "story_completion": {"labels": [s.title_en for s in data.stories], "values": completed},
+        "quiz_averages": {"labels": [q.title for q in data.quizzes], "values": quiz_values},
         "terms_per_pupil": {"labels": [p.display_name for p in pupils],
-                            "values": [CollectedTerm.query.filter_by(user_id=p.id).count() for p in pupils]},
+                            "values": [len(data.terms[p.id]) for p in pupils]},
         "activity": {"labels": [d.isoformat() for d in days],
                      "values": [sum(1 for active in activity_by_pupil if d in active) for d in days]},
     }
 
 
-def pupil_rows(school_class, anonymise):
+def pupil_rows(school_class, anonymise, data=None):
     """One row per pupil for the dashboard table and the CSV export. Keys starting with _ are not exported."""
-    stories = Story.query.all()
-    quizzes = _assigned_quizzes(school_class)
+    data = data or ClassData(school_class)
     rows = []
-    for i, p in enumerate(school_class.pupils, start=1):
-        progress = ReadingProgress.query.filter_by(user_id=p.id).all()
-        quiz_pct = _pupil_quiz_pct(p, quizzes)
+    for i, p in enumerate(data.pupils, start=1):
+        progress = data.progress[p.id].values()
+        quiz_pct = data.quiz_pct(p)
         rows.append({
             "name": f"P{i:02d}" if anonymise else p.display_name,
             "pages_read": sum(r.furthest_page for r in progress),
             "stories_completed": sum(1 for r in progress if r.completed_at),
-            "stars": sum(story_stars(p, s) for s in stories),
-            "terms": CollectedTerm.query.filter_by(user_id=p.id).count(),
+            "stars": data.stars(p),
+            "terms": len(data.terms[p.id]),
             "avg_quiz_pct": quiz_pct if quiz_pct is not None else 0.0,
             "last_active": p.last_active_at.strftime("%Y-%m-%d") if p.last_active_at else "",
             "_id": p.id,
@@ -118,19 +128,26 @@ def pupil_rows(school_class, anonymise):
 
 
 def quiz_report(quiz, school_class, anonymise):
-    rows = []
-    first_answers = []
-    for i, p in enumerate(school_class.pupils, start=1):
-        best = best_attempt(p, quiz)
-        if best is None:
+    pupils = list(school_class.pupils)
+    ids = [p.id for p in pupils] or [-1]
+    attempts = defaultdict(list)
+    for a in (QuizAttempt.query.options(selectinload(QuizAttempt.answers))
+              .filter(QuizAttempt.quiz_id == quiz.id, QuizAttempt.user_id.in_(ids)).order_by(QuizAttempt.id)):
+        attempts[a.user_id].append(a)
+
+    rows, first_answers = [], []
+    for i, p in enumerate(pupils, start=1):
+        mine = attempts[p.id]
+        if not mine:
             continue
+        best = _best(mine)
         rows.append({
             "name": f"P{i:02d}" if anonymise else p.display_name,
             "best_score": best.score,
             "max_score": best.max_score,
-            "attempts": QuizAttempt.query.filter_by(user_id=p.id, quiz_id=quiz.id).count(),
+            "attempts": len(mine),
         })
-        first_answers.extend(first_attempt(p, quiz).answers)
+        first_answers.extend(mine[0].answers)
 
     hardest = []
     for question in quiz.questions:

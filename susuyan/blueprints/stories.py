@@ -53,9 +53,9 @@ def page_text(page, lang):
     return page.text(lang), False
 
 
-def next_url_for(story, number):
+def next_url_for(story, number, pages=None):
     """Where the Next button goes: the checkpoint after this page, the next page, or the end."""
-    if number in checkpoint_pages(story):
+    if number in (checkpoint_pages(story) if pages is None else pages):
         progress = get_progress(current_user, story)
         if not (current_user.can_be_tracked and progress and progress.passed(number)):
             return url_for("stories.checkpoint", slug=story.slug, number=number)
@@ -89,23 +89,27 @@ def read(slug, number):
     if page is None:
         abort(404)
 
-    limit = allowed_page(current_user, story)
+    pages = checkpoint_pages(story)  # loaded once and passed to the helpers below
+    # Holding the progress row keeps it in the session, so the helpers' get_progress() calls reuse it
+    # instead of each asking the database again.
+    progress = get_progress(current_user, story)  # noqa: F841
+    limit = allowed_page(current_user, story, pages)
     if number > limit:
-        blocked_at = blocking_checkpoint(current_user, story)
+        blocked_at = blocking_checkpoint(current_user, story, pages)
         if blocked_at is not None and blocked_at == limit:
             return redirect(url_for("stories.checkpoint", slug=slug, number=blocked_at))
         return redirect(url_for("stories.read", slug=slug, number=limit))
 
-    new_terms = record_page_read(current_user, story, number)
+    new_terms = record_page_read(current_user, story, number, pages)
     new_badges = check_badges(current_user)
     lang = current_user.reader_lang if current_user.reader_lang in LANGUAGES else "en"
     text, kd_missing = page_text(page, lang)
     return render_template(
         "stories/reader.html",
         story=story, page=page, lang=lang, languages=LANGUAGES, text=text, kd_missing=kd_missing,
-        next_url=next_url_for(story, number),
+        next_url=next_url_for(story, number, pages),
         prev_url=url_for("stories.read", slug=slug, number=number - 1) if number > 1 else None,
-        allowed=allowed_page(current_user, story),
+        allowed=allowed_page(current_user, story, pages),
         celebrate=celebration(new_badges, new_terms),
         narration=narration_source(page, lang),
         term_data={

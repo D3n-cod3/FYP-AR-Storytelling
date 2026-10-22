@@ -72,4 +72,16 @@ def pupil_assigned_quizzes(user):
         .order_by(QuizAssignment.assigned_at.desc())
         .all()
     )
-    return [(quiz, assignment, best_attempt(user, quiz)) for quiz, assignment in rows]
+    bests = best_attempts(user, [quiz.id for quiz, _ in rows])
+    return [(quiz, assignment, bests.get(quiz.id)) for quiz, assignment in rows]
+
+
+def best_attempts(user, quiz_ids):
+    """{quiz id: best attempt} for several quizzes in one query (same tie rule as best_attempt)."""
+    if not quiz_ids:
+        return {}
+    bests = {}
+    for a in (QuizAttempt.query.filter(QuizAttempt.user_id == user.id, QuizAttempt.quiz_id.in_(quiz_ids))
+              .order_by(QuizAttempt.score.desc(), QuizAttempt.id)):
+        bests.setdefault(a.quiz_id, a)
+    return bests
