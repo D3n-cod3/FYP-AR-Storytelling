@@ -1,0 +1,191 @@
+<mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/29.0.3 Chrome/140.0.7339.249 Electron/38.7.0 Safari/537.36" version="29.0.3">
+  <diagram name="Page-1" id="TeA9nUaAdtzlkB6Becnv">
+    <mxGraphModel dx="2153" dy="1985" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="SavxBIxmW9b_3Z6MeyCI-25" value="" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="-22.5" y="-30" width="1152.5" height="630" as="geometry" />
+        </mxCell>
+        <mxCell id="SavxBIxmW9b_3Z6MeyCI-1" value="Teacher/Pupil" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;elbowEdgeStyle&quot;,&quot;elbow&quot;:&quot;vertical&quot;,&quot;curved&quot;:0,&quot;rounded&quot;:0};participant=umlActor;verticalAlign=bottom;labelPosition=center;verticalLabelPosition=top;align=center;size=65;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="35" height="570" as="geometry" />
+        </mxCell>
+        <mxCell id="SavxBIxmW9b_3Z6MeyCI-2" value="Susuyan Web Interface" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;elbowEdgeStyle&quot;,&quot;elbow&quot;:&quot;vertical&quot;,&quot;curved&quot;:0,&quot;rounded&quot;:0};size=65;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="322" y="20" width="181" height="570" as="geometry" />
+        </mxCell>
+        <mxCell id="SavxBIxmW9b_3Z6MeyCI-3" value="Susuyan System" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;elbowEdgeStyle&quot;,&quot;elbow&quot;:&quot;vertical&quot;,&quot;curved&quot;:0,&quot;rounded&quot;:0};size=65;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="616" y="20" width="150" height="570" as="geometry" />
+        </mxCell>
+        <mxCell id="SavxBIxmW9b_3Z6MeyCI-4" value="Database" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;elbowEdgeStyle&quot;,&quot;elbow&quot;:&quot;vertical&quot;,&quot;curved&quot;:0,&quot;rounded&quot;:0};size=65;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="951" y="20" width="150" height="570" as="geometry" />
+        </mxCell>
+        <mxCell id="SavxBIxmW9b_3Z6MeyCI-5" value="opt" style="shape=umlFrame;dashed=1;pointerEvents=0;dropTarget=0;strokeColor=#6c8ebf;height=20;width=30;fillColor=#dae8fc;" vertex="1" parent="1">
+          <mxGeometry x="84" y="390" width="953" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="SavxBIxmW9b_3Z6MeyCI-6" value="[Search cultural topic]" style="text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;" vertex="1" parent="SavxBIxmW9b_3Z6MeyCI-5">
+          <mxGeometry x="30" width="923" height="9.703504043126685" as="geometry" />
+        </mxCell>
+        <mxCell id="SavxBIxmW9b_3Z6MeyCI-7" value="Open Cultural Encyclopedia" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;" edge="1" parent="1" source="SavxBIxmW9b_3Z6MeyCI-1" target="SavxBIxmW9b_3Z6MeyCI-2">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="262" y="129" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="SavxBIxmW9b_3Z6MeyCI-8" value="Request cultural categories" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="560" y="140" />
+            </Array>
+            <mxPoint x="411.82352941176487" y="140" as="sourcePoint" />
+            <mxPoint x="690.4999999999995" y="140" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="SavxBIxmW9b_3Z6MeyCI-9" value="Retrieve cultural categories" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="867" y="150" />
+            </Array>
+            <mxPoint x="690.3235294117649" y="150" as="sourcePoint" />
+            <mxPoint x="1025.4999999999995" y="150" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="SavxBIxmW9b_3Z6MeyCI-10" value="Return category list" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;dashed=1;dashPattern=2 3;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="870" y="180" />
+            </Array>
+            <mxPoint x="1025.4999999999995" y="180" as="sourcePoint" />
+            <mxPoint x="690.3235294117649" y="180" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="SavxBIxmW9b_3Z6MeyCI-11" value="Display categories" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;dashed=1;dashPattern=2 3;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="565.59" y="200" />
+            </Array>
+            <mxPoint x="693.0899999999996" y="200" as="sourcePoint" />
+            <mxPoint x="414.41352941176484" y="200" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="SavxBIxmW9b_3Z6MeyCI-12" value="Show cultural categories" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;dashed=1;dashPattern=2 3;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="265" y="220" />
+            </Array>
+            <mxPoint x="411.99999999999955" y="220" as="sourcePoint" />
+            <mxPoint x="36.82352941176441" y="220" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="SavxBIxmW9b_3Z6MeyCI-13" value="Select cultural topic" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="262" y="260" />
+            </Array>
+            <mxPoint x="36.82352941176441" y="260" as="sourcePoint" />
+            <mxPoint x="411.99999999999955" y="260" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="SavxBIxmW9b_3Z6MeyCI-14" value="Request selected topic details" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="562.59" y="280" />
+            </Array>
+            <mxPoint x="414.41352941176484" y="280" as="sourcePoint" />
+            <mxPoint x="693.0899999999996" y="280" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="SavxBIxmW9b_3Z6MeyCI-15" value="Retrieve cultural content and glossary" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="867" y="300" />
+            </Array>
+            <mxPoint x="690.3235294117649" y="300" as="sourcePoint" />
+            <mxPoint x="1025.4999999999995" y="300" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="SavxBIxmW9b_3Z6MeyCI-16" value="Return topic information" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;dashed=1;dashPattern=2 3;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="870" y="340" />
+            </Array>
+            <mxPoint x="1025.4999999999995" y="339.99999999999955" as="sourcePoint" />
+            <mxPoint x="690.3235294117649" y="339.99999999999955" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="SavxBIxmW9b_3Z6MeyCI-17" value="Display cultural explanation" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;dashed=1;dashPattern=2 3;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="565.59" y="350" />
+            </Array>
+            <mxPoint x="693.0899999999996" y="350" as="sourcePoint" />
+            <mxPoint x="414.41352941176484" y="350" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="SavxBIxmW9b_3Z6MeyCI-18" value="Show cultural content and glossary" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;dashed=1;dashPattern=2 3;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="265" y="370" />
+            </Array>
+            <mxPoint x="411.99999999999955" y="370" as="sourcePoint" />
+            <mxPoint x="36.82352941176441" y="370" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="SavxBIxmW9b_3Z6MeyCI-19" value="Enter search keyword" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="262" y="430" />
+            </Array>
+            <mxPoint x="36.82352941176441" y="430" as="sourcePoint" />
+            <mxPoint x="411.99999999999955" y="430" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="SavxBIxmW9b_3Z6MeyCI-20" value="Submit search request" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="560" y="450" />
+            </Array>
+            <mxPoint x="411.82352941176487" y="450" as="sourcePoint" />
+            <mxPoint x="690.4999999999995" y="450" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="SavxBIxmW9b_3Z6MeyCI-21" value="Search matching cultural content" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="867" y="470" />
+            </Array>
+            <mxPoint x="690.3235294117649" y="470" as="sourcePoint" />
+            <mxPoint x="1025.4999999999995" y="470" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="SavxBIxmW9b_3Z6MeyCI-22" value="Return search results" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;dashed=1;dashPattern=2 3;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="870" y="510" />
+            </Array>
+            <mxPoint x="1025.4999999999995" y="510" as="sourcePoint" />
+            <mxPoint x="690.3235294117649" y="510" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="SavxBIxmW9b_3Z6MeyCI-23" value="Display search results" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;dashed=1;dashPattern=2 3;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="565.59" y="530" />
+            </Array>
+            <mxPoint x="693.0899999999996" y="529.9999999999995" as="sourcePoint" />
+            <mxPoint x="414.41352941176484" y="529.9999999999995" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="SavxBIxmW9b_3Z6MeyCI-24" value="Show related topics" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;dashed=1;dashPattern=2 3;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="265" y="549" />
+            </Array>
+            <mxPoint x="411.99999999999955" y="549" as="sourcePoint" />
+            <mxPoint x="36.82352941176441" y="549" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

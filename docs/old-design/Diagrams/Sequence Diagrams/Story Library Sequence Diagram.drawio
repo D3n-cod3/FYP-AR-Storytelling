@@ -1,0 +1,254 @@
+<mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/29.0.3 Chrome/140.0.7339.249 Electron/38.7.0 Safari/537.36" version="29.0.3">
+  <diagram name="Page-1" id="A-Nh5pYpgZeRbvaXxsCB">
+    <mxGraphModel dx="2906" dy="2486" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="9t35_Zt0M29m-shkEQQS-34" value="" style="rounded=0;whiteSpace=wrap;html=1;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="-30" y="-40" width="1410" height="780" as="geometry" />
+        </mxCell>
+        <mxCell id="9t35_Zt0M29m-shkEQQS-1" value="Teacher/Pupil" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;elbowEdgeStyle&quot;,&quot;elbow&quot;:&quot;vertical&quot;,&quot;curved&quot;:0,&quot;rounded&quot;:0};participant=umlActor;verticalAlign=bottom;labelPosition=center;verticalLabelPosition=top;align=center;size=65;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="35" height="710" as="geometry" />
+        </mxCell>
+        <mxCell id="9t35_Zt0M29m-shkEQQS-2" value="Admin" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;elbowEdgeStyle&quot;,&quot;elbow&quot;:&quot;vertical&quot;,&quot;curved&quot;:0,&quot;rounded&quot;:0};participant=umlActor;verticalAlign=bottom;labelPosition=center;verticalLabelPosition=top;align=center;size=65;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="220" y="20" width="35" height="710" as="geometry" />
+        </mxCell>
+        <mxCell id="9t35_Zt0M29m-shkEQQS-3" value="Susuyan Web Interface" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;elbowEdgeStyle&quot;,&quot;elbow&quot;:&quot;vertical&quot;,&quot;curved&quot;:0,&quot;rounded&quot;:0};size=65;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="571" y="20" width="181" height="710" as="geometry" />
+        </mxCell>
+        <mxCell id="9t35_Zt0M29m-shkEQQS-4" value="Susuyan System" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;elbowEdgeStyle&quot;,&quot;elbow&quot;:&quot;vertical&quot;,&quot;curved&quot;:0,&quot;rounded&quot;:0};size=65;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="886" y="20" width="150" height="710" as="geometry" />
+        </mxCell>
+        <mxCell id="9t35_Zt0M29m-shkEQQS-5" value="Database" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;elbowEdgeStyle&quot;,&quot;elbow&quot;:&quot;vertical&quot;,&quot;curved&quot;:0,&quot;rounded&quot;:0};size=65;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="1176" y="20" width="150" height="710" as="geometry" />
+        </mxCell>
+        <mxCell id="9t35_Zt0M29m-shkEQQS-6" value="opt" style="shape=umlFrame;dashed=1;pointerEvents=0;dropTarget=0;strokeColor=#6c8ebf;height=20;width=30;fillColor=#dae8fc;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="84" y="260" width="1178" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="9t35_Zt0M29m-shkEQQS-7" value="[Teacher assigns story]" style="text;strokeColor=#6c8ebf;fillColor=#dae8fc;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=16;" vertex="1" parent="9t35_Zt0M29m-shkEQQS-6">
+          <mxGeometry x="30" width="1148" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="9t35_Zt0M29m-shkEQQS-8" value="opt" style="shape=umlFrame;dashed=1;pointerEvents=0;dropTarget=0;strokeColor=#6c8ebf;height=20;width=30;fillColor=#dae8fc;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="284" y="440" width="978" height="270" as="geometry" />
+        </mxCell>
+        <mxCell id="9t35_Zt0M29m-shkEQQS-9" value="[Admin enables/disables story]" style="text;strokeColor=#6c8ebf;fillColor=#dae8fc;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=16;" vertex="1" parent="9t35_Zt0M29m-shkEQQS-8">
+          <mxGeometry x="30" width="948" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="9t35_Zt0M29m-shkEQQS-10" value="Open Story Library" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=16;" edge="1" parent="1" source="9t35_Zt0M29m-shkEQQS-1" target="9t35_Zt0M29m-shkEQQS-3">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="387" y="129" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9t35_Zt0M29m-shkEQQS-11" value="Request available story list" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=16;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="820" y="140" />
+            </Array>
+            <mxPoint x="661.0476190476193" y="140" as="sourcePoint" />
+            <mxPoint x="960.4999999999998" y="140" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9t35_Zt0M29m-shkEQQS-12" value="Retrieve enabled stories" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=16;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1115" y="160" />
+            </Array>
+            <mxPoint x="960.547619047619" y="159.99999999999977" as="sourcePoint" />
+            <mxPoint x="1250.5" y="159.99999999999977" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9t35_Zt0M29m-shkEQQS-13" value="Return enabled story list" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;dashed=1;dashPattern=2 3;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=16;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1118" y="200" />
+            </Array>
+            <mxPoint x="1250.5" y="200" as="sourcePoint" />
+            <mxPoint x="960.547619047619" y="200" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9t35_Zt0M29m-shkEQQS-14" value="Display story library" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;dashed=1;dashPattern=2 3;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=16;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="823" y="220" />
+            </Array>
+            <mxPoint x="960.4999999999998" y="220" as="sourcePoint" />
+            <mxPoint x="661.0476190476193" y="220" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9t35_Zt0M29m-shkEQQS-15" value="Show available stories" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;dashed=1;dashPattern=2 3;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=16;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="390" y="240" />
+            </Array>
+            <mxPoint x="661" y="240" as="sourcePoint" />
+            <mxPoint x="37.04761904761915" y="240" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9t35_Zt0M29m-shkEQQS-16" value="Select story and target pupils/class" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=16;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="390.82" y="310" />
+            </Array>
+            <mxPoint x="40.001818181818244" y="310" as="sourcePoint" />
+            <mxPoint x="664.82" y="310" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9t35_Zt0M29m-shkEQQS-17" value="Submit story assignment" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=16;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="820" y="330" />
+            </Array>
+            <mxPoint x="660.1818181818185" y="330" as="sourcePoint" />
+            <mxPoint x="960.5" y="330" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9t35_Zt0M29m-shkEQQS-18" value="Save story assignment" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=16;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1115" y="340" />
+            </Array>
+            <mxPoint x="959.6818181818185" y="340" as="sourcePoint" />
+            <mxPoint x="1250.5" y="340" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9t35_Zt0M29m-shkEQQS-19" value="Assignment saved" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;dashed=1;dashPattern=2 3;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=16;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1118" y="370" />
+            </Array>
+            <mxPoint x="1250.5" y="370" as="sourcePoint" />
+            <mxPoint x="959.6818181818185" y="370" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9t35_Zt0M29m-shkEQQS-20" value="Display assignment confirmation" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;dashed=1;dashPattern=2 3;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=16;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="823" y="390" />
+            </Array>
+            <mxPoint x="960.5" y="390" as="sourcePoint" />
+            <mxPoint x="660.1818181818185" y="390" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9t35_Zt0M29m-shkEQQS-21" value="Show success message" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;dashed=1;dashPattern=2 3;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=16;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="390" y="410" />
+            </Array>
+            <mxPoint x="661" y="410" as="sourcePoint" />
+            <mxPoint x="36.181818181818244" y="410" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9t35_Zt0M29m-shkEQQS-22" value="Open story configuration" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=16;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="487" y="490" />
+            </Array>
+            <mxPoint x="236" y="490" as="sourcePoint" />
+            <mxPoint x="661" y="490" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9t35_Zt0M29m-shkEQQS-23" value="Request all story statuses" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=16;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="820" y="510" />
+            </Array>
+            <mxPoint x="660" y="510" as="sourcePoint" />
+            <mxPoint x="960.5" y="510" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9t35_Zt0M29m-shkEQQS-24" value="Retrieve all stories and statuses" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=16;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1115" y="520" />
+            </Array>
+            <mxPoint x="959.5" y="520" as="sourcePoint" />
+            <mxPoint x="1250.5" y="520" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9t35_Zt0M29m-shkEQQS-25" value="Return story status list" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;dashed=1;dashPattern=2 3;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=16;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1118" y="550" />
+            </Array>
+            <mxPoint x="1250.5" y="550" as="sourcePoint" />
+            <mxPoint x="959.5" y="550" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9t35_Zt0M29m-shkEQQS-26" value="Display story configuration list" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;dashed=1;dashPattern=2 3;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=16;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="823" y="564.6" />
+            </Array>
+            <mxPoint x="960.5" y="564.6" as="sourcePoint" />
+            <mxPoint x="660" y="564.6" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9t35_Zt0M29m-shkEQQS-27" value="Show stories with enabled/disabled status" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;dashed=1;dashPattern=2 3;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=16;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="490" y="580" />
+            </Array>
+            <mxPoint x="661" y="580" as="sourcePoint" />
+            <mxPoint x="236" y="580" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9t35_Zt0M29m-shkEQQS-28" value="Select story and change status" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=16;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="487" y="620" />
+            </Array>
+            <mxPoint x="236" y="620" as="sourcePoint" />
+            <mxPoint x="661" y="620" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9t35_Zt0M29m-shkEQQS-29" value="Submit status update" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=16;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="820" y="640" />
+            </Array>
+            <mxPoint x="660" y="640" as="sourcePoint" />
+            <mxPoint x="960.5" y="640" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9t35_Zt0M29m-shkEQQS-30" value="Update story status" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=16;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1115" y="650" />
+            </Array>
+            <mxPoint x="959.5" y="650" as="sourcePoint" />
+            <mxPoint x="1250.5" y="650" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9t35_Zt0M29m-shkEQQS-31" value="Status updated" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;dashed=1;dashPattern=2 3;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=16;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1118" y="680" />
+            </Array>
+            <mxPoint x="1250.5" y="680" as="sourcePoint" />
+            <mxPoint x="959.5" y="680" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9t35_Zt0M29m-shkEQQS-32" value="Display updated status" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;dashed=1;dashPattern=2 3;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=16;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="823" y="690" />
+            </Array>
+            <mxPoint x="960.5" y="690" as="sourcePoint" />
+            <mxPoint x="660" y="690" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9t35_Zt0M29m-shkEQQS-33" value="Show confirmation message" style="verticalAlign=bottom;edgeStyle=elbowEdgeStyle;elbow=vertical;curved=0;rounded=0;dashed=1;dashPattern=2 3;endArrow=block;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=16;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="490" y="700" />
+            </Array>
+            <mxPoint x="661" y="700" as="sourcePoint" />
+            <mxPoint x="236" y="700" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
