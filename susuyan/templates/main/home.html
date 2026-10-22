@@ -46,7 +46,7 @@
           · {{ stars(s.stars, s.max_stars) if s.max_stars <= 9 else s.stars ~ ' stars' }}
         </p>
         <a class="btn btn-small" href="{{ url_for('stories.resume', slug=s.story.slug) }}">{{ 'Read again' if s.completed else ('Continue' if s.furthest_page else 'Start') }}</a>
-        {% if s.completed %}<a class="small" href="/sus" style="margin-left:8px">Tell us what you think</a>{% endif %}
+        {% if s.completed %}<a class="small" href="{{ url_for('feedback.sus') }}" style="margin-left:8px">Tell us what you think</a>{% endif %}
       </div>
     </div>
   {% endfor %}

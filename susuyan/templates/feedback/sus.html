@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}10 quick questions{% endblock %}
+{% block content %}
+<div class="form form-wide">
+  <h1>{{ '10 quick questions' if audience == 'pupil' else 'System Usability Scale' }}</h1>
+  <p class="muted">
+    {% if audience == 'pupil' %}How much do you agree? Pick a face for each sentence. There are no wrong answers!
+    {% else %}For each statement, choose how strongly you agree or disagree.{% endif %}
+  </p>
+  {% if error %}<div class="flash flash-error">{{ error }}</div>{% endif %}
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% set labels = ['Strongly disagree', 'Disagree', 'Not sure', 'Agree', 'Strongly agree'] %}
+    {% for item in items %}
+      {% set n = loop.index %}
+      <fieldset class="card sus-item">
+        <legend><span class="q-number">{{ n }}</span> {{ item }}</legend>
+        <div class="{{ 'faces' if audience == 'pupil' else 'likert' }}">
+          {% for v in range(1, 6) %}
+            <label class="{{ 'face' if audience == 'pupil' else 'likert-option' }}">
+              <input type="radio" name="item{{ n }}" value="{{ v }}" {{ 'checked' if form.get('item' ~ n) == v|string }}>
+              {% if audience == 'pupil' %}<span aria-label="{{ labels[v - 1] }}">{{ faces[v] }}</span>
+              {% else %}<span>{{ labels[v - 1] }}</span>{% endif %}
+            </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+    {% endfor %}
+    <button class="btn" type="submit">Send my answers</button>
+  </form>
+</div>
+{% endblock %}

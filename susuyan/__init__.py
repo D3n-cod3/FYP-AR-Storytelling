@@ -38,10 +38,10 @@ def create_app(config_class=Config):
     def load_user(user_id):
         return db.session.get(models.User, int(user_id))
 
-    from .blueprints import auth, classes, dashboard, encyclopedia, main, narration, quizzes, stories
+    from .blueprints import auth, classes, dashboard, encyclopedia, feedback, main, narration, quizzes, stories
 
     for blueprint in (main.bp, auth.bp, classes.bp, stories.bp, encyclopedia.bp, quizzes.bp, dashboard.bp,
-                      narration.bp):
+                      narration.bp, feedback.bp):
         app.register_blueprint(blueprint)
 
     @app.template_filter("shuffle_for")

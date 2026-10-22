@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Feedback review{% endblock %}
+{% block content %}
+<div class="section-head">
+  <h1>Feedback and problem reports</h1>
+  <a class="btn btn-small btn-ghost" href="{{ url_for('feedback.sus_results') }}">SUS results</a>
+</div>
+
+<form class="filters" method="get">
+  <div class="field"><label for="type">Type</label>
+    <select id="type" name="type" onchange="this.form.submit()">
+      <option value="">All types</option>
+      {% for v, l in types.items() %}<option value="{{ v }}" {{ 'selected' if v == fb_type }}>{{ l }}</option>{% endfor %}
+    </select></div>
+  <div class="field"><label for="status">Status</label>
+    <select id="status" name="status" onchange="this.form.submit()">
+      <option value="">All</option>
+      {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s == status }}>{{ s|capitalize }}</option>{% endfor %}
+    </select></div>
+  <noscript><button class="btn btn-small" type="submit">Filter</button></noscript>
+</form>
+
+{% if not items %}<p class="muted">Nothing here yet.</p>{% endif %}
+{% for item in items %}
+  <div class="card feedback-item status-{{ item.status }}">
+    <div class="section-head">
+      <div>
+        <span class="pill">{{ types[item.type] }}</span>
+        <span class="pill {{ 'pill-green' if item.status == 'resolved' else ('pill-grey' if item.status == 'reviewed' else '') }}">{{ item.status|capitalize }}</span>
+        {% if item.rating %}<span title="{{ item.rating }} out of 5">{{ faces[item.rating] }}</span>{% endif %}
+      </div>
+      <span class="small muted">{{ item.user.display_name }} ({{ item.user.role }}) · {{ item.created_at.strftime('%d %b %Y %H:%M') }}</span>
+    </div>
+    {% if item.story %}<p class="small">About <strong>{{ item.story.title_en }}</strong>{% if item.page_number %},
+      <a href="{{ url_for('stories.read', slug=item.story.slug, number=item.page_number) }}">page {{ item.page_number }}</a>{% endif %}</p>{% endif %}
+    <p>{{ item.message or '(no message)' }}</p>
+    <form method="post" action="{{ url_for('feedback.set_status', feedback_id=item.id) }}" class="btn-row">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="sr-only" for="s{{ item.id }}">Status</label>
+      <select id="s{{ item.id }}" name="status" class="btn btn-ghost btn-small">
+        {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s == item.status }}>{{ s|capitalize }}</option>{% endfor %}
+      </select>
+      <label class="sr-only" for="r{{ item.id }}">Note</label>
+      <input id="r{{ item.id }}" type="text" name="response" value="{{ item.response or '' }}" placeholder="Note (optional)" class="note-input">
+      <button class="btn btn-small" type="submit">Save</button>
+    </form>
+  </div>
+{% endfor %}
+{% endblock %}

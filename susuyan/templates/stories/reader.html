@@ -37,7 +37,7 @@
         <p class="small muted narration-status" role="status"></p>
       </div>
 
-      <a class="small report-link" href="/feedback/new?story={{ story.slug }}&page={{ page.number }}">Report a problem with this page</a>
+      <a class="small report-link" href="{{ url_for('feedback.new', story=story.slug, page=page.number) }}">Report a problem with this page</a>
     </div>
   </article>
 

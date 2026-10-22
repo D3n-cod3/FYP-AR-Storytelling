@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Feedback{% endblock %}
+{% block content %}
+<div class="card form form-wide">
+  <h1>{{ 'Report a problem' if story else 'Tell us what you think' }}</h1>
+  {% if story %}<p class="muted">About <strong>{{ story.title_en }}</strong>{% if page %}, page {{ page }}{% endif %}</p>{% endif %}
+  {% for e in errors %}<div class="flash flash-error">{{ e }}</div>{% endfor %}
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <fieldset class="field" style="border:0;padding:0">
+      <legend><strong>What is it about?</strong></legend>
+      <div class="choices">
+        {% for value, label in types.items() %}
+          <label class="choice"><input type="radio" name="type" value="{{ value }}"
+            {{ 'checked' if form.get('type') == value or (not form.get('type') and story and value == 'content') }}> <span>{{ label }}</span></label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    <fieldset class="field" style="border:0;padding:0">
+      <legend><strong>How do you feel about Susuyan?</strong></legend>
+      <div class="faces">
+        {% for value, face in faces.items() %}
+          <label class="face"><input type="radio" name="rating" value="{{ value }}" {{ 'checked' if form.get('rating') == value|string }}>
+            <span aria-label="{{ value }} out of 5">{{ face }}</span></label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    <div class="field">
+      <label for="message">{{ 'Your message' if current_user.is_teacher else 'Want to tell us more? (you can skip this)' }}</label>
+      <textarea id="message" name="message" maxlength="{{ max_message }}">{{ form.get('message', '') }}</textarea>
+      <div class="hint">Up to {{ max_message }} letters.</div>
+    </div>
+    <button class="btn" type="submit">Send</button>
+  </form>
+  <p class="small" style="margin-top:16px"><a href="{{ url_for('feedback.sus') }}">Answer our 10 quick questions about Susuyan</a></p>
+</div>
+{% endblock %}

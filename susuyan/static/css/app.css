@@ -303,3 +303,17 @@ body.is-teacher { background: #f7f5f0; }
 .narration-table audio { width: 100%; max-width: 240px; height: 36px; }
 .upload-form { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
 .upload-form input[type=file] { font-size: .85rem; max-width: 100%; }
+
+/* ---------- feedback & SUS ---------- */
+.faces { display: flex; gap: 8px; flex-wrap: wrap; }
+.face input, .likert-option input { position: absolute; opacity: 0; }
+.face span { display: inline-grid; place-items: center; width: 56px; height: 56px; font-size: 2rem; border-radius: 50%; border: 3px solid var(--line); background: #fff; cursor: pointer; }
+.face input:checked + span { border-color: var(--green); background: #eef7e9; transform: scale(1.1); }
+.face input:focus-visible + span, .likert-option input:focus-visible + span { outline: 3px solid var(--gold); }
+.likert { display: grid; gap: 6px; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+.likert-option span { display: block; text-align: center; padding: 10px 6px; min-height: 44px; border: 2px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer; font-size: .92rem; }
+.likert-option input:checked + span { border-color: var(--green); background: #eef7e9; font-weight: 700; }
+.sus-item { border: 1px solid var(--line); }
+.sus-item legend { font-weight: 700; display: flex; gap: 10px; align-items: baseline; padding: 0; margin-bottom: 10px; }
+.feedback-item.status-resolved { opacity: .75; }
+.note-input { flex: 1 1 180px; min-height: 44px; padding: 8px 12px; border: 2px solid var(--line); border-radius: 10px; font: inherit; }

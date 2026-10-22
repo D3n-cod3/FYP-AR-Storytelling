@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Thank you{% endblock %}
+{% block content %}
+<div class="card center form">
+  <div style="font-size:4rem" aria-hidden="true">🙏</div>
+  <h1>Thank you!</h1>
+  <p class="lead">We read every message to make Susuyan better.</p>
+  <a class="btn" href="{{ url_for('main.landing') }}">Back home</a>
+</div>
+{% endblock %}

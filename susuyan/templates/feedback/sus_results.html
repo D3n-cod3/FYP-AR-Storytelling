@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}SUS results{% endblock %}
+
+{% macro block(title, stats, items) %}
+  <div class="card">
+    <h2>{{ title }}</h2>
+    <div class="stat-grid">
+      <div class="stat"><div class="value">{{ stats.mean }}</div><div class="label">Average SUS score (0–100)</div></div>
+      <div class="stat"><div class="value">{{ stats.count }}</div><div class="label">Responses</div></div>
+    </div>
+    {% if stats.count %}
+    <table class="data">
+      <thead><tr><th>#</th><th>Statement</th><th>Average answer (1–5)</th></tr></thead>
+      <tbody>
+      {% for item in items %}<tr><td>{{ loop.index }}</td><td>{{ item }}</td><td>{{ stats['items'][loop.index0] }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </div>
+{% endmacro %}
+
+{% block content %}
+<div class="section-head">
+  <h1>System Usability Scale results</h1>
+  <a class="btn btn-small btn-ghost" href="{{ url_for('feedback.sus_results_csv') }}">Download CSV (no names)</a>
+</div>
+<p class="muted small">A SUS score above 68 is usually considered above average. Odd-numbered statements are positive and
+  even-numbered statements are negative, so a lower average is better on the even ones.</p>
+{{ block('Pupils (child-friendly version)', pupil, pupil_items) }}
+{{ block('Teachers (standard version)', teacher, teacher_items) }}
+{% endblock %}
