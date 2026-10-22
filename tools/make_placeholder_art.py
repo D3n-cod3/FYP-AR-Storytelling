@@ -314,18 +314,25 @@ def _outfit(kind, accent=RED):
         return (f'<path d="M-36 -128 Q0 -136 36 -128 L48 -4 Q0 6 -48 -4Z" fill="{VELVET}" {O}/>'
                 f'<path d="M-30 -126 L30 -60" stroke="{RED}" stroke-width="12"/>'
                 f'<path d="M-46 -20 Q0 -10 46 -20" stroke="{GOLD}" stroke-width="4" fill="none"/>' + beads)
-    # plain villager clothes
-    return (f'<path d="M-24 0 v-14 M24 0 v-14" stroke="{INK}" stroke-width="10" stroke-linecap="round"/>'
-            f'<path d="M-36 -128 Q0 -136 36 -128 L42 -14 Q0 -6 -42 -14Z" fill="{accent}" {O}/>'
-            f'<path d="M-40 -40 Q0 -32 40 -40" stroke="{GOLD}" stroke-width="3" fill="none"/>')
+    # "tunic": boy's traditional top: black with gold trim, a woven (linangkit) band in the
+    # accent colour, a gold-edged sash, and black knee-length trousers
+    band = "".join(f'<path d="M{bx} -84 l5 -5 5 5 -5 5z" fill="{GOLD}"/>' for bx in range(-30, 30, 10))
+    return (f'<path d="M-30 -46 L-30 -6 L-8 -6 L-4 -36 L4 -36 L8 -6 L30 -6 L30 -46Z" fill="{VELVET}" {O}/>'
+            f'<path d="M-24 0 v-6 M24 0 v-6" stroke="{INK}" stroke-width="10" stroke-linecap="round"/>'
+            f'<path d="M-36 -128 Q0 -136 36 -128 L40 -46 Q0 -38 -40 -46Z" fill="{VELVET}" {O}/>'
+            f'<path d="M-16 -131 Q0 -118 16 -131" stroke="{GOLD}" stroke-width="4" fill="none"/>'
+            f'<path d="M-39 -92 Q0 -84 39 -92 L39 -76 Q0 -68 -39 -76Z" fill="{accent}" {O2}/>' + band +
+            f'<path d="M-40 -56 Q0 -48 40 -56 L40 -46 Q0 -38 -40 -46Z" fill="{RED}" {O2}/>'
+            f'<path d="M-40 -51 Q0 -43 40 -51" stroke="{GOLD}" stroke-width="2" fill="none"/>'
+            f'<path d="M-30 -14 h22 M8 -14 h22" stroke="{GOLD}" stroke-width="3"/>')
 
 
-def person(x, y, s=1.0, outfit="plain", skin=SKINS[0], hair="short", headwear="", arms="down",
+def person(x, y, s=1.0, outfit="tunic", skin=SKINS[0], hair="short", headwear="", arms="down",
            eyes="open", mouth="smile", accent=RED, basket=False, flip=False, stone=False):
     """A chibi character standing with feet at (x, y). About 300 units tall at s=1."""
     back = wakid(-40, -80, 0.62) if basket else ""
     body = _outfit(outfit, accent)
-    sleeve = {"sinuangga": VELVET, "jacket": VELVET, "robe": "#2f6fb5", "priestess": VELVET}.get(outfit, accent)
+    sleeve = {"robe": "#2f6fb5"}.get(outfit, VELVET)
     content = back + body + _arms(arms, sleeve, skin) + _head(skin, hair, eyes, headwear, mouth)
     if stone:
         content = f'<g filter="url(#stone)">{content}</g>'
@@ -368,7 +375,7 @@ def villager(x, y, s=1.0, i=0, **kw):
     looks = [
         dict(outfit="jacket", skin=SKINS[2], hair="short", headwear="siga"),
         dict(outfit="sinuangga", skin=SKINS[0], hair="bun", headwear="flower"),
-        dict(outfit="plain", skin=SKINS[3], hair="short", accent="#3e9b4f"),
+        dict(outfit="tunic", skin=SKINS[3], hair="short", headwear="siga", accent="#3e9b4f"),
         dict(outfit="sinuangga", skin=SKINS[1], hair="long", accent="#2f6fb5"),
     ][i % 4]
     looks.update(kw)
@@ -496,9 +503,9 @@ AVATARS = [  # background, character
     ("#ffe9a8", lambda: huminodun(0, 0, mouth="open")),
     ("#fde0e0", lambda: kinoingan(0, 0, mouth="open")),
     ("#e7defc", lambda: huminodun(0, 0, headwear="crown")),
-    ("#dbeefa", lambda: person(0, 0, outfit="jacket", skin=SKINS[3], hair="short", headwear="siga", accent="#2f6fb5")),
+    ("#dbeefa", lambda: person(0, 0, outfit="jacket", skin=SKINS[3], hair="short", headwear="siga")),
     ("#e3f5d6", lambda: widow(0, 0, mouth="open", headwear="")),
-    ("#fde9d6", lambda: person(0, 0, outfit="plain", skin=SKINS[1], hair="short", accent=PADDY, mouth="open")),
+    ("#fde9d6", lambda: person(0, 0, outfit="tunic", skin=SKINS[1], hair="short", headwear="siga", accent=PADDY, mouth="open")),
 ]
 
 
@@ -515,7 +522,7 @@ def hero():
                '<g transform="translate(0 -40) scale(1.5 1)">' + terraces(400, pid="hterr") + '</g>',
                longhouse(150, 310, 0.8), palm(1130, 430, 0.85),
                kinoingan(690, 480, 0.85, arms="wave", mouth="open"), huminodun(810, 480, 0.85, arms="wave", mouth="open"),
-               person(930, 482, 0.7, outfit="plain", skin=SKINS[1], hair="short", accent="#2f6fb5", arms="up", mouth="open"),
+               person(930, 482, 0.7, outfit="tunic", skin=SKINS[1], hair="short", headwear="siga", accent="#2f6fb5", arms="up", mouth="open"),
                gong(1040, 460, 0.7), rice_stalk(575, 505, 0.9),
                w=1200, h=520)
 
