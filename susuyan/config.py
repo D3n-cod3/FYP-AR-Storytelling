@@ -6,6 +6,7 @@ the project folder, which is never committed to git. See `.env.example`.
 """
 import os
 from pathlib import Path
+from urllib.parse import quote
 
 from dotenv import load_dotenv
 
@@ -16,8 +17,14 @@ LOCAL_SQLITE_URL = f"sqlite:///{INSTANCE_DIR / 'susuyan.db'}"
 load_dotenv(BASE_DIR / ".env")
 
 
-def normalise_database_url(url):
-    """Supabase shows 'postgresql://...'; SQLAlchemy needs to be told to use the psycopg driver."""
+def normalise_database_url(url, password=""):
+    """Supabase shows 'postgresql://...'; SQLAlchemy needs to be told to use the psycopg driver.
+
+    If a separate password is given, it replaces the [YOUR-PASSWORD] placeholder, URL-encoded so
+    symbols such as @ or # in the password can't break the address.
+    """
+    if password:
+        url = url.replace("[YOUR-PASSWORD]", quote(password, safe=""))
     for prefix in ("postgres://", "postgresql://"):
         if url.startswith(prefix):
             return "postgresql+psycopg://" + url[len(prefix):]
@@ -28,7 +35,8 @@ class Config:
     # Change SECRET_KEY (set SUSUYAN_SECRET_KEY in .env) before publishing online.
     SECRET_KEY = os.environ.get("SUSUYAN_SECRET_KEY", "dev-only-change-me")
     # SUSUYAN_DATABASE_URL = Supabase connection string; without it, the local SQLite file is used.
-    SQLALCHEMY_DATABASE_URI = normalise_database_url(os.environ.get("SUSUYAN_DATABASE_URL", LOCAL_SQLITE_URL))
+    SQLALCHEMY_DATABASE_URI = normalise_database_url(
+        os.environ.get("SUSUYAN_DATABASE_URL", LOCAL_SQLITE_URL), os.environ.get("SUSUYAN_DB_PASSWORD", ""))
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}  # reconnect after Supabase drops idle connections
     CONTENT_DIR = BASE_DIR / "content"
     UPLOAD_FOLDER = INSTANCE_DIR / "uploads"

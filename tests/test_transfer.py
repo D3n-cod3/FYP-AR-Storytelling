@@ -38,6 +38,15 @@ def test_copy_database_refuses_non_empty_target(app, db_session, tmp_path, make_
         raise AssertionError("expected ValueError")
 
 
+def test_password_from_separate_setting_is_inserted_safely():
+    from susuyan.config import normalise_database_url
+
+    url = "postgresql://postgres.abc:[YOUR-PASSWORD]@h:5432/postgres"
+    assert normalise_database_url(url, "p@ss#1") == "postgresql+psycopg://postgres.abc:p%40ss%231@h:5432/postgres"
+    # a password already in the address is left alone when no separate password is given
+    assert normalise_database_url("postgresql://u:secret@h/db", "") == "postgresql+psycopg://u:secret@h/db"
+
+
 def test_postgres_url_is_normalised():
     from susuyan.config import normalise_database_url
 
