@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_forms.html" import post_button %}
+{% block title %}Narration{% endblock %}
+{% block content %}
+<h1>Narration recordings</h1>
+<p class="muted">
+  Upload a recording for any page and language (MP3, M4A, OGG or WAV, up to 10 MB). Recordings are used instead of the
+  computer voice. <strong>KadazanDusun has no computer voice</strong>, so KD narration only plays once a recording is uploaded.
+</p>
+
+{% for story in stories %}
+<div class="card">
+  <h2>{{ story.title_en }}</h2>
+  <div class="table-wrap">
+    <table class="data narration-table">
+      <thead><tr><th>Page</th>{% for code, name in languages.items() %}<th>{{ name }}</th>{% endfor %}</tr></thead>
+      <tbody>
+      {% for page in story.pages %}
+        <tr id="page-{{ page.id }}">
+          <td><strong>{{ page.number }}</strong><br><span class="small muted">{{ page.text_en[:60] }}…</span></td>
+          {% for code, name in languages.items() %}
+            {% set track = tracks.get((page.id, code)) %}
+            <td>
+              {% if track %}
+                <audio controls preload="none" src="{{ url_for('narration.audio', filename=track.file_path) }}"></audio>
+                {{ post_button(url_for('narration.delete', page_id=page.id, lang=code), 'Remove', 'linklike', confirm='Remove this recording?') }}
+              {% else %}
+                <span class="small muted">{{ 'Computer voice' if code != 'kd' else 'No recording' }}</span>
+              {% endif %}
+              <form method="post" enctype="multipart/form-data" action="{{ url_for('narration.upload', page_id=page.id, lang=code) }}" class="upload-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label class="sr-only" for="f-{{ page.id }}-{{ code }}">Audio file for page {{ page.number }}, {{ name }}</label>
+                <input type="file" id="f-{{ page.id }}-{{ code }}" name="file" accept=".mp3,.m4a,.ogg,.wav,audio/*" required>
+                <button class="btn btn-small btn-ghost" type="submit">{{ 'Replace' if track else 'Upload' }}</button>
+              </form>
+            </td>
+          {% endfor %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

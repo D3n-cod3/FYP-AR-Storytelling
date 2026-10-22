@@ -293,3 +293,13 @@ body.is-teacher { background: #f7f5f0; }
 @media (min-width: 860px) { .chart-grid { grid-template-columns: 1fr 1fr; } }
 .chart-grid .card { margin-bottom: 0; }
 .chart-grid canvas { max-height: 260px; }
+
+/* ---------- narration ---------- */
+.narration { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 8px; }
+.narration .autoplay { margin: 0; align-items: center; }
+.narration .autoplay input { width: 22px; height: 22px; }
+.narration-status { flex-basis: 100%; margin: 0; min-height: 1em; }
+.narration-table td { min-width: 200px; }
+.narration-table audio { width: 100%; max-width: 240px; height: 36px; }
+.upload-form { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
+.upload-form input[type=file] { font-size: .85rem; max-width: 100%; }

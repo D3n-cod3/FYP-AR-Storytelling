@@ -32,7 +32,9 @@
       <p class="story-text" lang="{{ 'en' if kd_missing else lang }}">{{ text|highlight_terms(page.terms) }}</p>
 
       <div class="narration" id="narration">
-        {% block narration %}{% endblock %}
+        <button type="button" class="btn btn-gold play-btn" aria-pressed="false">🔊 Play narration</button>
+        <label class="check small autoplay"><input type="checkbox" class="autoplay-toggle"> <span>Auto-play next page</span></label>
+        <p class="small muted narration-status" role="status"></p>
       </div>
 
       <a class="small report-link" href="/feedback/new?story={{ story.slug }}&page={{ page.number }}">Report a problem with this page</a>
@@ -69,7 +71,9 @@
 </div>
 
 <script type="application/json" id="term-data">{{ term_data|tojson }}</script>
+<script type="application/json" id="narration-data">{{ narration|tojson }}</script>
 {% endblock %}
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/reader.js') }}"></script>
+<script src="{{ url_for('static', filename='js/narration.js') }}"></script>
 {% endblock %}

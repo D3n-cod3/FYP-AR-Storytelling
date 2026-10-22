@@ -12,6 +12,7 @@ from ..services.progress import (
 )
 from ..services.badges import celebration, check_badges
 from ..services.quiz import best_attempt, grade_attempt, parse_answers
+from .narration import narration_source
 
 bp = Blueprint("stories", __name__)
 
@@ -106,6 +107,7 @@ def read(slug, number):
         prev_url=url_for("stories.read", slug=slug, number=number - 1) if number > 1 else None,
         allowed=allowed_page(current_user, story),
         celebrate=celebration(new_badges, new_terms),
+        narration=narration_source(page, lang),
         term_data={
             t.slug: {
                 "word": t.word,

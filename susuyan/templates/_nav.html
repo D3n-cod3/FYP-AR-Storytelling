@@ -3,6 +3,7 @@
     {% if current_user.is_teacher %}
       <a href="{{ url_for('main.teacher_home') }}">Dashboard</a>
       <a href="{{ url_for('classes.list_classes') }}">Classes</a>
+      <a href="{{ url_for('narration.manage') }}">Narration</a>
       <a href="{{ url_for('quizzes.teacher_list') }}">Quizzes</a>
     {% else %}
       <a href="{{ url_for('main.pupil_home') }}">My Journey</a>
