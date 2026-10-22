@@ -3,6 +3,7 @@
 create_app() builds the Flask application and plugs in one blueprint per module.
 """
 import random
+import sqlite3
 from pathlib import Path
 
 from flask import Flask, send_from_directory
@@ -15,7 +16,9 @@ from .extensions import csrf, db, login_manager
 
 @event.listens_for(Engine, "connect")
 def _sqlite_foreign_keys(dbapi_connection, _record):
-    # SQLite ignores foreign keys unless this is switched on for every connection.
+    # SQLite ignores foreign keys unless this is switched on for every connection (PostgreSQL always checks them).
+    if not isinstance(dbapi_connection, sqlite3.Connection):
+        return
     cursor = dbapi_connection.cursor()
     cursor.execute("PRAGMA foreign_keys=ON")
     cursor.close()

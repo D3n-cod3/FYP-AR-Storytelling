@@ -4,3 +4,5 @@ __pycache__/
 .pytest_cache/
 *.pyc
 .superpowers/
+tools/supabase/data_*.sql
+.env

@@ -77,6 +77,21 @@ Class **4 Bestari** has the join code **DEMO42**.
 
 If you only want the stories without demo accounts, run `flask --app susuyan seed` instead.
 
+## Database: SQLite or Supabase
+
+Without a `.env` file, Susuyan uses a local SQLite file (`instance/susuyan.db`). For the online
+version it uses **Supabase** (PostgreSQL), project `susuyan` in Singapore:
+
+1. Copy `.env.example` to `.env`.
+2. In the Supabase dashboard, open the project, click **Connect**, choose **Session pooler**,
+   copy the connection string into `SUSUYAN_DATABASE_URL` and put your database password in it.
+3. First time only, copy the local data across: `flask --app susuyan copy-data`
+
+The tables were created from `tools/supabase/schema.sql`. Row Level Security is on with no
+policies, so Supabase's public API cannot read pupils' data; the website connects directly.
+Free Supabase projects pause after about a week without use; restore it from the dashboard
+before a demo. The automated tests always use a temporary in-memory database.
+
 ## Running the website
 
 Activate the virtual environment first (`.venv\Scripts\activate`), then start the server:

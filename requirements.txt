@@ -4,3 +4,5 @@ Flask-Login==0.6.*
 Flask-WTF==1.2.*
 pytest==8.*
 email-validator==2.*
+python-dotenv==1.*
+psycopg[binary]==3.*
