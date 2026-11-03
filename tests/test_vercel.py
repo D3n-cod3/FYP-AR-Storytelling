@@ -1,6 +1,5 @@
 """Settings used when the site runs on Vercel (which sets the VERCEL environment variable)."""
 import importlib
-from pathlib import Path
 
 import pytest
 from sqlalchemy.pool import NullPool
@@ -25,14 +24,11 @@ def restore_config(monkeypatch):
 
 def test_local_settings_are_unchanged(monkeypatch):
     Config = load_config(monkeypatch)
-    assert Config.UPLOAD_FOLDER == config_module.INSTANCE_DIR / "uploads"
     assert Config.SQLALCHEMY_ENGINE_OPTIONS == {"pool_pre_ping": True}
 
 
-def test_vercel_writes_uploads_to_tmp_and_skips_prepared_statements(monkeypatch):
+def test_vercel_skips_prepared_statements(monkeypatch):
     Config = load_config(monkeypatch, VERCEL="1", SUSUYAN_SECRET_KEY="a-real-secret")
-    # Vercel's disk is read-only apart from /tmp
-    assert Config.UPLOAD_FOLDER == Path("/tmp/susuyan-uploads")
     # Supabase's transaction pooler can't keep prepared statements or long-lived connections
     assert Config.SQLALCHEMY_ENGINE_OPTIONS["poolclass"] is NullPool
     assert Config.SQLALCHEMY_ENGINE_OPTIONS["connect_args"] == {"prepare_threshold": None}

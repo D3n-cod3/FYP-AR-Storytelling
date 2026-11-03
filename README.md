@@ -142,7 +142,7 @@ After editing, run `flask --app susuyan seed`. This updates the database **witho
 
 **KadazanDusun text.** Each page's `"kd"` field currently says `"translation needed"`. Until it is filled in, the reader shows the English text with a notice.
 
-**Narration recordings.** Log in as a teacher and go to **Narration** to upload a recording for any page and language. KadazanDusun narration only plays once a recording is uploaded.
+**Narration recordings.** Log in as a teacher and go to **Narration** to upload a recording for any page and language. KadazanDusun narration only plays once a recording is uploaded. Recordings (up to 10 MB each) are saved in the database, so they last on the online version too.
 
 ## Notes on narration voices
 

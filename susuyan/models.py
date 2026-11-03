@@ -5,6 +5,8 @@ Each class below is one table in the SQLite database.
 from datetime import datetime, timezone
 
 from flask_login import UserMixin
+from sqlalchemy import inspect, text
+from sqlalchemy.orm import deferred
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from .extensions import db
@@ -157,11 +159,25 @@ class AudioTrack(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     page_id = db.Column(db.Integer, db.ForeignKey("pages.id"), nullable=False)
     language = db.Column(db.String(2), nullable=False)
-    file_path = db.Column(db.String(200), nullable=False)
+    file_path = db.Column(db.String(200), nullable=False)  # the name the recording is served under
+    # The recording itself (at most 10 MB). Vercel's disk is wiped, so it is kept in the database;
+    # deferred so that listing tracks doesn't download every recording.
+    audio = deferred(db.Column(db.LargeBinary, nullable=False))
     uploaded_by = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="SET NULL"))
     uploaded_at = db.Column(db.DateTime, nullable=False, default=utcnow)
 
     page = db.relationship("Page")
+
+
+def add_missing_columns(engine):
+    """Add columns that are newer than an existing local SQLite file (create_all only makes new tables).
+
+    Supabase is changed by hand instead: see tools/supabase/schema.sql.
+    """
+    columns = {c["name"] for c in inspect(engine).get_columns("audio_tracks")}
+    if "audio" not in columns:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE audio_tracks ADD COLUMN audio BLOB"))
 
 
 # ---------------------------------------------------------------- Module 4: quizzes

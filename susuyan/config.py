@@ -51,9 +51,6 @@ class Config:
     else:
         SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}  # reconnect after Supabase drops idle connections
     CONTENT_DIR = BASE_DIR / "content"
-    # Vercel's disk is read-only apart from /tmp, which is wiped now and then: uploaded narration
-    # audio does not last there.
-    UPLOAD_FOLDER = Path("/tmp/susuyan-uploads") if ON_VERCEL else INSTANCE_DIR / "uploads"
     MAX_CONTENT_LENGTH = 10 * 1024 * 1024  # 10 MB per upload (narration audio)
     TESTING = False
 

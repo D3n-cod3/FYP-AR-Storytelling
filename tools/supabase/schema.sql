@@ -154,6 +154,7 @@ CREATE TABLE audio_tracks (
 	page_id INTEGER NOT NULL, 
 	language VARCHAR(2) NOT NULL, 
 	file_path VARCHAR(200) NOT NULL, 
+	audio BYTEA NOT NULL, 
 	uploaded_by INTEGER, 
 	uploaded_at TIMESTAMP WITHOUT TIME ZONE NOT NULL, 
 	PRIMARY KEY (id), 

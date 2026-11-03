@@ -28,9 +28,6 @@ def create_app(config_class=Config):
     app = Flask(__name__)
     app.config.from_object(config_class)
 
-    if not app.config["TESTING"]:
-        app.config["UPLOAD_FOLDER"].mkdir(parents=True, exist_ok=True)
-
     db.init_app(app)
     login_manager.init_app(app)
     csrf.init_app(app)
@@ -65,5 +62,7 @@ def create_app(config_class=Config):
 
     with app.app_context():
         db.create_all()
+        if db.engine.dialect.name == "sqlite":
+            models.add_missing_columns(db.engine)
 
     return app
