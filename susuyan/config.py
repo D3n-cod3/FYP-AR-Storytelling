@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from dotenv import load_dotenv
+from sqlalchemy.pool import NullPool
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 INSTANCE_DIR = BASE_DIR / "instance"
@@ -31,15 +32,28 @@ def normalise_database_url(url, password=""):
     return url
 
 
+ON_VERCEL = bool(os.environ.get("VERCEL"))  # Vercel sets this on its servers
+DEV_SECRET_KEY = "dev-only-change-me"
+
+
 class Config:
     # Change SECRET_KEY (set SUSUYAN_SECRET_KEY in .env) before publishing online.
-    SECRET_KEY = os.environ.get("SUSUYAN_SECRET_KEY", "dev-only-change-me")
+    SECRET_KEY = os.environ.get("SUSUYAN_SECRET_KEY", DEV_SECRET_KEY)
+    if ON_VERCEL and SECRET_KEY == DEV_SECRET_KEY:
+        raise RuntimeError("Set SUSUYAN_SECRET_KEY in the Vercel project's environment variables.")
     # SUSUYAN_DATABASE_URL = Supabase connection string; without it, the local SQLite file is used.
     SQLALCHEMY_DATABASE_URI = normalise_database_url(
         os.environ.get("SUSUYAN_DATABASE_URL", LOCAL_SQLITE_URL), os.environ.get("SUSUYAN_DB_PASSWORD", ""))
-    SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}  # reconnect after Supabase drops idle connections
+    if ON_VERCEL:
+        # Vercel uses Supabase's transaction pooler (port 6543): it hands out a connection per
+        # transaction, so don't hold connections open or keep prepared statements on them.
+        SQLALCHEMY_ENGINE_OPTIONS = {"poolclass": NullPool, "connect_args": {"prepare_threshold": None}}
+    else:
+        SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}  # reconnect after Supabase drops idle connections
     CONTENT_DIR = BASE_DIR / "content"
-    UPLOAD_FOLDER = INSTANCE_DIR / "uploads"
+    # Vercel's disk is read-only apart from /tmp, which is wiped now and then: uploaded narration
+    # audio does not last there.
+    UPLOAD_FOLDER = Path("/tmp/susuyan-uploads") if ON_VERCEL else INSTANCE_DIR / "uploads"
     MAX_CONTENT_LENGTH = 10 * 1024 * 1024  # 10 MB per upload (narration audio)
     TESTING = False
 

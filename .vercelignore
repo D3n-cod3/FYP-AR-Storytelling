@@ -1,0 +1,11 @@
+# Never upload secrets or local data to Vercel
+.env
+instance/
+.venv/
+__pycache__/
+.pytest_cache/
+.claude/
+.superpowers/
+tests/
+tools/
+docs/
