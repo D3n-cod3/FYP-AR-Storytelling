@@ -1,5 +1,7 @@
 # Never upload secrets or local data to Vercel
 .env
+.env.local
+.env*.local
 instance/
 .venv/
 __pycache__/

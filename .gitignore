@@ -6,3 +6,7 @@ __pycache__/
 .superpowers/
 tools/supabase/data_*.sql
 .env
+
+.vercel
+.env*
+!.env.example
