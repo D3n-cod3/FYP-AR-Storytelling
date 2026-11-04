@@ -11,10 +11,12 @@ from ..models import Badge, Choice, Page, PageTerm, Question, Quiz, Story, Term
 
 
 def _read_json(path):
+    """Read a JSON file (UTF-8, so KadazanDusun and Malay letters come through correctly)."""
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 def _get_or_new(model, **match):
+    """Find the row matching `match`, or create a new one. This is what makes seeding safe to repeat."""
     row = model.query.filter_by(**match).first()
     if row is None:
         row = model(**match)
@@ -23,6 +25,7 @@ def _get_or_new(model, **match):
 
 
 def _load_badges(content_dir):
+    """Load content/badges.json; the order in the file sets the order badges are shown in."""
     path = content_dir / "badges.json"
     if not path.exists():
         return 0
@@ -37,6 +40,7 @@ def _load_badges(content_dir):
 
 
 def _load_story(data):
+    """Create or update one story and its pages from a content/stories/*.json file."""
     story = _get_or_new(Story, slug=data["slug"])
     story.title_en = data["title"]["en"]
     story.title_ms = data["title"]["ms"]
@@ -46,13 +50,14 @@ def _load_story(data):
     story.cover = data.get("cover")
     story.position = data.get("position", 0)
     story.page_count = len(data["pages"])
-    db.session.flush()
+    db.session.flush()  # send it to the database now so story.id has a value for the pages below
 
     for page_data in data["pages"]:
         page = _get_or_new(Page, story_id=story.id, number=page_data["number"])
         page.image = page_data.get("image")
         page.text_en = page_data["text"]["en"]
         page.text_ms = page_data["text"]["ms"]
+        # KadazanDusun text isn't ready for every page yet; the reader shows English with a note instead.
         page.text_kd = page_data["text"].get("kd") or "translation needed"
         page.ar_scene = page_data.get("ar_scene")
     db.session.flush()
@@ -60,12 +65,14 @@ def _load_story(data):
 
 
 def _load_checkpoint(story, page_number, checkpoint):
+    """Create or update the checkpoint quiz that follows `page_number`. Returns its question count."""
     quiz = _get_or_new(Quiz, kind="checkpoint", story_id=story.id, after_page=page_number)
     quiz.title = f"{story.title_en}: checkpoint after page {page_number}"
-    quiz.allow_retake = True
+    quiz.allow_retake = True  # checkpoints are for learning, so pupils may always try again
     db.session.flush()
 
     for position, q in enumerate(checkpoint["questions"]):
+        # Questions are matched by their id in the JSON, so editing a question's wording updates it in place.
         question = Question.query.filter_by(external_id=q["id"]).first()
         if question is None:
             question = Question(external_id=q["id"])
@@ -93,6 +100,7 @@ def _load_checkpoint(story, page_number, checkpoint):
 
 
 def _load_terms(content_dir, story_ids):
+    """Load the cultural words from content/terms.json. story_ids maps a story slug to its id."""
     rows = _read_json(content_dir / "terms.json")
     for data in rows:
         term = _get_or_new(Term, slug=data["slug"])
@@ -111,10 +119,12 @@ def _load_terms(content_dir, story_ids):
 
 
 def _link_page_terms(story, page_data):
+    """Connect a page to the terms listed for it, so the reader can highlight those words."""
     page = Page.query.filter_by(story_id=story.id, number=page_data["number"]).one()
     for slug in page_data.get("terms", []):
         term = Term.query.filter_by(slug=slug).first()
         if term is None:
+            # Stop with a clear message rather than silently skipping a typo in the content files.
             raise ValueError(f"Page {story.slug} {page.number} uses unknown term '{slug}'")
         if not db.session.get(PageTerm, (page.id, term.id)):
             db.session.add(PageTerm(page_id=page.id, term_id=term.id))
@@ -126,6 +136,7 @@ def load_content(content_dir):
     counts = {"stories": 0, "pages": 0, "terms": 0, "questions": 0, "badges": 0}
     counts["badges"] = _load_badges(content_dir)
 
+    # Order matters: stories first (terms point at them), then terms, then links and checkpoints.
     story_files = sorted((content_dir / "stories").glob("*.json"))
     stories = [(_load_story(data), data) for data in map(_read_json, story_files)]
     counts["stories"] = len(stories)
@@ -139,5 +150,5 @@ def load_content(content_dir):
             if page_data.get("checkpoint"):
                 counts["questions"] += _load_checkpoint(story, page_data["number"], page_data["checkpoint"])
 
-    db.session.commit()
+    db.session.commit()  # save everything at once at the end
     return counts

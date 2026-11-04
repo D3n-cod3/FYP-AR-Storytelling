@@ -5,6 +5,7 @@ from ..models import AttemptAnswer, Quiz, QuizAssignment, QuizAttempt, utcnow
 
 def stars_for(mistakes):
     """3 stars for no mistakes, 2 for one mistake, 1 for finishing."""
+    # Every pupil who finishes gets at least one star, so nobody is left with nothing.
     if mistakes <= 0:
         return 3
     if mistakes == 1:
@@ -23,15 +24,17 @@ def grade_attempt(user, quiz, answers):
     score = 0
     for question in quiz.questions:
         chosen_id = answers.get(question.id)
+        # Only accept a choice that really belongs to this question (stops a tampered form from cheating).
         choice = next((c for c in question.choices if c.id == chosen_id), None)
         correct = bool(choice and choice.is_correct)
-        score += correct
+        score += correct  # True counts as 1, False as 0
         attempt.answers.append(AttemptAnswer(question=question, choice=choice, is_correct=correct))
 
     attempt.score = score
     attempt.max_score = len(quiz.questions)
     attempt.stars = stars_for(attempt.max_score - score)
 
+    # Save only for pupils with confirmed consent; others still see their result on screen.
     if user.can_be_tracked:
         user.last_active_at = now
         db.session.add(attempt)
@@ -40,6 +43,7 @@ def grade_attempt(user, quiz, answers):
 
 
 def _attempts(user, quiz):
+    """All of this user's attempts at this quiz (a query, not yet run)."""
     return QuizAttempt.query.filter_by(user_id=user.id, quiz_id=quiz.id)
 
 
@@ -49,6 +53,7 @@ def best_attempt(user, quiz):
 
 
 def first_attempt(user, quiz):
+    """The pupil's first try (used for the "hardest questions" report, before any practice)."""
     return _attempts(user, quiz).order_by(QuizAttempt.id).first()
 
 
@@ -57,7 +62,7 @@ def parse_answers(form, quiz):
     answers = {}
     for question in quiz.questions:
         raw = form.get(f"q{question.id}", "")
-        answers[question.id] = int(raw) if raw.isdigit() else None
+        answers[question.id] = int(raw) if raw.isdigit() else None  # blank or junk = unanswered
     return answers
 
 
@@ -69,7 +74,7 @@ def pupil_assigned_quizzes(user):
         db.session.query(Quiz, QuizAssignment)
         .join(QuizAssignment, QuizAssignment.quiz_id == Quiz.id)
         .filter(QuizAssignment.class_id == user.class_id, Quiz.kind == "teacher")
-        .order_by(QuizAssignment.assigned_at.desc())
+        .order_by(QuizAssignment.assigned_at.desc())  # newest first
         .all()
     )
     bests = best_attempts(user, [quiz.id for quiz, _ in rows])
@@ -81,6 +86,8 @@ def best_attempts(user, quiz_ids):
     if not quiz_ids:
         return {}
     bests = {}
+    # Sorted best-first, so the first attempt seen for each quiz is its best one;
+    # setdefault keeps that first one and ignores the rest.
     for a in (QuizAttempt.query.filter(QuizAttempt.user_id == user.id, QuizAttempt.quiz_id.in_(quiz_ids))
               .order_by(QuizAttempt.score.desc(), QuizAttempt.id)):
         bests.setdefault(a.quiz_id, a)

@@ -1,3 +1,5 @@
+{# The navigation bar, included by base.html. It shows different links to teachers, pupils and visitors.
+   link() marks the current page with aria-current, so it's highlighted and screen readers announce it. #}
 {% macro link(endpoint, label, prefixes=()) -%}
   {%- set here = request.endpoint == endpoint or (request.endpoint and request.endpoint.split('.')[0] in prefixes) -%}
   <a href="{{ url_for(endpoint) }}" {% if here %}aria-current="page"{% endif %}>{{ label }}</a>

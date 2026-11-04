@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{# One cultural word's page. Shown by encyclopedia.detail. #}
 {% block title %}{{ term.word }}{% endblock %}
 {% block content %}
 <a href="{{ url_for('encyclopedia.index') }}" class="small">← Encyclopedia</a>

@@ -12,6 +12,7 @@ from ..services.quiz import best_attempt, grade_attempt, parse_answers, pupil_as
 
 bp = Blueprint("quizzes", __name__)
 
+# Limits for the quiz editor (also stop someone sending a huge form).
 MAX_QUESTIONS = 30
 MAX_CHOICES = 4
 
@@ -28,6 +29,7 @@ def parse_quiz_form(form):
     if not data["title"]:
         errors.append("Give the quiz a title.")
 
+    # The editor numbers questions 0, 1, 2...; a deleted question just leaves a gap, which is skipped.
     for n in range(MAX_QUESTIONS):
         prefix = f"questions-{n}-"
         if prefix + "prompt" not in form:
@@ -46,6 +48,7 @@ def parse_quiz_form(form):
             if question["correct"] is None:
                 errors.append(f"Question {number}: Choose which answer is correct.")
         else:
+            # Empty answer boxes are dropped; `correct` is then converted to the answer's new position.
             raw = [form.get(f"{prefix}choice-{m}", "").strip() for m in range(MAX_CHOICES)]
             filled = [(m, text) for m, text in enumerate(raw) if text]
             question["type"] = "mcq"
@@ -70,6 +73,8 @@ def save_quiz(quiz, data):
     """Replace the quiz's title, instructions and questions with `data`."""
     quiz.title = data["title"]
     quiz.instructions = data["instructions"]
+    # Simplest way to apply edits: remove the old questions and add the new ones.
+    # (Editing is only allowed before anyone has answered the quiz, so no answers are lost.)
     quiz.questions.clear()
     db.session.flush()
     for position, q in enumerate(data["questions"]):
@@ -91,6 +96,7 @@ def quiz_to_form_data(quiz):
 
 
 def own_quiz_or_404(quiz_id):
+    """A quiz this teacher wrote, or a 404 page (teachers can't touch each other's quizzes)."""
     quiz = db.session.get(Quiz, quiz_id)
     if quiz is None or quiz.kind != "teacher" or quiz.created_by != current_user.id:
         abort(404)
@@ -101,6 +107,7 @@ def own_quiz_or_404(quiz_id):
 @bp.route("/teach/quizzes")
 @role_required("teacher")
 def teacher_list():
+    """The teacher's own quizzes, newest first."""
     quizzes = Quiz.query.filter_by(kind="teacher", created_by=current_user.id).order_by(Quiz.created_at.desc()).all()
     return render_template("quizzes/teacher_list.html", quizzes=quizzes)
 
@@ -108,6 +115,7 @@ def teacher_list():
 @bp.route("/teach/quizzes/new", methods=["GET", "POST"])
 @role_required("teacher")
 def new():
+    """Write a new quiz. If the form has mistakes, show it again with the teacher's work kept."""
     if request.method == "POST":
         data, errors = parse_quiz_form(request.form)
         if not errors:
@@ -123,7 +131,9 @@ def new():
 @bp.route("/teach/quizzes/<int:quiz_id>/edit", methods=["GET", "POST"])
 @role_required("teacher")
 def edit(quiz_id):
+    """Change a quiz's questions."""
     quiz = own_quiz_or_404(quiz_id)
+    # Changing questions after pupils have answered would make their saved results wrong.
     if quiz.attempts:
         flash("This quiz already has answers; duplicate it to change questions.", "error")
         return redirect(url_for("quizzes.teacher_list"))
@@ -140,6 +150,7 @@ def edit(quiz_id):
 @bp.route("/teach/quizzes/<int:quiz_id>/duplicate", methods=["POST"])
 @role_required("teacher")
 def duplicate(quiz_id):
+    """Copy a quiz, so a quiz that already has answers can be changed as a new one."""
     original = own_quiz_or_404(quiz_id)
     data = quiz_to_form_data(original)
     data["title"] = f"{original.title} (copy)"
@@ -153,6 +164,7 @@ def duplicate(quiz_id):
 @bp.route("/teach/quizzes/<int:quiz_id>/delete", methods=["POST"])
 @role_required("teacher")
 def delete(quiz_id):
+    """Delete a quiz, with its questions, assignments and pupils' attempts."""
     quiz = own_quiz_or_404(quiz_id)
     db.session.delete(quiz)
     db.session.commit()
@@ -163,9 +175,11 @@ def delete(quiz_id):
 @bp.route("/teach/quizzes/<int:quiz_id>/assign", methods=["GET", "POST"])
 @role_required("teacher")
 def assign(quiz_id):
+    """Give a quiz to one of the teacher's classes, with an optional due date."""
     quiz = own_quiz_or_404(quiz_id)
     classes = SchoolClass.query.filter_by(teacher_id=current_user.id).order_by(SchoolClass.name).all()
     if request.method == "POST":
+        # Only accept one of this teacher's own classes, whatever id the form sends.
         school_class = next((c for c in classes if str(c.id) == request.form.get("class_id")), None)
         if school_class is None:
             flash("Choose one of your classes.", "error")
@@ -174,8 +188,9 @@ def assign(quiz_id):
             try:
                 due_date = date.fromisoformat(due) if due else None
             except ValueError:
-                due_date = None
+                due_date = None  # a date that can't be read is treated as no due date
             assignment = QuizAssignment.query.filter_by(quiz_id=quiz.id, class_id=school_class.id).first()
+            # Assigning again to the same class just updates the due date.
             if assignment is None:
                 assignment = QuizAssignment(quiz_id=quiz.id, class_id=school_class.id)
                 db.session.add(assignment)
@@ -189,6 +204,7 @@ def assign(quiz_id):
 
 # ------------------------------------------------------------------ pupil pages
 def assigned_quiz_or_404(quiz_id):
+    """A teacher quiz assigned to this pupil's class, or a 404 page."""
     quiz = db.session.get(Quiz, quiz_id)
     if quiz is None or quiz.kind != "teacher":
         abort(404)
@@ -201,6 +217,7 @@ def assigned_quiz_or_404(quiz_id):
 @bp.route("/quizzes")
 @role_required("pupil")
 def pupil_list():
+    """The quizzes the pupil's teacher has set them."""
     rows = pupil_assigned_quizzes(current_user)
     return render_template("quizzes/pupil_list.html", rows=rows, today=date.today())
 
@@ -208,6 +225,7 @@ def pupil_list():
 @bp.route("/quizzes/<int:quiz_id>", methods=["GET", "POST"])
 @role_required("pupil")
 def take(quiz_id):
+    """Answer a quiz, then see the result."""
     quiz, assignment = assigned_quiz_or_404(quiz_id)
     previous = best_attempt(current_user, quiz) if current_user.can_be_tracked else None
     if previous and not quiz.allow_retake:
@@ -217,8 +235,10 @@ def take(quiz_id):
     if request.method == "POST":
         attempt = grade_attempt(current_user, quiz, parse_answers(request.form, quiz))
         if current_user.can_be_tracked:
+            # Kept in the session for the result page, which shows the celebration pop-up.
             session["celebrate"] = celebration(check_badges(current_user))
             return redirect(url_for("quizzes.result", quiz_id=quiz.id, attempt_id=attempt.id))
+        # Pupils without consent: nothing was saved, so show the result directly.
         return render_template("quizzes/result.html", quiz=quiz, attempt=attempt, best=attempt)
     return render_template("quizzes/take.html", quiz=quiz, assignment=assignment, today=date.today())
 
@@ -226,8 +246,10 @@ def take(quiz_id):
 @bp.route("/quizzes/<int:quiz_id>/result/<int:attempt_id>")
 @role_required("pupil")
 def result(quiz_id, attempt_id):
+    """A pupil's result for one attempt, with explanations for each question."""
     quiz, _ = assigned_quiz_or_404(quiz_id)
     attempt = db.session.get(QuizAttempt, attempt_id)
+    # Pupils can only see their own attempts.
     if attempt is None or attempt.user_id != current_user.id or attempt.quiz_id != quiz.id:
         abort(404)
     return render_template("quizzes/result.html", quiz=quiz, attempt=attempt,

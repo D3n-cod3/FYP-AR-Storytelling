@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{# For teachers: which pupils have collected a word. Shown by encyclopedia.who. #}
 {% block title %}Who collected {{ term.word }}{% endblock %}
 {% block content %}
 <a href="{{ url_for('encyclopedia.detail', slug=term.slug) }}" class="small">← {{ term.word }}</a>

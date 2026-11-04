@@ -19,11 +19,13 @@ def wants_anonymised():
 
 
 def csv_response(text, filename):
+    """Send CSV text as a file download (the Content-Disposition header makes the browser save it)."""
     return Response(text, mimetype="text/csv",
                     headers={"Content-Disposition": f'attachment; filename="{filename}"'})
 
 
 def assigned_quiz_or_404(school_class, quiz_id):
+    """A quiz assigned to this class, or a 404 page."""
     quiz = db.session.get(Quiz, quiz_id)
     if quiz is None or not QuizAssignment.query.filter_by(quiz_id=quiz_id, class_id=school_class.id).first():
         abort(404)
@@ -33,7 +35,9 @@ def assigned_quiz_or_404(school_class, quiz_id):
 @bp.route("/<int:class_id>")
 @role_required("teacher")
 def index(class_id):
+    """The class dashboard: headline numbers, four charts and a table of pupils."""
     school_class = own_class_or_404(class_id)
+    # All the teacher's classes, for the "switch class" menu.
     classes = SchoolClass.query.filter_by(teacher_id=current_user.id).order_by(SchoolClass.name).all()
     quizzes = (Quiz.query.join(QuizAssignment, QuizAssignment.quiz_id == Quiz.id)
                .filter(QuizAssignment.class_id == school_class.id).all())
@@ -48,6 +52,7 @@ def index(class_id):
 @bp.route("/<int:class_id>/pupil/<int:pupil_id>")
 @role_required("teacher")
 def pupil(class_id, pupil_id):
+    """One pupil's report: reading, quiz attempts and collected words."""
     school_class = own_class_or_404(class_id)
     pupil = db.session.get(User, pupil_id)
     if pupil is None or pupil.class_id != school_class.id:
@@ -64,6 +69,7 @@ def pupil(class_id, pupil_id):
 @bp.route("/<int:class_id>/quiz/<int:quiz_id>")
 @role_required("teacher")
 def quiz(class_id, quiz_id):
+    """One quiz's report: each pupil's best score and the hardest questions."""
     school_class = own_class_or_404(class_id)
     quiz = assigned_quiz_or_404(school_class, quiz_id)
     return render_template("dashboard/quiz.html", school_class=school_class, quiz=quiz,
@@ -73,6 +79,7 @@ def quiz(class_id, quiz_id):
 @bp.route("/<int:class_id>/export/pupils.csv")
 @role_required("teacher")
 def export_pupils(class_id):
+    """Download the pupil table as CSV (names hidden unless the teacher asks for them)."""
     school_class = own_class_or_404(class_id)
     rows = pupil_rows(school_class, anonymise=wants_anonymised())
     return csv_response(to_csv(rows), f"susuyan-{school_class.join_code}-pupils.csv")
@@ -81,6 +88,7 @@ def export_pupils(class_id):
 @bp.route("/<int:class_id>/export/quiz-<int:quiz_id>.csv")
 @role_required("teacher")
 def export_quiz(class_id, quiz_id):
+    """Download one quiz's results as CSV."""
     school_class = own_class_or_404(class_id)
     quiz = assigned_quiz_or_404(school_class, quiz_id)
     report = quiz_report(quiz, school_class, anonymise=wants_anonymised())

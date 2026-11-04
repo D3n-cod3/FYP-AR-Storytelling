@@ -17,12 +17,14 @@ from ..models import CollectedTerm, Quiz, QuizAssignment, QuizAttempt, ReadingPr
 
 
 def _mean(values):
+    """Average rounded to 1 decimal place; 0.0 for an empty list (instead of dividing by zero)."""
     values = list(values)
     return round(sum(values) / len(values), 1) if values else 0.0
 
 
 def _best(attempts):
     """Highest score; ties go to the earliest attempt (same rule as services.quiz.best_attempt)."""
+    # Sorting key (-score, id): the smallest key is the highest score, and then the lowest id.
     return min(attempts, key=lambda a: (-a.score, a.id)) if attempts else None
 
 
@@ -32,6 +34,7 @@ class ClassData:
     def __init__(self, school_class):
         self.pupils = list(school_class.pupils)
         self.confirmed = [p for p in self.pupils if p.can_be_tracked]
+        # [-1] when the class is empty, so "IN ()" never reaches the database (it matches nobody).
         ids = [p.id for p in self.pupils] or [-1]
         self.stories = Story.query.order_by(Story.position).all()
         self.quizzes = (Quiz.query.join(QuizAssignment, QuizAssignment.quiz_id == Quiz.id)
@@ -39,6 +42,8 @@ class ClassData:
                         .order_by(Quiz.created_at).all())
         self.checkpoints = Quiz.query.filter_by(kind="checkpoint").all()
 
+        # One query per table for the whole class, then grouped into dictionaries by pupil.
+        # defaultdict gives an empty dict/list for pupils with no rows, instead of a KeyError.
         self.progress = defaultdict(dict)        # pupil id -> story id -> ReadingProgress
         for r in ReadingProgress.query.filter(ReadingProgress.user_id.in_(ids)):
             self.progress[r.user_id][r.story_id] = r
@@ -50,16 +55,21 @@ class ClassData:
             self.attempts[(a.user_id, a.quiz_id)].append(a)
 
     def best(self, pupil, quiz):
+        """The pupil's best attempt at this quiz, or None."""
         return _best(self.attempts[(pupil.id, quiz.id)])
 
     def completion_pct(self, pupil, story):
+        """How much of the story the pupil has read, as a percentage."""
         r = self.progress[pupil.id].get(story.id)
         return 100 * (r.furthest_page if r else 0) / story.page_count if story.page_count else 0
 
     def stars(self, pupil):
+        """Total checkpoint stars (best try at each checkpoint)."""
+        # `b := ...` (the "walrus" operator) stores the best attempt and skips quizzes never tried.
         return sum(b.stars for q in self.checkpoints if (b := self.best(pupil, q)))
 
     def quiz_pct(self, pupil):
+        """The pupil's average teacher-quiz score, or None if they haven't tried any."""
         bests = [b for q in self.quizzes if (b := self.best(pupil, q))]
         return _mean(b.percent for b in bests) if bests else None
 
@@ -73,6 +83,10 @@ class ClassData:
 
 
 def class_summary(school_class, data=None):
+    """The headline numbers at the top of the dashboard.
+
+    data: a ClassData already loaded by the caller, so the dashboard loads the class only once.
+    """
     data = data or ClassData(school_class)
     pupils = data.confirmed
     week_ago = utcnow() - timedelta(days=7)
@@ -88,11 +102,15 @@ def class_summary(school_class, data=None):
 
 
 def chart_data(school_class, data=None):
+    """Labels and values for the four dashboard charts (drawn by Chart.js in static/js/charts.js)."""
     data = data or ClassData(school_class)
     pupils = data.confirmed
+    # How many pupils finished each story.
     completed = [sum(1 for p in pupils if (r := data.progress[p.id].get(s.id)) and r.completed_at)
                  for s in data.stories]
+    # Class average for each teacher quiz.
     quiz_values = [_mean(b.percent for p in pupils if (b := data.best(p, q))) for q in data.quizzes]
+    # The last 14 days, oldest first, and how many pupils were active on each one.
     today = date.today()
     days = [today - timedelta(days=i) for i in range(13, -1, -1)]
     activity_by_pupil = [data.activity_days(p) for p in pupils]
@@ -114,6 +132,7 @@ def pupil_rows(school_class, anonymise, data=None):
         progress = data.progress[p.id].values()
         quiz_pct = data.quiz_pct(p)
         rows.append({
+            # Anonymised exports show P01, P02... instead of names (children's privacy).
             "name": f"P{i:02d}" if anonymise else p.display_name,
             "pages_read": sum(r.furthest_page for r in progress),
             "stories_completed": sum(1 for r in progress if r.completed_at),
@@ -121,6 +140,7 @@ def pupil_rows(school_class, anonymise, data=None):
             "terms": len(data.terms[p.id]),
             "avg_quiz_pct": quiz_pct if quiz_pct is not None else 0.0,
             "last_active": p.last_active_at.strftime("%Y-%m-%d") if p.last_active_at else "",
+            # Used by the dashboard page only (links and consent labels); never put in the CSV.
             "_id": p.id,
             "_consent": p.consent_status,
         })
@@ -128,9 +148,11 @@ def pupil_rows(school_class, anonymise, data=None):
 
 
 def quiz_report(quiz, school_class, anonymise):
+    """Per-pupil results for one quiz, plus its questions sorted from hardest to easiest."""
     pupils = list(school_class.pupils)
     ids = [p.id for p in pupils] or [-1]
     attempts = defaultdict(list)
+    # selectinload fetches every attempt's answers in one extra query, not one query per attempt.
     for a in (QuizAttempt.query.options(selectinload(QuizAttempt.answers))
               .filter(QuizAttempt.quiz_id == quiz.id, QuizAttempt.user_id.in_(ids)).order_by(QuizAttempt.id)):
         attempts[a.user_id].append(a)
@@ -139,7 +161,7 @@ def quiz_report(quiz, school_class, anonymise):
     for i, p in enumerate(pupils, start=1):
         mine = attempts[p.id]
         if not mine:
-            continue
+            continue  # pupils who haven't tried the quiz aren't listed
         best = _best(mine)
         rows.append({
             "name": f"P{i:02d}" if anonymise else p.display_name,
@@ -147,6 +169,7 @@ def quiz_report(quiz, school_class, anonymise):
             "max_score": best.max_score,
             "attempts": len(mine),
         })
+        # First attempts show what pupils knew before retrying, so they measure difficulty fairly.
         first_answers.extend(mine[0].answers)
 
     hardest = []
@@ -154,13 +177,13 @@ def quiz_report(quiz, school_class, anonymise):
         answers = [a for a in first_answers if a.question_id == question.id]
         wrong = sum(1 for a in answers if not a.is_correct)
         hardest.append({"prompt": question.prompt, "wrong_pct": round(100 * wrong / len(answers), 1) if answers else 0.0})
-    hardest.sort(key=lambda h: h["wrong_pct"], reverse=True)
+    hardest.sort(key=lambda h: h["wrong_pct"], reverse=True)  # most often wrong first
     return {"rows": rows, "hardest": hardest}
 
 
 def to_csv(rows):
     """Turn report rows into CSV text (columns starting with _ are left out)."""
-    out = io.StringIO()
+    out = io.StringIO()  # a text "file" in memory; nothing is written to disk
     if rows:
         fields = [k for k in rows[0] if not k.startswith("_")]
         writer = csv.DictWriter(out, fieldnames=fields, extrasaction="ignore", lineterminator="\n")

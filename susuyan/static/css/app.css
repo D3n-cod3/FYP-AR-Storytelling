@@ -6,6 +6,8 @@
    The one decorative signature is the linangkit band: a gold-and-red diamond trim like the
    embroidery on traditional dress. Mobile first. */
 
+/* Design tokens: colours, sizes and fonts are set once here as CSS variables, then used
+   everywhere as var(--name), so the whole look can be changed in one place. */
 :root {
   --ink: #2b2233;
   --velvet: #1f1d24;
@@ -63,6 +65,7 @@ p { margin: 0 0 1rem; }
 .muted { color: var(--muted); }
 .small { font-size: .9rem; }
 .center { text-align: center; }
+/* Hidden on screen but still read out by screen readers. */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------- header ---------- */

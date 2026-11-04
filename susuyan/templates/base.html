@@ -8,8 +8,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  {# Every page "extends" this file and fills in the blocks: title, head, content and scripts. #}
   {% block head %}{% endblock %}
 </head>
+{# is-teacher / is-pupil switches between the quiet teacher look and the picture-book pupil look (app.css). #}
 <body class="{% block body_class %}{% if current_user.is_authenticated and current_user.is_teacher %}is-teacher{% else %}is-pupil{% endif %}{% endblock %}">
   <header class="site-header">
     <div class="wrap header-inner">
@@ -22,6 +24,7 @@
   </header>
 
   <main class="wrap page">
+    {# Short messages from flash() in the routes, e.g. "Profile saved." #}
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% for category, message in messages %}
         <div class="flash flash-{{ category }}" role="status">{{ message }}</div>
@@ -33,6 +36,7 @@
   <footer class="site-footer wrap">
     Susuyan: learning KadazanDusun culture through stories
   </footer>
+  {# Data for the celebration pop-up; |tojson turns it into safe JSON for celebrate.js. #}
   {% if celebrate %}<script type="application/json" id="celebrate-data">{{ celebrate|tojson }}</script>{% endif %}
   <script src="{{ url_for('static', filename='js/celebrate.js') }}" defer></script>
   {% block scripts %}{% endblock %}

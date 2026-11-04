@@ -1,14 +1,16 @@
 // Narration (Module 8): Play/Pause for story pages and Listen buttons in the encyclopedia.
 // Uses a recorded audio file when there is one, otherwise the browser's text-to-speech.
 (function () {
-  const synth = window.speechSynthesis;
-  let audio = null;
+  const synth = window.speechSynthesis;  // the browser's built-in text-to-speech (missing in some browsers)
+  let audio = null;  // the recording currently playing, if any
 
+  // Stop any speech or recording, so two never play at once.
   function stopAll() {
     if (synth) synth.cancel();
     if (audio) { audio.pause(); audio = null; }
   }
 
+  // Find an installed voice for the language, e.g. "ms-MY" -> any voice whose language starts with "ms".
   function pickVoice(lang) {
     if (!synth) return null;
     const voices = synth.getVoices();
@@ -49,6 +51,7 @@
     const reader = document.querySelector(".reader");
     let playing = false;
 
+    // Auto-play setting, remembered in the browser (localStorage) between visits.
     let autoplay = false;
     try { autoplay = localStorage.getItem("susuyan-autoplay") === "1"; } catch (e) { /* storage blocked */ }
     if (autoToggle) {
@@ -59,12 +62,14 @@
       });
     }
 
+    // Update the button's text, and aria-pressed for screen readers.
     function setPlaying(on) {
       playing = on;
       button.textContent = on ? "⏸ Pause" : "🔊 Play narration";
       button.setAttribute("aria-pressed", on ? "true" : "false");
     }
 
+    // When narration ends: with auto-play on, turn to the next page and remember to keep playing there.
     function finished() {
       setPlaying(false);
       if (autoplay && reader && reader.dataset.nextUrl) {
@@ -73,11 +78,13 @@
       }
     }
 
+    // Play the recording if there is one, otherwise read the text aloud.
     function play() {
       stopAll();
       if (src.type === "audio") {
         audio = new Audio(src.url);
         audio.onended = finished;
+        // Browsers may block sound that starts without a tap; then ask the pupil to tap Play.
         audio.play().then(() => setPlaying(true)).catch(() => {
           status.textContent = "Tap Play to start the narration.";
         });
@@ -99,7 +106,7 @@
       try { cameByAutoplay = sessionStorage.getItem("susuyan-autoplay-next") === "1"; sessionStorage.removeItem("susuyan-autoplay-next"); } catch (e) { /* ignore */ }
       if (autoplay && cameByAutoplay) setTimeout(play, 400);
     }
-    window.addEventListener("pagehide", stopAll);
+    window.addEventListener("pagehide", stopAll);  // stop talking when leaving the page
   }
 
   // ----- encyclopedia "Listen" buttons
@@ -109,6 +116,7 @@
       if (btn.dataset.audio) {
         audio = new Audio(btn.dataset.audio);
         audio.play();
+        // No recording: try a Malay voice, then an English one.
       } else if (!speak(btn.dataset.tts, "ms-MY") && !speak(btn.dataset.tts, "en-GB")) {
         btn.textContent = "Sound not available";
       }

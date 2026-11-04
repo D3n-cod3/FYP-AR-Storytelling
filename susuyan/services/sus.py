@@ -1,4 +1,8 @@
-"""System Usability Scale (SUS) questionnaire and scoring (supports Objective 3)."""
+"""System Usability Scale (SUS) questionnaire and scoring (supports Objective 3).
+
+SUS is a standard 10-question survey for measuring how easy a system is to use.
+A score above about 68 is usually considered above average.
+"""
 
 # The standard 10 SUS statements (Brooke, 1996), answered by teachers.
 SUS_TEACHER_ITEMS = [
@@ -37,5 +41,6 @@ def sus_score(answers):
     """
     if len(answers) != 10 or not all(isinstance(a, int) and 1 <= a <= 5 for a in answers):
         raise ValueError("SUS needs exactly 10 answers, each from 1 to 5")
+    # enumerate counts from 0, so i % 2 == 0 is item 1, 3, 5... (the positive statements).
     total = sum((a - 1) if i % 2 == 0 else (5 - a) for i, a in enumerate(answers))
-    return total * 2.5
+    return total * 2.5  # each item scores 0–4, so 10 items give 0–40; × 2.5 makes it 0–100

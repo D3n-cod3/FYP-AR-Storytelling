@@ -7,6 +7,7 @@ from ..models import CollectedTerm, SchoolClass, Story, Term, User
 
 bp = Blueprint("encyclopedia", __name__, url_prefix="/encyclopedia")
 
+# The filter buttons on the encyclopedia page.
 CATEGORIES = ["food", "festival", "belief", "object", "place", "music", "people"]
 
 
@@ -18,6 +19,7 @@ def unlocked_term_ids(user):
 
 
 def term_or_404(slug):
+    """The term with this slug, or a 404 page."""
     term = Term.query.filter_by(slug=slug).first()
     if term is None:
         abort(404)
@@ -27,12 +29,14 @@ def term_or_404(slug):
 @bp.route("")
 @login_required
 def index():
+    """All the cultural words, with filters by category and story, and a search box."""
+    # The filters come from the address bar, e.g. /encyclopedia?category=food&q=rice
     category = request.args.get("category", "")
     story_slug = request.args.get("story", "")
     q = request.args.get("q", "").strip()
 
     query = Term.query.order_by(Term.word)
-    if category in CATEGORIES:
+    if category in CATEGORIES:  # ignore made-up categories instead of erroring
         query = query.filter(Term.category == category)
     story = Story.query.filter_by(slug=story_slug).first() if story_slug else None
     if story:
@@ -55,6 +59,7 @@ def index():
 @bp.route("/<slug>")
 @login_required
 def detail(slug):
+    """One word's page. Pupils must unlock it first by reading the page it appears on."""
     term = term_or_404(slug)
     unlocked = unlocked_term_ids(current_user)
     if unlocked is not None and term.id not in unlocked:
@@ -66,10 +71,12 @@ def detail(slug):
 @bp.route("/<slug>/who")
 @role_required("teacher")
 def who(slug):
+    """For teachers: which of their pupils have collected this word."""
     term = term_or_404(slug)
     rows = (
         CollectedTerm.query.join(User, CollectedTerm.user_id == User.id)
         .join(SchoolClass, User.class_id == SchoolClass.id)
+        # Only this teacher's own classes, never other teachers' pupils.
         .filter(CollectedTerm.term_id == term.id, SchoolClass.teacher_id == current_user.id)
         .order_by(SchoolClass.name, User.display_name)
         .all()

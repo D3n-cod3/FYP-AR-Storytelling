@@ -1,4 +1,6 @@
 {% extends "base.html" %}
+{# Quiz editor for new and existing quizzes (made interactive by static/js/quiz-editor.js).
+   Shown by quizzes.new and quizzes.edit. #}
 {% block title %}{{ 'Edit quiz' if quiz else 'New quiz' }}{% endblock %}
 
 {% macro question_editor(n, q) %}

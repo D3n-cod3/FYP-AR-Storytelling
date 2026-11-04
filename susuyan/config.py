@@ -11,10 +11,11 @@ from urllib.parse import quote
 from dotenv import load_dotenv
 from sqlalchemy.pool import NullPool
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-INSTANCE_DIR = BASE_DIR / "instance"
+BASE_DIR = Path(__file__).resolve().parent.parent  # the project folder (one level above susuyan/)
+INSTANCE_DIR = BASE_DIR / "instance"  # local files that aren't code, e.g. the SQLite database
 LOCAL_SQLITE_URL = f"sqlite:///{INSTANCE_DIR / 'susuyan.db'}"
 
+# Copy the settings in .env into os.environ (settings already set, e.g. on Vercel, are not replaced).
 load_dotenv(BASE_DIR / ".env")
 
 
@@ -29,7 +30,7 @@ def normalise_database_url(url, password=""):
     for prefix in ("postgres://", "postgresql://"):
         if url.startswith(prefix):
             return "postgresql+psycopg://" + url[len(prefix):]
-    return url
+    return url  # e.g. a sqlite:/// address, which needs no change
 
 
 ON_VERCEL = bool(os.environ.get("VERCEL"))  # Vercel sets this on its servers
@@ -37,6 +38,7 @@ DEV_SECRET_KEY = "dev-only-change-me"
 
 
 class Config:
+    # SECRET_KEY signs the login cookie; anyone who knows it could pretend to be any user.
     # Change SECRET_KEY (set SUSUYAN_SECRET_KEY in .env) before publishing online.
     SECRET_KEY = os.environ.get("SUSUYAN_SECRET_KEY", DEV_SECRET_KEY)
     if ON_VERCEL and SECRET_KEY == DEV_SECRET_KEY:
@@ -50,13 +52,14 @@ class Config:
         SQLALCHEMY_ENGINE_OPTIONS = {"poolclass": NullPool, "connect_args": {"prepare_threshold": None}}
     else:
         SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}  # reconnect after Supabase drops idle connections
-    CONTENT_DIR = BASE_DIR / "content"
+    CONTENT_DIR = BASE_DIR / "content"  # stories, terms and quizzes as JSON, plus their pictures
     MAX_CONTENT_LENGTH = 10 * 1024 * 1024  # 10 MB per upload (narration audio)
     TESTING = False
 
 
 class TestConfig(Config):
+    """Settings for pytest: same as Config, but safe and fast for automated tests."""
     TESTING = True
     SQLALCHEMY_DATABASE_URI = "sqlite://"  # in-memory database: tests never touch real data
-    WTF_CSRF_ENABLED = False
+    WTF_CSRF_ENABLED = False  # tests post forms directly, without fetching a CSRF token first
     SECRET_KEY = "test"
