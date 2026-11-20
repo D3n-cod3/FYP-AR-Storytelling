@@ -76,6 +76,8 @@ def test_teacher_pages_make_few_queries(client, login, busy_class, count_queries
 @pytest.mark.parametrize("path,limit", [
     ("/home", 12),
     ("/stories/demo/3", 18),
+    ("/api/ar/stories", 8),
+    ("/api/ar/stories/demo", 12),
 ])
 def test_pupil_pages_make_few_queries(client, login, busy_class, count_queries, path, limit):
     login(client, busy_class["pupils"][0])

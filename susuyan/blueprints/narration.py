@@ -33,6 +33,26 @@ def narration_source(page, lang):
     return {"type": "none"}
 
 
+def narration_sources(pages):
+    """narration_source for every page and language at once: {(page id, lang): source}.
+
+    Used by the AR storybook, which loads a whole story in one go; one query instead of one per page.
+    """
+    tracks = {(t.page_id, t.language): t
+              for t in AudioTrack.query.filter(AudioTrack.page_id.in_([p.id for p in pages] or [-1]))}
+    sources = {}
+    for page in pages:
+        for lang in LANGUAGES:
+            track = tracks.get((page.id, lang))
+            if track:
+                sources[(page.id, lang)] = {"type": "audio", "url": url_for("narration.audio", filename=track.file_path)}
+            elif lang in TTS_VOICES:
+                sources[(page.id, lang)] = {"type": "tts", "lang": TTS_VOICES[lang], "text": page.text(lang)}
+            else:
+                sources[(page.id, lang)] = {"type": "none"}
+    return sources
+
+
 def page_or_404(page_id, lang):
     """The page, or a 404 page if it doesn't exist or the language is unknown."""
     page = db.session.get(Page, page_id)
