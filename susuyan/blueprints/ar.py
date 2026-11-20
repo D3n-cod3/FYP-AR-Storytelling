@@ -6,12 +6,17 @@ the pages and a small JSON API. The API reuses the website reader's rules (servi
 services/quiz.py, services/badges.py), so reading in AR and on the website is one and the same
 progress, with the same locked pages and checkpoints.
 """
-from flask import Blueprint, abort, jsonify, render_template, url_for
+import random
+
+from flask import Blueprint, abort, jsonify, render_template, request, url_for
 from flask_login import current_user, login_required
 from sqlalchemy.orm import selectinload
 
-from ..models import Page, ReadingProgress, Story
-from ..services.progress import allowed_page, checkpoint_pages, get_progress
+from ..extensions import db
+from ..models import Page, Quiz, ReadingProgress, Story
+from ..services.badges import celebration, check_badges
+from ..services.progress import allowed_page, blocking_checkpoint, checkpoint_pages, get_progress, record_page_read
+from ..services.quiz import best_attempt, grade_attempt
 from .narration import LANGUAGES, narration_sources
 from .stories import page_text
 
@@ -99,4 +104,113 @@ def story(slug):
         # Where to open the book: the furthest page reached, the same rule as the website's "Continue".
         start_page=progress.furthest_page if progress and progress.furthest_page else 1,
         pages=page_list, terms=terms,
+    )
+
+
+def _story_or_404(slug):
+    story = Story.query.filter_by(slug=slug).first()
+    if story is None:
+        abort(404)
+    return story
+
+
+@bp.route("/api/ar/stories/<slug>/pages/<int:number>/read", methods=["POST"])
+@login_required
+def read_page(slug, number):
+    """The pupil turned to this page in AR: save it, unlock its words and award any new badges.
+
+    The server checks the page is allowed, so the phone can never skip ahead or past a checkpoint.
+    """
+    story = _story_or_404(slug)
+    if story.page(number) is None:
+        abort(404)
+    pages = checkpoint_pages(story)
+    progress = get_progress(current_user, story)  # noqa: F841  (kept in the session for the helpers below)
+    limit = allowed_page(current_user, story, pages)
+    if number > limit:
+        return jsonify(error="locked", allowed_page=limit,
+                       checkpoint=blocking_checkpoint(current_user, story, pages)), 409
+
+    new_terms = record_page_read(current_user, story, number, pages)
+    new_badges = check_badges(current_user)
+    return jsonify(
+        allowed_page=allowed_page(current_user, story, pages),
+        new_terms=[t.slug for t in new_terms],
+        celebrate=celebration(new_badges, new_terms),
+    )
+
+
+def _checkpoint_or_error(story, number):
+    """The checkpoint quiz after page `number`, or an error response (404 none, 409 page not reached yet)."""
+    quiz = Quiz.query.filter_by(kind="checkpoint", story_id=story.id, after_page=number).first()
+    if quiz is None:
+        abort(404)
+    if current_user.can_be_tracked:
+        progress = get_progress(current_user, story)
+        if not progress or progress.furthest_page < number:
+            return None, (jsonify(error="not-reached"), 409)
+    return quiz, None
+
+
+@bp.route("/api/ar/stories/<slug>/checkpoints/<int:number>")
+@login_required
+def checkpoint_questions(slug, number):
+    """The checkpoint questions, without the answers, in the same shuffled order as the website."""
+    quiz, error = _checkpoint_or_error(_story_or_404(slug), number)
+    if error:
+        return error
+    questions = []
+    for q in quiz.questions:
+        choices = list(q.choices)
+        random.Random(q.id).shuffle(choices)  # same as the website's shuffle_for filter
+        questions.append({
+            "id": q.id,
+            "prompt": {"en": q.prompt, "ms": q.prompt_ms or q.prompt},
+            "choices": [{"id": c.id, "text": {"en": c.text, "ms": c.text_ms or c.text}} for c in choices],
+        })
+    return jsonify(page=number, questions=questions)
+
+
+def _choice_id(value):
+    """A choice id sent by the phone: a whole number, or None for anything else (counts as unanswered)."""
+    if isinstance(value, int) and not isinstance(value, bool):
+        return value
+    if isinstance(value, str) and value.isdigit():
+        return int(value)
+    return None
+
+
+@bp.route("/api/ar/stories/<slug>/checkpoints/<int:number>", methods=["POST"])
+@login_required
+def checkpoint_answers(slug, number):
+    """Mark the pupil's checkpoint answers exactly like the website, and open the next page."""
+    story = _story_or_404(slug)
+    quiz, error = _checkpoint_or_error(story, number)
+    if error:
+        return error
+    sent = (request.get_json(silent=True) or {}).get("answers") or {}
+    answers = {int(k): _choice_id(v) for k, v in sent.items() if str(k).isdigit()} if isinstance(sent, dict) else {}
+
+    attempt = grade_attempt(current_user, quiz, answers)
+    if current_user.can_be_tracked:
+        get_progress(current_user, story).mark_passed(number)  # answered, right or wrong: the next page opens
+        db.session.commit()
+    best = best_attempt(current_user, quiz) if current_user.can_be_tracked else attempt
+
+    results = []
+    for a in attempt.answers:
+        q = a.question
+        correct = q.correct_choice()
+        results.append({
+            "question_id": q.id,
+            "correct": a.is_correct,
+            "chosen_choice_id": a.choice.id if a.choice else None,
+            "correct_choice_id": correct.id if correct else None,
+            "explanation": {"en": q.explanation, "ms": q.explanation_ms or q.explanation},
+        })
+    return jsonify(
+        score=attempt.score, max_score=attempt.max_score, stars=attempt.stars, best_stars=best.stars,
+        results=results,
+        allowed_page=allowed_page(current_user, story),
+        celebrate=celebration(check_badges(current_user)),
     )

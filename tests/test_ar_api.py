@@ -62,3 +62,110 @@ def test_api_needs_login(client, demo_story):
     for url in ("/api/ar/stories", "/api/ar/stories/demo"):
         r = client.get(url)
         assert r.status_code == 302 and "/login" in r.headers["Location"]
+
+
+# ------------------------------------------------------------------ reading pages
+def post(client, url, json=None):
+    return client.post(url, json=json or {})
+
+
+def test_reading_a_page_saves_progress_and_collects_its_words(client, login, pupil, demo_story):
+    login(client, pupil)
+    r = post(client, "/api/ar/stories/demo/pages/1/read")
+    assert r.status_code == 200
+    data = r.get_json()
+    assert data["new_terms"] == ["t1"]
+    assert data["allowed_page"] == 2
+    assert ReadingProgress.query.filter_by(user_id=pupil.id).one().furthest_page == 1
+
+
+def test_cannot_skip_ahead(client, login, pupil, demo_story):
+    login(client, pupil)
+    r = post(client, "/api/ar/stories/demo/pages/2/read")
+    assert r.status_code == 409
+    assert r.get_json() == {"error": "locked", "allowed_page": 1, "checkpoint": None}
+
+
+def test_unanswered_checkpoint_blocks_the_next_page(client, login, pupil, demo_story):
+    login(client, pupil)
+    post(client, "/api/ar/stories/demo/pages/1/read")
+    post(client, "/api/ar/stories/demo/pages/2/read")
+    r = post(client, "/api/ar/stories/demo/pages/3/read")
+    assert r.status_code == 409
+    assert r.get_json()["checkpoint"] == 2
+
+
+def test_reading_a_missing_page_is_404(client, login, pupil, demo_story):
+    login(client, pupil)
+    assert post(client, "/api/ar/stories/demo/pages/9/read").status_code == 404
+
+
+# ------------------------------------------------------------------ checkpoints
+def correct_answers(story):
+    from susuyan.models import Quiz
+
+    quiz = Quiz.query.filter_by(kind="checkpoint", story_id=story.id, after_page=2).one()
+    return quiz, {str(q.id): q.correct_choice().id for q in quiz.questions}
+
+
+def test_checkpoint_questions_match_the_website(app, client, login, pupil, demo_story):
+    login(client, pupil)
+    post(client, "/api/ar/stories/demo/pages/1/read")
+    post(client, "/api/ar/stories/demo/pages/2/read")
+    data = get_json(client, "/api/ar/stories/demo/checkpoints/2")
+    assert data["page"] == 2
+    assert [q["prompt"]["ms"] for q in data["questions"]] == ["S satu?", "S dua?"]
+    # Choices come in the same shuffled order the website shows.
+    quiz, _ = correct_answers(demo_story)
+    shuffle = app.jinja_env.filters["shuffle_for"]
+    for q, sent in zip(quiz.questions, data["questions"]):
+        assert [c["id"] for c in sent["choices"]] == [c.id for c in shuffle(q.choices, q.id)]
+        assert "correct" not in str(sent)  # the answers are never sent to the phone
+
+
+def test_right_answers_give_three_stars_and_open_the_next_page(client, login, pupil, demo_story):
+    login(client, pupil)
+    post(client, "/api/ar/stories/demo/pages/1/read")
+    post(client, "/api/ar/stories/demo/pages/2/read")
+    _, answers = correct_answers(demo_story)
+    data = post(client, "/api/ar/stories/demo/checkpoints/2", {"answers": answers}).get_json()
+    assert data["score"] == 2 and data["max_score"] == 2 and data["stars"] == 3 and data["best_stars"] == 3
+    assert all(r["correct"] for r in data["results"])
+    assert data["results"][0]["explanation"] == {"en": "Because.", "ms": "Kerana."}
+    assert data["allowed_page"] == 3
+    assert post(client, "/api/ar/stories/demo/pages/3/read").status_code == 200
+
+
+def test_wrong_answers_still_open_the_next_page(client, login, pupil, demo_story):
+    login(client, pupil)
+    post(client, "/api/ar/stories/demo/pages/1/read")
+    post(client, "/api/ar/stories/demo/pages/2/read")
+    data = post(client, "/api/ar/stories/demo/checkpoints/2", {"answers": {}}).get_json()
+    assert data["score"] == 0 and data["stars"] == 1
+    r = data["results"][0]
+    assert r["correct"] is False and r["chosen_choice_id"] is None and r["correct_choice_id"]
+    assert post(client, "/api/ar/stories/demo/pages/3/read").status_code == 200
+
+
+def test_pupil_without_consent_reads_and_answers_but_nothing_is_saved(client, login, make_teacher, make_class,
+                                                                     make_pupil, demo_story):
+    pending = make_pupil(make_class(make_teacher()), consent="pending")
+    login(client, pending)
+    read = post(client, "/api/ar/stories/demo/pages/3/read")
+    assert read.status_code == 200 and read.get_json()["new_terms"] == []
+    _, answers = correct_answers(demo_story)
+    data = post(client, "/api/ar/stories/demo/checkpoints/2", {"answers": answers}).get_json()
+    assert data["score"] == 2 and data["celebrate"] is None
+    assert QuizAttempt.query.filter_by(user_id=pending.id).count() == 0
+    assert ReadingProgress.query.filter_by(user_id=pending.id).count() == 0
+
+
+def test_page_without_checkpoint_is_404(client, login, pupil, demo_story):
+    login(client, pupil)
+    assert client.get("/api/ar/stories/demo/checkpoints/1").status_code == 404
+
+
+def test_checkpoint_not_reached_yet(client, login, pupil, demo_story):
+    login(client, pupil)
+    r = client.get("/api/ar/stories/demo/checkpoints/2")
+    assert r.status_code == 409 and r.get_json() == {"error": "not-reached"}

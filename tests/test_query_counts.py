@@ -82,3 +82,20 @@ def test_teacher_pages_make_few_queries(client, login, busy_class, count_queries
 def test_pupil_pages_make_few_queries(client, login, busy_class, count_queries, path, limit):
     login(client, busy_class["pupils"][0])
     assert count_queries(client, path) <= limit
+
+
+def test_ar_read_makes_few_queries(client, login, busy_class):
+    """Turning a page in AR (pupil already on page 3) stays a small, fixed number of queries."""
+    login(client, busy_class["pupils"][0])
+    counter = {"n": 0}
+
+    def on_execute(*_args, **_kw):
+        counter["n"] += 1
+
+    event.listen(db.engine, "before_cursor_execute", on_execute)
+    try:
+        r = client.post("/api/ar/stories/demo/pages/3/read", json={})
+    finally:
+        event.remove(db.engine, "before_cursor_execute", on_execute)
+    assert r.status_code == 200
+    assert counter["n"] <= 18
