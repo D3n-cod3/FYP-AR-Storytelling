@@ -53,3 +53,10 @@ def test_card_files_exist():
     mind, png = folder / "card.mind", folder / "card.png"
     assert mind.exists() and mind.stat().st_size > 10_000
     assert png.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+
+
+def test_ar_camera_screen_links_to_the_card(client, logged_in_pupil):
+    # The link must be on the camera screen phones see, not only on the laptop message.
+    html = client.get("/ar").get_data(as_text=True)
+    camera_screen = html.split('id="ar-overlay"')[1].split('id="ar-not-phone"')[0]
+    assert 'href="/ar/card"' in camera_screen
