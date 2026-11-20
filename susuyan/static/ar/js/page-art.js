@@ -78,7 +78,7 @@ export async function drawTextPage(ctx, { title, text, termWords = [], kdNotice 
 
   // Start big and shrink only if the text wouldn't fit on the page (never below 44 px).
   const bottom = height - 150;
-  let fontSize = 56;
+  let fontSize = 72;
   let lines;
   for (; fontSize > 44; fontSize -= 2) {
     ctx.font = `600 ${fontSize}px Nunito, sans-serif`;

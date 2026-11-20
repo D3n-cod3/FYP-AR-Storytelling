@@ -1,11 +1,16 @@
 // Module 7: the AR storybook page.
-// Checks the device, starts the camera, and watches for the Susuyan AR card. All image
-// recognition happens here in the browser (MindAR); camera pictures are never uploaded.
-import * as THREE from "three";
+// Checks the device, starts the camera, watches for the Susuyan AR card, then lets the pupil pick a
+// story and read it as a 3D book on the card. All image recognition happens here in the browser
+// (MindAR); camera pictures are never uploaded. Every page turn is checked and saved by the server.
 import { MindARThree } from "mindar-image-three";
+import * as api from "./api.js";
+import { Book3D } from "./book-3d.js";
+import { BookState } from "./book-state.js";
 import { currentArSupport } from "./device.js";
+import { PAGE_HEIGHT, PAGE_WIDTH, drawPicturePage, drawTextPage } from "./page-art.js";
 
 const $ = (id) => document.getElementById(id);
+const show = (id, visible) => { $(id).hidden = !visible; };
 
 // Start the camera and track the card. onFound / onLost are called when the card appears or disappears.
 export async function startTracking({ container, onFound, onLost }) {
@@ -31,7 +36,160 @@ export async function startTracking({ container, onFound, onLost }) {
   };
 }
 
-function show(id, visible) { $(id).hidden = !visible; }
+// ------------------------------------------------------------------ what the page is doing right now
+const app = {
+  tracking: null,   // from startTracking()
+  cardSeen: false,  // has the card been found at least once?
+  story: null,      // JSON from /api/ar/stories/<slug>
+  state: null,      // BookState
+  book: null,       // Book3D
+  lang: "en",
+  busy: false,      // true while a page is loading, so double taps don't skip pages
+};
+
+function newCanvas() {
+  const canvas = document.createElement("canvas");
+  canvas.width = PAGE_WIDTH;
+  canvas.height = PAGE_HEIGHT;
+  return canvas;
+}
+
+function pageData(n) {
+  return app.story.pages.find((p) => p.number === n);
+}
+
+// The text shown on a page in the current language. KadazanDusun pages without a translation use English.
+function pageText(page) {
+  return page.text[app.lang] || page.text.en;
+}
+
+async function drawSpread() {
+  const page = pageData(app.state.page);
+  const picture = newCanvas();
+  const text = newCanvas();
+  await drawPicturePage(picture.getContext("2d"), page.image);
+  await drawTextPage(text.getContext("2d"), {
+    title: app.story.title[app.lang === "kd" ? "en" : app.lang] || app.story.title.en,
+    text: pageText(page),
+    termWords: page.terms.map((slug) => app.story.terms[slug].word),
+    kdNotice: app.lang === "kd" && page.kd_missing,
+    pageNumber: page.number,
+  });
+  app.book.showSpread(picture, text);
+}
+
+function updateControls() {
+  const { state, story } = app;
+  $("ar-back").disabled = !state.canGoBack();
+  const labels = { open: "Open the book", next: "Next →", checkpoint: "Quiz time! →", end: "The End ✓", locked: "Next →" };
+  const action = state.nextAction();
+  $("ar-next").textContent = labels[action];
+  $("ar-next").disabled = action === "locked";
+  $("ar-page-label").textContent = state.closed
+    ? (story.title[app.lang === "kd" ? "en" : app.lang] || story.title.en)
+    : `Page ${state.page} of ${story.page_count}`;
+}
+
+// Ask the server to record page n, then show it. If the server says it's locked, go where it allows.
+async function turnTo(n) {
+  try {
+    const result = await api.readPage(app.story.slug, n);
+    app.state.applyAllowed(result.allowed_page);
+    app.state.goTo(n);
+    app.lastRead = result;  // new words / badges, shown as a celebration in a later task
+  } catch (err) {
+    if (err.status !== 409) throw err;
+    app.state.applyAllowed(err.data.allowed_page);
+    app.state.goTo(err.data.allowed_page);
+  }
+  await drawSpread();
+}
+
+// Run one button press at a time, so a quick double tap can't skip a page.
+async function guarded(work) {
+  if (app.busy) return;
+  app.busy = true;
+  try {
+    await work();
+  } catch (err) {
+    console.error(err);
+  } finally {
+    app.busy = false;
+    if (app.state) updateControls();
+  }
+}
+
+async function onNext() {
+  const action = app.state.nextAction();
+  if (action === "open") await turnTo(app.state.page);
+  else if (action === "next") await turnTo(app.state.page + 1);
+  else if (action === "checkpoint") await runCheckpoint();
+  else if (action === "end") showEnd();
+}
+
+// Replaced by the quiz pop-up in a later task. For now, answering is done on the website.
+async function runCheckpoint() {
+  $("ar-page-label").textContent = "Quiz time! (coming next)";
+}
+
+function showEnd() {
+  show("ar-bar", false);
+  show("ar-end", true);
+}
+
+// ------------------------------------------------------------------ choosing a story
+async function showPicker() {
+  if (app.book) { app.book.dispose(); app.book = null; }
+  app.story = app.state = null;
+  show("ar-bar", false);
+  show("ar-end", false);
+  const list = $("ar-picker-list");
+  if (!list.children.length) {
+    const { stories } = await api.getStories();
+    for (const s of stories) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "ar-cover-button";
+      button.innerHTML = `<img src="${s.cover}" alt=""><span></span>`;
+      button.querySelector("span").textContent = s.title.en;
+      button.addEventListener("click", () => guarded(() => openStory(s.slug)));
+      list.appendChild(button);
+    }
+  }
+  show("ar-picker", true);
+}
+
+async function openStory(slug) {
+  app.story = await api.getStory(slug);
+  app.lang = app.story.lang;
+  app.state = new BookState(app.story);
+  app.book = new Book3D(app.tracking.anchorGroup, app.tracking.scene);
+  const cover = newCanvas();
+  await drawPicturePage(cover.getContext("2d"), app.story.cover);
+  app.book.showClosed(cover);
+  show("ar-picker", false);
+  show("ar-bar", true);
+}
+
+// ------------------------------------------------------------------ the card appearing and disappearing
+function onCardFound() {
+  show("ar-prompt", false);
+  show("ar-lost", false);
+  if (app.book) app.book.followCard();
+  if (!app.cardSeen) {
+    app.cardSeen = true;
+    showPicker();
+  }
+}
+
+function onCardLost() {
+  if (app.book) {
+    app.book.holdInPlace();  // the book stays where it was; it doesn't vanish
+    show("ar-lost", true);
+  } else if (!app.story) {
+    show("ar-prompt", !app.cardSeen);
+  }
+}
 
 async function main() {
   const support = currentArSupport();
@@ -43,13 +201,8 @@ async function main() {
 
   show("ar-prompt", false);
   show("ar-loading", true);
-  let tracking;
   try {
-    tracking = await startTracking({
-      container: $("ar-stage"),
-      onFound: () => { show("ar-prompt", false); show("ar-lost", false); },
-      onLost: () => { show("ar-prompt", true); },
-    });
+    app.tracking = await startTracking({ container: $("ar-stage"), onFound: onCardFound, onLost: onCardLost });
   } catch (err) {
     show("ar-loading", false);
     show("ar-overlay", false);
@@ -59,13 +212,10 @@ async function main() {
   show("ar-loading", false);
   show("ar-prompt", true);
 
-  // First milestone: a see-through gold plane the size of the card, to check tracking works.
-  // (The card is 1600 x 1131, and MindAR makes the card 1 unit wide.)
-  const plane = new THREE.Mesh(
-    new THREE.PlaneGeometry(1, 1131 / 1600),
-    new THREE.MeshBasicMaterial({ color: 0xf2b705, transparent: true, opacity: 0.5 }),
-  );
-  tracking.anchorGroup.add(plane);
+  $("ar-next").addEventListener("click", () => guarded(onNext));
+  $("ar-back").addEventListener("click", () => guarded(() => turnTo(app.state.page - 1)));
+  $("ar-stories").addEventListener("click", () => guarded(showPicker));
+  $("ar-end-stories").addEventListener("click", () => guarded(showPicker));
 }
 
 main();

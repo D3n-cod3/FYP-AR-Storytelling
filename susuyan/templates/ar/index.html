@@ -31,6 +31,28 @@
   {# Shown when the card has left the camera's view while a book is open. #}
   <p class="ar-message ar-hint" id="ar-lost" role="status" hidden>Point back at your card to move the book</p>
   <p class="ar-message" id="ar-loading" role="status" hidden>Starting the camera…</p>
+
+  {# Story picker: shown once the card is found. Filled in by ar-app.js from /api/ar/stories. #}
+  <div class="ar-picker" id="ar-picker" hidden>
+    <h2>Choose a story</h2>
+    <div class="ar-picker-list" id="ar-picker-list"></div>
+  </div>
+
+  {# "The End" panel after the last page. #}
+  <div class="ar-message ar-end" id="ar-end" hidden>
+    <p>The End ✓</p>
+    <button type="button" class="btn btn-gold" id="ar-end-stories">📚 Choose another story</button>
+  </div>
+
+  {# The reading controls, shown while a book is on the card. Big buttons for small fingers. #}
+  <div class="ar-bar" id="ar-bar" hidden>
+    <p class="ar-page-label" id="ar-page-label" aria-live="polite"></p>
+    <div class="ar-bar-buttons">
+      <button type="button" class="btn btn-ghost" id="ar-back">← Back</button>
+      <button type="button" class="btn btn-ghost btn-small" id="ar-stories" title="Choose another story">📚</button>
+      <button type="button" class="btn" id="ar-next">Open the book</button>
+    </div>
+  </div>
 </div>
 
 {# Friendly panels for devices that can't run AR. #}
