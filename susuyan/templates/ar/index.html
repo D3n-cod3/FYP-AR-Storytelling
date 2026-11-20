@@ -1,10 +1,53 @@
 {% extends "base.html" %}
-{# The AR storybook camera page. Shown by ar.index; the camera and 3D book are added in later tasks. #}
+{# The AR storybook camera page. Shown by ar.index. The camera, card tracking and 3D book are
+   handled by static/ar/js/ar-app.js; nothing from the camera is sent to the server. #}
 {% block title %}AR storybook{% endblock %}
+{% block body_class %}ar-body{% endblock %}
+{% block head %}
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='ar/ar.css') }}">
+{# Where the browser finds the 3D (three.js) and card-tracking (MindAR) libraries. Exact versions only. #}
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+    "mindar-image-three": "https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js"
+  }
+}
+</script>
+{% endblock %}
 {% block content %}
-<div class="card center form">
-  <h1>AR storybook</h1>
-  <p class="ar-prompt">Point your camera at your Susuyan AR card 📖</p>
-  <p class="small"><a href="{{ url_for('ar.card') }}">Print the Susuyan AR card</a></p>
+<div id="ar-stage" class="ar-stage" aria-hidden="true"></div>
+
+<div class="ar-overlay" id="ar-overlay">
+  <div class="ar-top">
+    <a class="btn btn-small btn-ghost" href="{{ url_for('stories.library') }}">✕ Exit</a>
+  </div>
+
+  {# Shown while the camera is looking for the card. #}
+  <p class="ar-message" id="ar-prompt" role="status">Point your camera at your Susuyan AR card 📖</p>
+  {# Shown when the card has left the camera's view while a book is open. #}
+  <p class="ar-message ar-hint" id="ar-lost" role="status" hidden>Point back at your card to move the book</p>
+  <p class="ar-message" id="ar-loading" role="status" hidden>Starting the camera…</p>
 </div>
+
+{# Friendly panels for devices that can't run AR. #}
+<div class="ar-panel card center" id="ar-not-phone" hidden>
+  <h1>📱 Please use a phone</h1>
+  <p>The AR storybook uses the camera on a phone or tablet. Open this page on your phone:</p>
+  <p class="ar-address">{{ request.host_url.rstrip('/') }}{{ url_for('ar.index') }}</p>
+  <p class="btn-row" style="justify-content:center">
+    <a class="btn" href="{{ url_for('stories.library') }}">Read on this screen instead</a>
+    <a class="btn btn-ghost" href="{{ url_for('ar.card') }}">Print the AR card</a>
+  </p>
+</div>
+<div class="ar-panel card center" id="ar-no-camera" hidden>
+  <h1>📷 The camera isn't available</h1>
+  <p id="ar-no-camera-text">Allow the camera for this site in your browser settings, then reload this page.</p>
+  <p><a class="btn" href="{{ url_for('stories.library') }}">Read without AR</a></p>
+</div>
+{% endblock %}
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='ar/js/ar-app.js') }}"></script>
 {% endblock %}
