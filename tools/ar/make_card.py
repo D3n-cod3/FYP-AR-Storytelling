@@ -1,13 +1,12 @@
 """Draw the Susuyan AR card (Module 7) as tools/ar/card.svg.
 
 The phone camera recognises this picture, so it needs lots of uneven, high-contrast detail and
-no large plain areas: a busy picture-book scene, a linangkit border, and small motifs scattered
-with a fixed random seed (so the card comes out the same every time it's generated).
+no large plain areas: a detailed picture-book scene, a linangkit border, and rows of cultural
+objects in the bottom band. Nothing is drawn over the characters.
 Then open tools/ar/compile.html to turn it into card.png and card.mind.
 
 Run:  python tools/ar/make_card.py
 """
-import random
 import sys
 from pathlib import Path
 
@@ -55,38 +54,41 @@ def scene(w, h):
     )
 
 
-def scattered_motifs(rng, count, area):
-    """Small motifs in random spots and sizes: they give the camera many distinct points to lock onto."""
+# Small sparkles in the open sky (scene coordinates), placed by hand so none touch the
+# characters, the mountain, the sun or the clouds.
+SKY_SPARKLES = [(60, 60), (330, 40), (420, 220), (260, 250), (90, 290), (960, 40), (1150, 260), (1000, 270)]
+
+
+def motif_row(xs, y, scale=0.5):
+    """A tidy row of cultural objects for the bottom band: rice, gong, jar, sompoton, wakid."""
     makers = [art.rice_stalk, art.gong, art.jar, art.sompoton, art.wakid]
-    x0, y0, x1, y1 = area
-    parts = []
-    for _ in range(count):
-        maker = rng.choice(makers)
-        parts.append(maker(rng.uniform(x0, x1), rng.uniform(y0, y1), rng.uniform(0.35, 0.6)))
-    parts.append(art.sparkles([(rng.uniform(x0, x1), rng.uniform(y0, y1)) for _ in range(count)]))
-    return "".join(parts)
+    return "".join(make(x, y, scale) for make, x in zip(makers, xs))
 
 
 def title(w):
     return (
-        f'<text x="{w / 2}" y="1040" text-anchor="middle" font-family="Baloo 2, Nunito, sans-serif" '
-        f'font-size="104" font-weight="800" fill="{art.GOLD}" stroke="{art.INK}" stroke-width="5" '
+        f'<text x="{w / 2}" y="1022" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" '
+        f'font-size="86" font-weight="800" fill="{art.GOLD}" stroke="{art.INK}" stroke-width="5" '
         f'paint-order="stroke">Susuyan</text>'
-        f'<text x="{w / 2 + 330}" y="1035" text-anchor="start" font-family="Nunito, sans-serif" font-size="40" '
-        f'font-weight="800" fill="#fff">AR card</text>'
+        f'<text x="{w / 2}" y="1068" text-anchor="middle" font-family="Arial, sans-serif" font-size="34" '
+        f'font-weight="800" fill="#fff" letter-spacing="2">AR card</text>'
     )
 
 
 def card():
-    rng = random.Random(2026)
     inner = scene(W, H).replace('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760">', "").replace("</svg>", "")
+    sky = art.sparkles(SKY_SPARKLES)
     body = (
         border(W, H)
-        + '<rect x="70" y="70" width="1460" height="880" rx="28" fill="#fff" stroke="#f2b705" stroke-width="8"/>'
-        + f'<g transform="translate(80 80) scale({1440 / 1200} {860 / 760})">{inner}</g>'
-        + f'<g transform="translate(0 0)">{scattered_motifs(rng, 26, (110, 120, 1490, 900))}</g>'
-        + scattered_motifs(rng, 14, (90, 975, 520, 1075))
-        + scattered_motifs(rng, 14, (1180, 975, 1510, 1075))
+        + '<rect x="70" y="70" width="1460" height="880" rx="28" fill="#fff"/>'
+        # The scene, clipped to the white frame so nothing spills onto the border, with the sky
+        # sparkles drawn in the same coordinates so they line up with it.
+        + '<clipPath id="frame"><rect x="74" y="74" width="1452" height="872" rx="24"/></clipPath>'
+        + f'<g clip-path="url(#frame)"><g transform="translate(80 80) scale({1440 / 1200} {860 / 760})">{inner}{sky}</g></g>'
+        + '<rect x="70" y="70" width="1460" height="880" rx="28" fill="none" stroke="#f2b705" stroke-width="8"/>'
+        # Bottom band: objects on either side of the title, nothing on top of the picture.
+        + motif_row([150, 240, 330, 420, 500], 1078)
+        + motif_row([1100, 1190, 1280, 1370, 1450], 1078)
         + title(W)
     )
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">{body}</svg>\n'
