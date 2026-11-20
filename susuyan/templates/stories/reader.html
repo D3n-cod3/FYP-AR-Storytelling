@@ -17,14 +17,12 @@
                 aria-pressed="{{ 'true' if code == lang else 'false' }}" title="{{ name }}">{{ {'en': 'EN', 'ms': 'BM', 'kd': 'KD'}[code] }}</button>
       {% endfor %}
     </div>
+    {% if ar_enabled %}<a class="btn btn-small btn-gold btn-ar" href="{{ url_for('ar.index') }}">📱 AR</a>{% endif %}
   </div>
 
   <article class="reader-page">
     <figure class="reader-figure">
       <img src="{{ url_for('content_file', filename=page.image) }}" alt="Picture for page {{ page.number }}">
-      {% if page.ar_scene %}
-        <span class="ar-badge" title="Augmented reality will be added in the next phase">View in AR · coming soon</span>
-      {% endif %}
     </figure>
     <div class="reader-text">
       <h1 class="reader-title">{{ story.title('en' if lang == 'kd' else lang) }}</h1>

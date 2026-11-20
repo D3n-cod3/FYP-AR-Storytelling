@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{# The AR storybook camera page. Shown by ar.index; the camera and 3D book are added in later tasks. #}
+{% block title %}AR storybook{% endblock %}
+{% block content %}
+<div class="card center form">
+  <h1>AR storybook</h1>
+  <p class="ar-prompt">Point your camera at your Susuyan AR card 📖</p>
+  <p class="small"><a href="{{ url_for('ar.card') }}">Print the Susuyan AR card</a></p>
+</div>
+{% endblock %}

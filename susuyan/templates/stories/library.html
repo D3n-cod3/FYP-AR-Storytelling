@@ -4,6 +4,10 @@
 {% block content %}
 <h1>Storybooks</h1>
 <p class="muted">Choose a story to read and listen to.</p>
+{% if ar_enabled %}
+  <p><a class="btn btn-gold btn-ar" href="{{ url_for('ar.index') }}">📱 Read in AR</a>
+     <a class="small" href="{{ url_for('ar.card') }}">Print the AR card</a></p>
+{% endif %}
 <div class="grid-2">
   {% for story in stories %}
     {% set p = progress[story.id] %}

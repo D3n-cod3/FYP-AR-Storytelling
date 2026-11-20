@@ -14,11 +14,13 @@
       {{ link('feedback.review', 'Feedback') }}
       {{ link('stories.library', 'Stories', ('stories',)) }}
       {{ link('encyclopedia.index', 'Words', ('encyclopedia',)) }}
+      {% if ar_enabled %}{{ link('ar.index', '📱 AR', ('ar',)) }}{% endif %}
     {% else %}
       {{ link('main.pupil_home', 'My Journey') }}
       {{ link('stories.library', 'Stories', ('stories',)) }}
       {{ link('encyclopedia.index', 'Words', ('encyclopedia',)) }}
       {{ link('quizzes.pupil_list', 'Quizzes', ('quizzes',)) }}
+      {% if ar_enabled %}{{ link('ar.index', '📱 AR', ('ar',)) }}{% endif %}
       {{ link('feedback.new', 'Feedback') }}
     {% endif %}
     <a class="nav-avatar" href="{{ url_for('auth.profile') }}" title="My profile" {% if request.endpoint == 'auth.profile' %}aria-current="page"{% endif %}>

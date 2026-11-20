@@ -54,6 +54,8 @@ class Config:
         SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}  # reconnect after Supabase drops idle connections
     CONTENT_DIR = BASE_DIR / "content"  # stories, terms and quizzes as JSON, plus their pictures
     MAX_CONTENT_LENGTH = 10 * 1024 * 1024  # 10 MB per upload (narration audio)
+    # Shows the AR buttons (Module 7). Off until AR is finished; the /ar page itself always works.
+    AR_ENABLED = os.environ.get("SUSUYAN_AR_ENABLED") == "1"
     TESTING = False
 
 
