@@ -44,3 +44,12 @@ def test_coming_soon_badge_is_gone(client, login, make_teacher, demo_story):
 def test_card_page_links_printable_card(client, logged_in_pupil):
     html = client.get("/ar/card").get_data(as_text=True)
     assert "/static/ar/card.png" in html
+
+
+def test_card_files_exist():
+    from pathlib import Path
+
+    folder = Path(__file__).parent.parent / "susuyan" / "static" / "ar"
+    mind, png = folder / "card.mind", folder / "card.png"
+    assert mind.exists() and mind.stat().st_size > 10_000
+    assert png.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
