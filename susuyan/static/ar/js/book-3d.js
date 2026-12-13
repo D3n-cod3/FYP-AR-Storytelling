@@ -39,7 +39,7 @@ const VELVET = 0x1f1d24;
 const GOLD = 0xf2b705;
 const PAPER = 0xfffaf0;
 
-function canvasTexture(canvas) {
+export function canvasTexture(canvas) {
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;  // keep the colours the same as on the website
   texture.anisotropy = 4;  // keeps text sharp when the book is seen at an angle
@@ -48,7 +48,7 @@ function canvasTexture(canvas) {
 
 // Thin lines along a page edge, like the edges of many sheets of paper.
 // `across` = true draws the lines across the texture's width instead of down it.
-function pageEdgeTexture(across) {
+export function pageEdgeTexture(across) {
   const canvas = document.createElement("canvas");
   canvas.width = across ? 8 : 256;
   canvas.height = across ? 256 : 8;
@@ -64,7 +64,7 @@ function pageEdgeTexture(across) {
 }
 
 // A soft round shadow for under the book.
-function shadowTexture() {
+export function shadowTexture() {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 256;
   const ctx = canvas.getContext("2d");
@@ -77,7 +77,7 @@ function shadowTexture() {
 }
 
 // The lights only touch the covers, spine and page edges (the printed pages ignore them).
-function addLights(scene) {
+export function addLights(scene) {
   if (scene.userData.susuyanBookLights) return;
   scene.userData.susuyanBookLights = true;
   scene.add(new THREE.HemisphereLight(0xffffff, 0x555566, 1.6));

@@ -245,7 +245,7 @@ async function showPicker() {
     }
     app.stories = stories;
   }
-  app.shelf = new Shelf3D(app.tracking.anchorGroup, app.tracking.camera, $("ar-stage"),
+  app.shelf = new Shelf3D(app.tracking.anchorGroup, app.tracking.scene, app.tracking.camera, $("ar-stage"),
                           app.stories.map((s) => ({ slug: s.slug, canvas: s.coverCanvas })),
                           (slug) => guarded(() => openStory(slug)));
   show("ar-shelf-hint", true);
