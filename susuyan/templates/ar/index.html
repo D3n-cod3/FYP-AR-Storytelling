@@ -32,7 +32,13 @@
   <p class="ar-message ar-hint" id="ar-lost" role="status" hidden>Point back at your card to move the book</p>
   <p class="ar-message" id="ar-loading" role="status" hidden>Starting the camera…</p>
 
-  {# Story picker: shown once the card is found. Filled in by ar-app.js from /api/ar/stories. #}
+  {# Shown with the 3D bookshelf on the card. #}
+  <div class="ar-message ar-hint ar-shelf-hint" id="ar-shelf-hint" hidden>
+    <p>Tap a book to start reading 📚</p>
+    <button type="button" class="btn btn-small btn-ghost" id="ar-list-button">Pick from a list</button>
+  </div>
+
+  {# Backup story picker (big cover buttons). Filled in by ar-app.js from /api/ar/stories. #}
   <div class="ar-picker" id="ar-picker" hidden>
     <h2>Choose a story</h2>
     <div class="ar-picker-list" id="ar-picker-list"></div>

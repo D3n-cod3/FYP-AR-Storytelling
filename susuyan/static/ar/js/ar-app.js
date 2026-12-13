@@ -11,6 +11,7 @@ import { stopNarration, playNarration } from "./narrate.js";
 import { showCelebration, showWordCard } from "./overlay.js";
 import { PAGE_HEIGHT, PAGE_WIDTH, drawCoverPage, drawPicturePage, drawTextPage } from "./page-art.js";
 import { runCheckpoint as runQuizBox } from "./quiz-box.js";
+import { Shelf3D } from "./shelf-3d.js";
 import { listenForSwipes } from "./swipe.js";
 
 const $ = (id) => document.getElementById(id);
@@ -50,6 +51,8 @@ const app = {
   lang: "en",
   busy: false,      // true while a page is loading, so double taps don't skip pages
   playing: false,   // is the narration playing?
+  shelf: null,      // Shelf3D, while choosing a story
+  stories: null,    // the story list, with cover pictures for the shelf
 };
 
 function newCanvas() {
@@ -227,16 +230,32 @@ function showEnd() {
 }
 
 // ------------------------------------------------------------------ choosing a story
+// Choosing a story: a 3D bookshelf on the card (tap a book), with an on-screen list as a backup.
 async function showPicker() {
   stopReading();
   if (app.book) { app.book.dispose(); app.book = null; }
   app.story = app.state = null;
   show("ar-bar", false);
   show("ar-end", false);
-  const list = $("ar-picker-list");
-  if (!list.children.length) {
+  if (!app.stories) {
     const { stories } = await api.getStories();
     for (const s of stories) {
+      s.coverCanvas = newCanvas();
+      await drawCoverPage(s.coverCanvas.getContext("2d"), s.cover, s.title.en);
+    }
+    app.stories = stories;
+  }
+  app.shelf = new Shelf3D(app.tracking.anchorGroup, app.tracking.camera, $("ar-stage"),
+                          app.stories.map((s) => ({ slug: s.slug, canvas: s.coverCanvas })),
+                          (slug) => guarded(() => openStory(slug)));
+  show("ar-shelf-hint", true);
+}
+
+// The backup: big cover buttons on the screen.
+function showList() {
+  const list = $("ar-picker-list");
+  if (!list.children.length) {
+    for (const s of app.stories) {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "ar-cover-button";
@@ -246,6 +265,7 @@ async function showPicker() {
       list.appendChild(button);
     }
   }
+  show("ar-shelf-hint", false);
   show("ar-picker", true);
 }
 
@@ -253,9 +273,11 @@ async function openStory(slug) {
   app.story = await api.getStory(slug);
   app.lang = app.story.lang;
   app.state = new BookState(app.story);
+  if (app.shelf) { app.shelf.dispose(); app.shelf = null; }
   app.book = new Book3D(app.tracking.anchorGroup, app.tracking.scene);
   await drawCover();
   show("ar-picker", false);
+  show("ar-shelf-hint", false);
   show("ar-bar", true);
 }
 
@@ -266,7 +288,7 @@ function onCardFound() {
   if (app.book) app.book.followCard();
   if (!app.cardSeen) {
     app.cardSeen = true;
-    showPicker();
+    guarded(showPicker);
   }
 }
 
@@ -275,7 +297,7 @@ function onCardLost() {
     app.book.holdInPlace();  // the book stays where it was; it doesn't vanish
     show("ar-lost", true);
   } else if (!app.story) {
-    show("ar-prompt", !app.cardSeen);
+    show("ar-prompt", true);  // the shelf sits on the card, so it goes with it
   }
 }
 
@@ -304,6 +326,7 @@ async function main() {
   $("ar-back").addEventListener("click", () => guarded(() => turnTo(app.state.page - 1)));
   $("ar-stories").addEventListener("click", () => guarded(showPicker));
   $("ar-end-stories").addEventListener("click", () => guarded(showPicker));
+  $("ar-list-button").addEventListener("click", showList);
   $("ar-play").addEventListener("click", toggleNarration);
   for (const button of document.querySelectorAll(".ar-lang button")) {
     button.addEventListener("click", () => guarded(() => setLanguage(button.dataset.lang)));
