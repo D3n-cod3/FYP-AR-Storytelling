@@ -68,10 +68,17 @@ def test_three_stars_shown_for_all_correct(client, at_checkpoint):
     assert b'aria-label="3 stars"' in r.data
 
 
-def test_reader_next_skips_passed_checkpoint(client, at_checkpoint):
+def test_reader_asks_the_checkpoint_again_when_rereading(client, at_checkpoint):
+    # The quiz comes up every time the reader reaches it, even if it was answered before (extra practice).
     client.post("/stories/demo/2/checkpoint", data=answers(at_checkpoint))
     r = client.get("/stories/demo/2")
-    assert b'data-next-url="/stories/demo/3"' in r.data
+    assert b'data-next-url="/stories/demo/2/checkpoint"' in r.data
+
+
+def test_answered_checkpoint_still_lets_the_reader_jump_ahead(client, at_checkpoint):
+    # Answering once is still what unlocks the pages after it.
+    client.post("/stories/demo/2/checkpoint", data=answers(at_checkpoint))
+    assert client.get("/stories/demo/3").status_code == 200
 
 
 def test_garbage_form_values_do_not_crash(client, at_checkpoint):

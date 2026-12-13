@@ -77,13 +77,6 @@ def test_kd_missing_shows_notice(client, demo_story, pupil, login):
     assert b"Page one about the" in r.data
 
 
-def test_ar_badge_shown_when_page_has_ar_scene(client, demo_story, pupil, login):
-    login(client, pupil)
-    client.get("/stories/demo/1")
-    r = client.get("/stories/demo/2")
-    assert b"View in AR" in r.data and b"coming soon" in r.data
-
-
 def test_collect_term_api(client, demo_story, pupil, login):
     login(client, pupil)
     assert client.post("/api/terms/t2/collect").get_json() == {"new": True}

@@ -37,3 +37,9 @@ def test_vercel_skips_prepared_statements(monkeypatch):
 def test_vercel_refuses_the_development_secret_key(monkeypatch):
     with pytest.raises(RuntimeError, match="SUSUYAN_SECRET_KEY"):
         load_config(monkeypatch, VERCEL="1", SUSUYAN_SECRET_KEY=config_module.DEV_SECRET_KEY)
+
+
+def test_csrf_token_lasts_for_the_whole_session(monkeypatch):
+    # A page left open before a demo must still be able to send answers (default expiry is 1 hour).
+    Config = load_config(monkeypatch)
+    assert Config.WTF_CSRF_TIME_LIMIT is None

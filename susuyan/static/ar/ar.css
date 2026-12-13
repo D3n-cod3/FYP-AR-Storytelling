@@ -1,0 +1,106 @@
+/* Module 7: the AR storybook page. The camera fills the screen and the controls float on top. */
+
+/* No site header or footer on the camera page: the camera gets the whole screen. */
+body.ar-body { background: #000; overflow: hidden; }
+body.ar-body .site-header, body.ar-body .site-footer { display: none; }
+body.ar-body .page { padding: 0; min-height: 0; }
+
+.ar-stage { position: fixed; inset: 0; z-index: 0; overflow: hidden; }
+/* MindAR puts the camera <video> and the 3D <canvas> inside the stage. */
+.ar-stage video, .ar-stage canvas { position: absolute; }
+
+.ar-overlay {
+  position: fixed; inset: 0; z-index: 2; pointer-events: none;
+  display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+  padding: max(12px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom));
+}
+.ar-overlay > * { pointer-events: auto; }
+.ar-overlay[hidden] { display: none; }
+.ar-top { align-self: stretch; display: flex; justify-content: space-between; gap: 8px; }
+
+.ar-message {
+  margin: auto 0; max-width: 340px; text-align: center;
+  background: rgba(31, 29, 36, .82); color: #fff; border: 3px solid var(--gold); border-radius: 22px;
+  padding: 14px 18px; font-family: var(--font-display); font-size: 1.35rem; font-weight: 800;
+}
+.ar-message[hidden] { display: none; }
+.ar-hint { margin: 0 0 8px; font-size: 1.05rem; padding: 10px 14px; }
+
+.ar-panel { position: relative; z-index: 3; max-width: 520px; margin: 40px auto; }
+.ar-address { font-weight: 800; word-break: break-all; }
+
+/* Story picker: two big covers to tap. */
+/* Fixed in the exact middle of the screen, whatever else is showing. */
+.ar-picker {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 3;
+  width: min(420px, calc(100% - 24px)); background: rgba(255, 255, 255, .94); border: 3px solid var(--ink);
+  border-radius: 22px; padding: 14px; text-align: center; box-shadow: var(--pop);
+}
+.ar-picker[hidden] { display: none; }
+.ar-picker h2 { margin-bottom: 10px; }
+.ar-picker-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ar-cover-button {
+  display: flex; flex-direction: column; gap: 6px; align-items: center; padding: 8px; background: #fff;
+  border: 3px solid var(--ink); border-radius: 16px; font: 800 1rem var(--font-body); color: var(--ink); cursor: pointer;
+}
+.ar-cover-button img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; }
+
+/* Reading controls along the bottom. */
+.ar-bar { align-self: stretch; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.ar-bar[hidden] { display: none; }
+.ar-page-label {
+  margin: 0; background: rgba(31, 29, 36, .82); color: #fff; border-radius: 999px; padding: 4px 14px; font-weight: 800;
+}
+.ar-bar-buttons { display: flex; gap: 10px; justify-content: center; width: 100%; }
+.ar-bar-buttons .btn { min-height: 56px; font-size: 1.15rem; }
+.ar-bar-buttons #ar-next { flex: 1; max-width: 240px; }
+.ar-end p { margin: 0 0 10px; }
+.ar-end .btn { font-size: 1rem; }
+
+/* Pop-up boxes (quiz, celebration) over the blurred camera view. */
+.ar-stage.ar-blur { filter: blur(6px) brightness(.8); }
+.ar-modal-backdrop {
+  position: fixed; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center;
+  background: rgba(31, 29, 36, .35); padding: 12px;
+}
+.ar-modal {
+  width: min(460px, 100%); max-height: 90vh; overflow-y: auto; background: #fff; color: var(--ink);
+  border: 3px solid var(--ink); border-radius: 22px; box-shadow: var(--pop); padding: 18px;
+}
+.ar-modal h2 { text-align: center; }
+.ar-question { border: 0; padding: 0; margin: 0 0 14px; }
+.ar-question legend { font-weight: 800; font-size: 1.15rem; margin-bottom: 8px; }
+.ar-choice {
+  display: block; width: 100%; text-align: left; margin: 0 0 8px; padding: 12px 14px; min-height: 52px;
+  background: #fff; border: 3px solid var(--line); border-radius: 14px; font: 700 1.05rem var(--font-body); color: var(--ink);
+}
+.ar-choice[aria-pressed="true"] { border-color: var(--paddy); background: #eaf6e6; }
+.ar-quiz-check, .ar-modal [data-close] { display: block; width: 100%; margin-top: 8px; }
+.ar-stars { text-align: center; font-size: 2.2rem; color: var(--gold); margin: 0; letter-spacing: 4px; }
+.ar-results { padding-left: 20px; }
+.ar-results li { margin-bottom: 10px; }
+.ar-results li p { margin: 2px 0; }
+.ar-celebrate { text-align: center; }
+.ar-celebrate-badge { display: flex; gap: 10px; align-items: center; text-align: left; margin: 8px 0; }
+.ar-celebrate-badge img { width: 56px; height: 56px; }
+
+/* Words, language and narration controls (above the Back / Next buttons). */
+.ar-words { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.ar-word-chip {
+  background: var(--gold-pale); color: var(--ink); border: 2px solid var(--gold); border-radius: 999px;
+  padding: 6px 12px; font: 800 .95rem var(--font-body); min-height: 40px;
+}
+.ar-tools { display: flex; gap: 10px; align-items: center; justify-content: center; }
+.ar-lang { display: flex; background: rgba(255, 255, 255, .92); border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; }
+.ar-lang button { border: 0; background: transparent; font: 800 .95rem var(--font-body); padding: 8px 12px; min-height: 44px; color: var(--ink); }
+.ar-lang button.active { background: var(--velvet); color: var(--gold); }
+.ar-status { margin: 0; background: rgba(255, 255, 255, .92); border-radius: 12px; padding: 4px 10px; font-size: .9rem; font-weight: 700; }
+.ar-status[hidden] { display: none; }
+.ar-word { text-align: center; }
+.ar-word-image { width: 110px; height: 110px; object-fit: contain; }
+
+/* "Something went wrong" box and the quiz box's error line. */
+.ar-error { position: fixed; left: 50%; top: 18%; transform: translateX(-50%); z-index: 6; margin: 0; font-size: 1.05rem; }
+.ar-error p { margin: 0 0 8px; }
+.ar-quiz-problem { color: var(--red); font-weight: 800; margin: 8px 0 0; }
+.ar-quiz-problem:empty { display: none; }

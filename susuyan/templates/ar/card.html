@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{# The printable Susuyan AR card. Shown by ar.card. One card works for every story. #}
+{% block title %}Susuyan AR card{% endblock %}
+{% block content %}
+<div class="card ar-card-page">
+  <h1>Susuyan AR card</h1>
+  <p>Print this card, then tap <strong>📱 AR</strong> on a phone and point the camera at it. One card works for every story.</p>
+  <img class="ar-card-image" src="{{ url_for('static', filename='ar/card.png') }}" alt="The Susuyan AR card">
+  <ul class="small">
+    <li>Print in colour, on plain (not glossy) paper, so the camera isn't dazzled by shine.</li>
+    <li>Keep the card flat, for example on a table or glued onto card.</li>
+    <li>Read in a well-lit place.</li>
+  </ul>
+  <div class="btn-row no-print">
+    <button type="button" class="btn" onclick="window.print()">🖨 Print the card</button>
+    <a class="btn btn-ghost" href="{{ url_for('ar.index') }}">Open the AR storybook</a>
+  </div>
+</div>
+{% endblock %}

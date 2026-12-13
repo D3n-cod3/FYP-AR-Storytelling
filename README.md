@@ -2,7 +2,7 @@
 
 Susuyan helps primary school pupils learn **KadazanDusun culture** through interactive folktales. Pupils read and listen to the stories, collect cultural words, answer quizzes and earn badges. Teachers follow their progress on a dashboard.
 
-This is **Phase 1**: every module except Augmented Reality (Module 7). The design is in [docs/design/](docs/design/2026-10-22-susuyan-website-design.md) and the build plan is in [docs/plans/](docs/plans/2026-10-22-susuyan-website.md).
+All nine modules are built, including the Augmented Reality storybook (Module 7). The website design is in [docs/design/](docs/design/2026-10-22-susuyan-website-design.md) and its build plan in [docs/plans/](docs/plans/2026-10-22-susuyan-website.md); the AR design is in [docs/superpowers/specs/](docs/superpowers/specs/2026-11-20-ar-storybook-design.md) and its plan in [docs/superpowers/plans/](docs/superpowers/plans/2026-11-20-ar-storybook.md).
 
 ## Technology
 
@@ -10,10 +10,12 @@ This is **Phase 1**: every module except Augmented Reality (Module 7). The desig
 |---|---|
 | Pages | HTML, CSS, JavaScript (no framework) |
 | Server | Python 3 + Flask |
-| Database | SQLite (one file: `instance/susuyan.db`) |
+| Database | Supabase PostgreSQL online, or SQLite on a laptop (one file: `instance/susuyan.db`) |
 | Charts | Chart.js |
 | Narration | Recorded audio files, or the browser's built-in text-to-speech |
-| Tests | pytest |
+| AR storybook | MindAR (recognises the printed card, in the browser) + three.js (the 3D book) |
+| Hosting | Vercel (https://susuyan.vercel.app) |
+| Tests | pytest (server) and `node --test` (AR browser code) |
 
 ## Where each module lives (for the report and viva)
 
@@ -25,7 +27,7 @@ This is **Phase 1**: every module except Augmented Reality (Module 7). The desig
 | 4. Interactive assessment and quiz | `services/quiz.py`, `blueprints/quizzes.py`, checkpoint route in `blueprints/stories.py` | `templates/quizzes/`, `templates/stories/checkpoint*.html` | `static/js/quiz-editor.js` |
 | 5. Learning progress tracking and gamification | `services/badges.py`, `services/progress.py` | `templates/main/home.html` | `static/js/celebrate.js` |
 | 6. Teacher analytics and reporting dashboard | `services/reports.py`, `blueprints/dashboard.py` | `templates/dashboard/` | `static/js/charts.js` |
-| 7. Augmented reality | *Phase 2.* Pages with an `ar_scene` in the story JSON already show a "View in AR · coming soon" badge. | | |
+| 7. Augmented reality storybook | `blueprints/ar.py` (pages and JSON API, reusing the reader's rules) | `templates/ar/` | `static/ar/js/` (`ar-app.js` main flow, `book-3d.js` 3D book, `quiz-box.js`, `narrate.js`, `page-art.js`) |
 | 8. Multilingual audio narration | `blueprints/narration.py` | `templates/narration/` | `static/js/narration.js` |
 | 9. User feedback and issue reporting | `blueprints/feedback.py`, `services/sus.py` | `templates/feedback/` | |
 
@@ -114,11 +116,11 @@ Open **http://localhost:5000** in a browser.
 3. On the phone, open `http://192.168.1.23:5000`.
 4. If the phone cannot connect, allow Python through Windows Firewall for private networks.
 
-The AR camera (Phase 2) needs **https**, which online hosting provides. See "Publishing online" below.
+The AR camera needs **https**, so test AR on the live site (see "Publishing online").
 
 ## Checking everything before a demo
 
-Run an end-to-end check of modules 1-6, 8 and 9 against the real database (Supabase when `.env` is set).
+Run an end-to-end check of modules 1-9 against the real database (Supabase when `.env` is set).
 It signs up a throwaway pupil and quiz, uses every feature as a teacher and a pupil, then deletes
 everything it created:
 
@@ -131,6 +133,20 @@ python tools/smoke_check.py
 ```bash
 python -m pytest -q
 ```
+
+The AR storybook's browser code (page turning, text wrapping, quiz wording, voices, swipes) has its own tests:
+
+```bash
+node --test "tests/js/*.test.mjs"
+```
+
+## AR storybook (Module 7)
+
+1. Print the Susuyan AR card: log in and open **/ar/card** (or **📱 AR → Print the AR card**). Print in colour on plain, not glossy, paper. One card works for every story.
+2. On a phone, open **/ar** on the live site (it needs https), allow the camera and point it at the card.
+3. Choose a story, then read it as a 3D book on the card: Back/Next or swipe, EN/BM/KD, 🔊 Listen, and word buttons. Checkpoint quizzes pop up over the book, and everything is saved in the same progress as the website.
+
+The AR buttons are shown when the setting `SUSUYAN_AR_ENABLED=1` is set (on Vercel it is). The `/ar` page works either way. The card's artwork is made by `tools/ar/make_card.py`; after changing it, open `tools/ar/compile.html` (served from `tools/ar`) to make a new `card.png` and `card.mind`, and copy both into `susuyan/static/ar/`.
 
 ## Changing the content
 
@@ -162,17 +178,17 @@ Uploaded recordings always work.
 - **Anonymised exports:** CSV downloads replace names with codes (P01, P02…) unless you choose "with names".
 - **SUS results:** **Feedback → SUS results** shows separate scores for pupils (child-friendly wording) and teachers (standard SUS), with a CSV download.
 
-## Publishing online (later)
+## Publishing online
 
-PythonAnywhere's free plan works well with SQLite.
+The site runs on Vercel, in Singapore next to the Supabase database: https://susuyan.vercel.app.
+Vercel's settings hold `SUSUYAN_DATABASE_URL`, `SUSUYAN_DB_PASSWORD`, `SUSUYAN_SECRET_KEY` and `SUSUYAN_AR_ENABLED`.
+To publish the current code:
 
-1. Upload the project, or `git clone` it there.
-2. Create a virtualenv and run `pip install -r requirements.txt`.
-3. Set the WSGI file to `from susuyan import create_app; application = create_app()`.
-4. Set the environment variable `SUSUYAN_SECRET_KEY` to a long random string.
-5. Run `flask --app susuyan seed` once on the server.
+```bash
+vercel deploy --prod
+```
 
-The site then gets an **https** address, which phones need for camera access in Phase 2 (AR).
+(If PowerShell says `vercel` isn't recognised, use `npx.cmd vercel deploy --prod`.)
 
 ## OneDrive note
 

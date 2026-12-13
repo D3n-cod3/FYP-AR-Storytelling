@@ -46,12 +46,17 @@ def create_app(config_class=Config):
         # Flask-Login keeps only the user's id in the session cookie; this turns it back into a User.
         return db.session.get(models.User, int(user_id))
 
-    from .blueprints import auth, classes, dashboard, encyclopedia, feedback, main, narration, quizzes, stories
+    from .blueprints import ar, auth, classes, dashboard, encyclopedia, feedback, main, narration, quizzes, stories
 
     # Each blueprint is one group of pages (roughly one per module), kept in its own file.
     for blueprint in (main.bp, auth.bp, classes.bp, stories.bp, encyclopedia.bp, quizzes.bp, dashboard.bp,
-                      narration.bp, feedback.bp):
+                      narration.bp, feedback.bp, ar.bp):
         app.register_blueprint(blueprint)
+
+    @app.context_processor
+    def ar_switch():
+        # Every template can check `ar_enabled` to decide whether to show the AR buttons.
+        return {"ar_enabled": app.config["AR_ENABLED"]}
 
     @app.template_filter("shuffle_for")
     def shuffle_for(items, seed):
