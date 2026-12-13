@@ -23,11 +23,9 @@ test("a page with an unanswered checkpoint leads to the quiz", () => {
   assert.equal(book.nextAction(), "checkpoint");
 });
 
-test("after the checkpoint the next page opens", () => {
-  const book = new BookState(demoStory());
-  book.goTo(2);
-  book.markCheckpointPassed(2);
-  book.applyAllowed(3);
+test("after the checkpoint page, the next page opens", () => {
+  const book = new BookState(demoStory({ allowed_page: 4 }));
+  book.goTo(3);
   assert.equal(book.nextAction(), "next");
 });
 
@@ -60,10 +58,25 @@ test("Back is only possible after page 1 of an open book", () => {
   assert.equal(book.canGoBack(), true);
 });
 
-test("a checkpoint already passed on the website doesn't come back", () => {
-  const story = demoStory({ allowed_page: 3 });
+test("a checkpoint answered before is asked again when re-reading", () => {
+  const story = demoStory({ allowed_page: 4 });
   story.pages[1].checkpoint_passed = true;
   const book = new BookState(story);
   book.goTo(2);
-  assert.equal(book.nextAction(), "next");
+  assert.equal(book.nextAction(), "checkpoint");
+});
+
+test("after the quiz, the book turns to the next page", () => {
+  const book = new BookState(demoStory({ allowed_page: 3 }));
+  book.goTo(2);
+  assert.equal(book.nextAfterQuiz(), "next");
+});
+
+test("a quiz after the last page leads to the end", () => {
+  const story = demoStory({ allowed_page: 4 });
+  story.pages[3].checkpoint = true;
+  const book = new BookState(story);
+  book.goTo(4);
+  assert.equal(book.nextAction(), "checkpoint");
+  assert.equal(book.nextAfterQuiz(), "end");
 });

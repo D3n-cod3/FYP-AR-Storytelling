@@ -60,11 +60,13 @@ def page_text(page, lang):
 
 
 def next_url_for(story, number, pages=None):
-    """Where the Next button goes: the checkpoint after this page, the next page, or the end."""
+    """Where the Next button goes: the checkpoint after this page, the next page, or the end.
+
+    The checkpoint is asked every time the reader gets to it, even when re-reading a story
+    (retakes are allowed and only the best score counts, so it's extra practice).
+    """
     if number in (checkpoint_pages(story) if pages is None else pages):
-        progress = get_progress(current_user, story)
-        if not (current_user.can_be_tracked and progress and progress.passed(number)):
-            return url_for("stories.checkpoint", slug=story.slug, number=number)
+        return url_for("stories.checkpoint", slug=story.slug, number=number)
     if number < story.page_count:
         return url_for("stories.read", slug=story.slug, number=number + 1)
     return url_for("stories.finished", slug=story.slug)

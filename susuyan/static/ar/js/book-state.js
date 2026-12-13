@@ -10,7 +10,6 @@ export class BookState {
     this.page = story.start_page;  // where the pupil left off (furthest page reached)
     this.allowed = story.allowed_page;
     this.checkpoints = new Set(story.pages.filter((p) => p.checkpoint).map((p) => p.number));
-    this.passed = new Set(story.pages.filter((p) => p.checkpoint_passed).map((p) => p.number));
   }
 
   canGoBack() {
@@ -19,9 +18,15 @@ export class BookState {
 
   // "open" a closed book, show the "checkpoint" quiz, turn to the "next" page, "end" of the story,
   // or "locked" (the next page isn't allowed yet).
+  // The checkpoint quiz comes up every time the reader gets to it, even when re-reading (as on the website).
   nextAction() {
     if (this.closed) return "open";
-    if (this.checkpoints.has(this.page) && !this.passed.has(this.page)) return "checkpoint";
+    if (this.checkpoints.has(this.page)) return "checkpoint";
+    return this.nextAfterQuiz();
+  }
+
+  // What happens once this page's quiz (if any) is done: "next", "end" or "locked".
+  nextAfterQuiz() {
     if (this.page >= this.story.page_count) return "end";
     if (this.page + 1 > this.allowed) return "locked";
     return "next";
@@ -36,9 +41,5 @@ export class BookState {
   // The server's latest answer to "how far may this pupil read?".
   applyAllowed(n) {
     this.allowed = n;
-  }
-
-  markCheckpointPassed(n) {
-    this.passed.add(n);
   }
 }

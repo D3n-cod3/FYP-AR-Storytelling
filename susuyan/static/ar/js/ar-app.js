@@ -130,20 +130,21 @@ async function onNext() {
   else if (action === "end") showEnd();
 }
 
-// The checkpoint after this page: the quiz box pops up over the blurred book. Once it's answered
-// (right or wrong, as on the website) the next page opens.
+// The checkpoint after this page: the quiz box pops up over the blurred book, every time the reader
+// gets here. Once it's answered (right or wrong, as on the website) the next page opens.
 async function runCheckpoint() {
   const page = app.state.page;
   show("ar-bar", false);
   try {
     const result = await runQuizBox(app.story.slug, page, app.lang);
-    app.state.markCheckpointPassed(page);
     app.state.applyAllowed(result.allowed_page);
     await showCelebration(result.celebrate);
   } finally {
     show("ar-bar", true);
   }
-  if (app.state.nextAction() === "next") await turnTo(page + 1);
+  const after = app.state.nextAfterQuiz();
+  if (after === "next") await turnTo(page + 1);
+  else if (after === "end") showEnd();
 }
 
 function showEnd() {
