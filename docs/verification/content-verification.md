@@ -31,14 +31,16 @@ Every piece of cultural content that pupils see:
 
 | Result | Count |
 |---|---|
-| Supported | 42 |
-| Variant | 12 |
+| Supported | 48 |
+| Variant | 9 |
 | Adapted (deliberate, for children) | 2 |
-| Not found | 8 |
+| Not found | 5 |
 | n/a (opinion questions, badges) | 11 |
 | **Total items** | **75** |
 
-Short version: **the core of both legends and all 18 cultural words trace to published sources.** The "Not found" items are small storytelling details (for example, the prince promising to come back, a nunuk tree on the mountain, villagers making a sogit at the end of the Kinabalu story). Section 4 proposes a fix for each.
+Short version: **the core of both legends, every quiz answer and all 18 cultural words trace to published sources.** The 5 "Not found" items are small storytelling details in the page text (for example, a nunuk tree on the mountain). They are kept as storytelling choices and listed openly.
+
+These counts are **after** the fixes in section 4 (applied 14 December 2026, approved by the student). Before the fixes the counts were 42 supported, 12 variant, 2 adapted, 8 not found, 11 n/a.
 
 ### How variants are handled
 
@@ -91,7 +93,7 @@ Source codes refer to the list in section 3.
 | H-Q1 | hum-cp3-q1 | Parents: Kinoingan and Suminundu | Variant | As H1–H2. |
 | H-Q2 | hum-cp3-q2 | Hungry because a long dry season dried the plants | Supported | As H5. |
 | H-Q3 | hum-cp6-q1 | Huminodun wanted to help her people | Supported | As H7. |
-| H-Q4 | hum-cp6-q2 | Kinoingan watched over the field | Not found | Tests a retelling detail (H10). Fix proposed. |
+| H-Q4 | hum-cp6-q2 | Kinoingan laid the gift into the earth | Supported | S6 "her body parts were planted as seeds". **Fixed:** this question used to test H10 (watching the field), which is not in any source. |
 | H-Q5 | hum-cp6-q3 | Parents felt sad but proud | n/a | Opinion and empathy question. |
 | H-Q6 | hum-cp9-q1 | Parai is the rice plant | Supported | T3. |
 | H-Q7 | hum-cp9-q2 | The rice spirit is Bambazon | Supported | As H12. |
@@ -113,7 +115,7 @@ Source codes refer to the list in section 3.
 | K10 | p7 | She rests under a great nunuk tree | Not found | Retelling detail. Nunuk is a lowland tree; there is no source linking it to this legend. |
 | K11 | p8 | Seasons pass; she keeps waiting | Variant | As K9. |
 | K12 | p9 | She becomes still like stone, facing the sea | Supported | S10 "turned to stone by the spirit of the mountain". |
-| K13 | p9 | Villagers make a sogit to ask the spirits for peace | Not found | No version of the legend has this. Sogit itself is real (T17). |
+| K13 | p9 | The spirit of the mountain turned her to stone; today people may ask for a sogit if someone disrespects the mountain | Supported | S10 "turned to stone by the spirit of the mountain"; S16 (sogit sought after the 2015 disrespect on the mountain). **Fixed:** the page used to say the villagers made a sogit in the legend, which no version says. |
 | K14 | p10 | Some say "Kinabalu" comes from "Cina Balu" (Chinese widow) | Supported | S10 "Kina = China, Balu = Widow"; S12 calls it a disputed folk etymology. Presented as "Some say" on purpose. |
 | K15 | p10 | Climbers still treat the mountain with respect | Supported | S16: a ritual was held in 2015 after tourists stripped on the mountain; sogit was sought. |
 
@@ -124,7 +126,7 @@ Source codes refer to the list in section 3.
 | K-Q1 | kin-cp3-q1 | She carried a wakid | Supported | As K1. |
 | K-Q2 | kin-cp3-q2 | Villagers respected the mountain because ancestors' spirits rest there | Supported | As K2. |
 | K-Q3 | kin-cp6-q1 | Sompoton is made of bamboo and a gourd | Supported | T13. |
-| K-Q4 | kin-cp6-q2 | The prince promised to come back | Not found | Tests a retelling detail (K8). Fix proposed. |
+| K-Q4 | kin-cp6-q2 | The prince went home to China | Supported | S10 "abandon her to return to China". **Fixed:** this question used to test the promise (K8), which is not in any source. |
 | K-Q5 | kin-cp8-q1 | She climbed to watch for his ship | Variant | As K9. |
 | K-Q6 | kin-cp8-q2 | She was "faithful" | n/a | Character interpretation. Fits every version (the "widow who waited"). |
 
@@ -135,7 +137,7 @@ Pronunciation is our own syllable split for every word and is not sourced (see s
 | ID | Word | What the app says | Result | Sources and notes |
 |---|---|---|---|---|
 | T1 | Kinoingan | Creator; also spelled Kinorohingan; Huminodun's father | Supported | S1, S4, S5. |
-| T2 | Suminundu | Kinoingan's wife; "also called Umunsumundu" | Variant | "Suminundu" (S1, S5) and "Sumundu" (S2, S3, S6). **"Umunsumundu" was not found** in any opened source. Fix proposed. |
+| T2 | Suminundu | Kinoingan's wife; "also called Sumundu" | Supported | "Suminundu" (S1, S5) and "Sumundu" (S2, S3, S6). **Fixed:** the variant used to read "Umunsumundu", which no opened source uses. |
 | T3 | parai | Rice, the plant and its grain | Supported | S17 (Central Dusun): parai = "rice (plant)". Grain sense and Coastal Kadazan usage need a speaker. |
 | T4 | Bambazon | Rice spirit; also Bambaazon / Bambarayon; spirit of Huminodun | Supported | S1, S4, S6, S8. All three spellings found. |
 | T5 | Kaamatan | Harvest festival; main days 30–31 May; music, dance, Unduk Ngadau | Supported | S2 "30th – 31st of May"; S4; S3 (festival runs all May). |
@@ -143,14 +145,14 @@ Pronunciation is our own syllable split for every word and is not sourced (see s
 | T7 | Magavau | Ceremony to thank and call back the rice spirit after harvest | Supported | S4 (recovers grains carrying the Bambaazon); S7 (honours the padi spirit); S6 (after harvest). |
 | T8 | tapai | Fermented rice drink in jars, served at celebrations; adult drink | Supported | S13 "Sabahans store Tapai in jars"; S4. It is rice wine, so "adult drink" is correct. |
 | T9 | sumazau | Dance, arms spread like birds, to gongs at Kaamatan and weddings | Supported | S9: "imitates the departure of a bird, specifically an eagle"; Kaamatan and weddings. Variants: sumayau, sazau. |
-| T10 | Unduk Ngadau | Pageant honouring Huminodun; "means something like 'the crown of the sun'" | Variant | S2: from "Runduk Tadau", "the girl crowned by sunlight". S3: unduk = shoot of a plant (youth), ngadau = sun. Fix proposed so the meaning matches S2 exactly. |
+| T10 | Unduk Ngadau | Pageant honouring Huminodun; from "Runduk Tadau", "the girl crowned by sunlight"; winner chosen for the beauty of heart, mind and body | Supported | S2, word for word. Another explanation: S3, unduk = shoot of a plant (youth), ngadau = sun. **Fixed:** used to say "the crown of the sun". |
 | T11 | wakid | Tall back basket of bamboo or rattan with shoulder straps | Supported | S11: split bamboo body, rattan, "a pair of shoulder straps"; carries fruit, firewood, paddy stalks. (Blog source, weaker; check with a museum catalogue.) |
 | T12 | Aki Nabalu | Sacred name of the mountain; home of ancestors' spirits; aki = grandfather/ancestor | Supported | S10; S12 (summary only) "Grandfather Nabalu". |
 | T13 | sompoton | Mouth organ of bamboo pipes and a dried gourd; played at celebrations | Supported | S14 (JKKN): "made of bamboo and gourd"; played "during traditional ceremonies and celebrations", especially Kaamatan. |
 | T14 | sinuangga | Penampang Kadazan women's black costume, gold lace and buttons, silver-coin belt | Supported | S15: gold trimmings, "20 or more gold plated Betawi buttons", silver-dollar belt (himpogot); black fabric, "silk or velvet for ceremonial occasions". |
 | T15 | siga | Hand-woven head cloth for men, folded and tied for celebrations | Supported | S16b (The Star 2024): "worn by males during special occasions"; S15: woven square, folded like the peak of Mount Kinabalu. Variants: sigal, sigar. |
 | T16 | nunuk | Banyan tree; Nunuk Ragang (red banyan) is where the ancestors first lived | Variant | S18: nunuk = banyan; Nunuk Ragang is the traditional home of the ancestors. "Ragang" may mean "red" (from aragang) **or** "newborn baby". Not all Dusun groups accept this origin story. |
-| T17 | sogit | Offering to restore peace and balance after a wrong, or to calm the spirits | Variant | S16: "a traditional form of penalty as well as fine", for "calming tensions" and "keeping peace". The literal sense is "to cool down". The app's wording ("offering") is softer than the legal meaning (fine or compensation). Fix proposed. |
+| T17 | sogit | A customary fine or offering given after someone breaks the customs, linked to "cooling down", to make things right and keep the peace | Supported | S16: "a traditional form of penalty as well as fine", for "calming tensions" and "keeping peace"; the 2015 Kinabalu case shows it also covers the spirits. "To cool down" is from news coverage seen in search results (Malay Mail, not opened). **Fixed:** used to say only "offering". |
 | T18 | Kinabalu | Highest mountain in Malaysia, about 4,095 m, in Kinabalu Park (UNESCO World Heritage Site) | Supported | S12: "4,095 metres", highest in Malaysia, World Heritage Site. UNESCO listing (S19, page blocked; year 2000 seen in the search listing only). |
 
 ### 2.6 Badges and landing page
@@ -207,21 +209,23 @@ Found in searches but **not yet read** (should be checked in the library; they w
 - Borneo Post, "Story of Huminodun and meaning of Kaamatan", 1 June 2025 (page blocked automated reading).
 - Malay Mail, "The heartbeat of Kaamatan: inside the Kadazandusun's sacred Magavau ceremony", 31 May 2025 (page blocked automated reading).
 
-## 4. Proposed fixes (waiting for the student's decision)
+## 4. Fixes
 
-These change what pupils see, so **nothing has been changed yet.**
+The student approved these on 14 December 2026. The first six were applied to `content/` (same question ids, so pupils' earlier answers stay linked). The rest are kept on purpose and listed here so the examiner can see them.
 
-| Item | Problem | Proposed fix |
+| Item | Problem | Fix (status) |
 |---|---|---|
-| T2 Suminundu | "Umunsumundu" not found in any source | Change to "(also called Sumundu in some tellings)". |
-| T10 Unduk Ngadau | "crown of the sun" is close but not the published wording | "The name comes from *Runduk Tadau*, which means 'the girl crowned by sunlight'." (S2) |
-| T17 sogit | "offering" is softer than the published meaning | meaning_en: "A customary fine or offering given to make things right and restore peace." |
-| K13 sogit at the end of the Kinabalu story | Not in any version of the legend | Remove the sentence, or change to: "The villagers say the spirit of the mountain watches over her." (S10: she was turned to stone "by the spirit of the mountain"). The sogit word would then need another page or come out of this story. |
-| K8 + K-Q4 promise | The promise is not in the sources | Keep the page wording but mark it as our retelling, **or** change the quiz to "Where did the prince go?" → "Home to China" (S10). |
-| H10 + H-Q4 watching the field | Not in the sources | Change the quiz to "What did Huminodun's gift become?" → "Food for her people" (S1, S6). |
-| K10 nunuk tree on the mountain | Not in the legend | Keep as an illustration detail (the word itself is sourced), or move nunuk to a page about the village. |
-| K7 sinuangga at the wedding | Penampang costume in a story set near Kinabalu | Keep and add to the sinuangga explanation: "Different KadazanDusun groups have their own costumes" (already there), or ask the expert which costume fits. |
-| K4, K5, H4 | Small retelling details | Keep; they are listed here as storytelling choices. |
+| T2 Suminundu | "Umunsumundu" not found in any source | **Applied:** "(also called Sumundu in some tellings)". |
+| T10 Unduk Ngadau | "crown of the sun" is close but not the published wording | **Applied:** "The name comes from 'Runduk Tadau', which means 'the girl crowned by sunlight'." (S2) |
+| T17 sogit | "offering" is softer than the published meaning | **Applied:** meaning "A customary fine or offering given to make things right and restore peace", explanation mentions "cooling down". English and BM. |
+| K13 sogit on Kinabalu page 9 | The villagers' sogit is not in any version of the legend | **Applied:** "The villagers say the spirit of the mountain turned her to stone. Even today, if someone shows disrespect to the mountain, the people may ask for a sogit to make things right." (S10, S16). English and BM. |
+| K-Q4 promise quiz | Tested an unsourced detail | **Applied:** "Where did the prince go when the message arrived?" → "Home to China, across the sea" (S10). |
+| H-Q4 watching-the-field quiz | Tested an unsourced detail | **Applied:** "Where did Kinoingan lay his daughter's gift?" → "Into the earth" (S6). |
+| K8 the prince's promise (page 6 text) | Not in the sources | Kept as a retelling detail; no quiz depends on it now. |
+| H10 watching the field (page 6 text) | Not in the sources | Kept as a retelling detail; no quiz depends on it now. |
+| K10 nunuk tree on the mountain | Not in the legend | Kept as an illustration detail (the word itself is sourced). |
+| K7 sinuangga at the wedding | Penampang costume in a story set near Kinabalu | Kept; the explanation already says groups have their own costumes. Ask the expert. |
+| K4, K5, H4 | Small retelling details | Kept as storytelling choices. |
 
 ## 5. Next: expert verification
 

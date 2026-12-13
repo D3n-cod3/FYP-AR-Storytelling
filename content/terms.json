@@ -10,7 +10,7 @@
     "slug": "suminundu", "word": "Suminundu", "pronunciation": "su-mi-nun-du",
     "meaning_en": "The wife of Kinoingan and mother of Huminodun.",
     "meaning_ms": "Isteri Kinoingan dan ibu Huminodun.",
-    "explanation": "Suminundu (also called Umunsumundu in some tellings) is the creator's wife. Together with Kinoingan, she is remembered as a parent of the people.",
+    "explanation": "Suminundu (also called Sumundu in some tellings) is the creator's wife. Together with Kinoingan, she is remembered as a parent of the people.",
     "category": "people", "image": "terms/suminundu.svg", "story": "huminodun", "page": 1
   },
   {
@@ -66,7 +66,7 @@
     "slug": "unduk-ngadau", "word": "Unduk Ngadau", "pronunciation": "un-duk nga-dau",
     "meaning_en": "The Kaamatan pageant that honours Huminodun.",
     "meaning_ms": "Pertandingan semasa Kaamatan untuk memperingati Huminodun.",
-    "explanation": "Unduk Ngadau means something like 'the crown of the sun'. Young women wear traditional costumes, and the winner is chosen for her beauty, character and knowledge of culture, in memory of Huminodun.",
+    "explanation": "The name comes from 'Runduk Tadau', which means 'the girl crowned by sunlight'. Young women wear traditional costumes, and the winner is chosen for the beauty of her heart, mind and body, like Huminodun.",
     "category": "festival", "image": "terms/unduk-ngadau.svg", "story": "huminodun", "page": 11
   },
   {
@@ -113,9 +113,9 @@
   },
   {
     "slug": "sogit", "word": "sogit", "pronunciation": "so-git",
-    "meaning_en": "An offering made to restore peace and balance.",
-    "meaning_ms": "Persembahan untuk memulihkan kedamaian dan keseimbangan.",
-    "explanation": "In KadazanDusun custom (adat), a sogit is given to make things right after a wrong, or to calm the spirits and restore harmony between people and nature.",
+    "meaning_en": "A customary fine or offering given to make things right and restore peace.",
+    "meaning_ms": "Denda adat atau persembahan untuk membetulkan kesalahan dan memulihkan kedamaian.",
+    "explanation": "In KadazanDusun custom (adat), a sogit is a fine or offering given after someone breaks the customs. The word is linked to 'cooling down': it calms the anger, makes things right and keeps the peace between people, and with the spirits.",
     "category": "belief", "image": "terms/sogit.svg", "story": "kinabalu", "page": 9
   },
   {

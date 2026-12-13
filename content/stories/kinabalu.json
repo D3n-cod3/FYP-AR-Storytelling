@@ -114,13 +114,13 @@
           },
           {
             "id": "kin-cp6-q2",
-            "prompt": {"en": "What did the prince promise?", "ms": "Apakah janji putera itu?"},
+            "prompt": {"en": "Where did the prince go when the message arrived?", "ms": "Ke manakah putera itu pergi apabila pesanan itu tiba?"},
             "choices": [
-              {"text": {"en": "That he would come back", "ms": "Bahawa dia akan kembali"}, "correct": true},
-              {"text": {"en": "That he would bring a dragon", "ms": "Bahawa dia akan membawa seekor naga"}, "correct": false},
-              {"text": {"en": "That he would build a ship", "ms": "Bahawa dia akan membina kapal"}, "correct": false}
+              {"text": {"en": "Home to China, across the sea", "ms": "Pulang ke negeri China, merentasi laut"}, "correct": true},
+              {"text": {"en": "To the top of the mountain", "ms": "Ke puncak gunung"}, "correct": false},
+              {"text": {"en": "Into the forest to find food", "ms": "Ke dalam hutan untuk mencari makanan"}, "correct": false}
             ],
-            "explanation": {"en": "Before he sailed away, the prince promised to come back to his wife.", "ms": "Sebelum belayar, putera itu berjanji akan kembali kepada isterinya."}
+            "explanation": {"en": "His father wanted him to come home, so the prince sailed back to China and left his wife waiting.", "ms": "Ayahandanya mahu dia pulang, jadi putera itu belayar kembali ke negeri China dan meninggalkan isterinya menunggu."}
           }
         ]
       },
@@ -177,8 +177,8 @@
       "number": 9,
       "image": "kinabalu/p9.svg",
       "text": {
-        "en": "She waited at the top of the mountain for so long that, one day, she became still and silent like the rock around her, still facing the sea. The villagers made a sogit to ask the spirits for peace.",
-        "ms": "Dia menunggu di puncak gunung begitu lama sehingga, pada suatu hari, dia menjadi diam dan kaku seperti batu di sekelilingnya, masih menghadap ke laut. Penduduk kampung membuat sogit untuk memohon kedamaian daripada semangat.",
+        "en": "She waited at the top of the mountain for so long that, one day, she became still and silent like the rock around her, still facing the sea. The villagers say the spirit of the mountain turned her to stone. Even today, if someone shows disrespect to the mountain, the people may ask for a sogit to make things right.",
+        "ms": "Dia menunggu di puncak gunung begitu lama sehingga, pada suatu hari, dia menjadi diam dan kaku seperti batu di sekelilingnya, masih menghadap ke laut. Penduduk kampung percaya semangat gunung itu telah menjadikannya batu. Sehingga hari ini, jika ada orang yang tidak menghormati gunung itu, penduduk boleh meminta sogit untuk membetulkan kesalahan.",
         "kd": "translation needed"
       },
       "terms": ["sogit"],

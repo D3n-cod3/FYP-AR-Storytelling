@@ -114,13 +114,13 @@
           },
           {
             "id": "hum-cp6-q2",
-            "prompt": {"en": "What did Kinoingan do after Huminodun's gift?", "ms": "Apakah yang dilakukan oleh Kinoingan selepas pemberian Huminodun?"},
+            "prompt": {"en": "Where did Kinoingan lay his daughter's gift?", "ms": "Di manakah Kinoingan menyemadikan pemberian anaknya?"},
             "choices": [
-              {"text": {"en": "He watched over the field day and night", "ms": "Dia menjaga ladang itu siang dan malam"}, "correct": true},
-              {"text": {"en": "He sailed away on a ship", "ms": "Dia belayar dengan kapal"}, "correct": false},
-              {"text": {"en": "He forgot about the field", "ms": "Dia melupakan ladang itu"}, "correct": false}
+              {"text": {"en": "Into the earth", "ms": "Ke dalam tanah"}, "correct": true},
+              {"text": {"en": "Into the sea", "ms": "Ke dalam laut"}, "correct": false},
+              {"text": {"en": "On top of a tree", "ms": "Di atas pokok"}, "correct": false}
             ],
-            "explanation": {"en": "Kinoingan cared for the field every day and night.", "ms": "Kinoingan menjaga ladang itu setiap siang dan malam."}
+            "explanation": {"en": "Kinoingan laid Huminodun's gift into the earth, like planting a seed.", "ms": "Kinoingan menyemadikan pemberian Huminodun ke dalam tanah, seperti menanam benih."}
           },
           {
             "id": "hum-cp6-q3",
