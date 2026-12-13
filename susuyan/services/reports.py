@@ -9,7 +9,7 @@ On Supabase every query is a round trip to the server, so one query per pupil wo
 import csv
 import io
 from collections import defaultdict
-from datetime import date, timedelta
+from datetime import timedelta
 
 from sqlalchemy.orm import selectinload
 
@@ -111,7 +111,9 @@ def chart_data(school_class, data=None):
     # Class average for each teacher quiz.
     quiz_values = [_mean(b.percent for p in pupils if (b := data.best(p, q))) for q in data.quizzes]
     # The last 14 days, oldest first, and how many pupils were active on each one.
-    today = date.today()
+    # Activity times are saved in UTC (utcnow), so "today" must be the UTC date too; otherwise the
+    # chart misses today's activity in the hours when Malaysia's date is ahead of UTC (midnight to 8am).
+    today = utcnow().date()
     days = [today - timedelta(days=i) for i in range(13, -1, -1)]
     activity_by_pupil = [data.activity_days(p) for p in pupils]
     return {
