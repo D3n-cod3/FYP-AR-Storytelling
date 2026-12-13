@@ -68,7 +68,8 @@ function pageText(page) {
   return page.text[app.lang] || page.text.en;
 }
 
-async function drawSpread() {
+// Draw the open page's two sides. `how` animates the change ("open", "forward", "back" or null).
+async function drawSpread(how = null) {
   const page = pageData(app.state.page);
   const picture = newCanvas();
   const text = newCanvas();
@@ -80,7 +81,7 @@ async function drawSpread() {
     kdNotice: app.lang === "kd" && page.kd_missing,
     pageNumber: page.number,
   });
-  app.book.showSpread(picture, text);
+  await app.book.showSpread(picture, text, how);
 }
 
 function updateControls() {
@@ -165,17 +166,19 @@ async function drawCover() {
 // Ask the server to record page n, then show it. If the server says it's locked, go where it allows.
 async function turnTo(n) {
   stopReading();
+  const before = app.state.closed ? null : app.state.page;
+  const how = (page) => (before === null ? "open" : page > before ? "forward" : page < before ? "back" : null);
   try {
     const result = await api.readPage(app.story.slug, n);
     app.state.applyAllowed(result.allowed_page);
     app.state.goTo(n);
-    await drawSpread();
+    await drawSpread(how(n));
     await showCelebration(result.celebrate);  // new words or badges from this page
   } catch (err) {
     if (err.status !== 409) throw err;
     app.state.applyAllowed(err.data.allowed_page);
     app.state.goTo(err.data.allowed_page);
-    await drawSpread();
+    await drawSpread(how(app.state.page));
   }
 }
 

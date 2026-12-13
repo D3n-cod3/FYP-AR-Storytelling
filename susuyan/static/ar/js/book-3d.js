@@ -19,6 +19,21 @@ const STACK_T = 0.045;       // thickness of each half's stack of pages when ope
 const BLOCK_T = 0.08;        // thickness of the page block when closed
 const TILT = THREE.MathUtils.degToRad(12);  // how far each half rises from the spine
 const SPINE_R = 0.03;        // radius of the rounded spine
+const HINGE_Z = SPINE_R * 0.6;  // the open halves are hinged just on top of the spine
+
+// Run step(t) on every frame for `ms` milliseconds, with t going smoothly from 0 to 1 (ease in and out).
+function animate(ms, step) {
+  return new Promise((resolve) => {
+    const start = performance.now();
+    function frame(now) {
+      const x = Math.min(1, (now - start) / ms);
+      step(x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
+      if (x < 1) requestAnimationFrame(frame);
+      else resolve();
+    }
+    requestAnimationFrame(frame);
+  });
+}
 
 const VELVET = 0x1f1d24;
 const GOLD = 0xf2b705;
@@ -162,6 +177,7 @@ export class Book3D {
     const coverW = PAGE_W + COVER_MARGIN;
     const coverH = PAGE_H + 2 * COVER_MARGIN;
     this.pageMaterials = {};
+    this.halves = {};
 
     for (const side of [-1, 1]) {  // -1 = left half (picture), +1 = right half (text)
       const half = new THREE.Group();
@@ -175,14 +191,41 @@ export class Book3D {
       stack.position.set((side * PAGE_W) / 2, 0, COVER_T + STACK_T / 2);
 
       half.add(cover, stack);
-      half.position.z = SPINE_R * 0.6;  // rest the hinge on top of the rounded spine
+      half.position.z = HINGE_Z;  // rest the hinge on top of the rounded spine
       book.add(half);
       this.pageMaterials[side] = printed;
+      this.halves[side] = half;
     }
 
     const spine = this._spine(coverH, SPINE_R);
-    spine.position.z = SPINE_R * 0.6;
+    spine.position.z = HINGE_Z;
     book.add(spine);
+
+    // For the opening animation: a copy of the left half that starts folded over the right half,
+    // showing the front cover on its outside, and swings open around the spine.
+    const { velvet, gold } = this.materials;
+    this.flapCoverMaterial = this._keep(new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    this.flapPageMaterial = this._keep(new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    this.flap = new THREE.Group();
+    const flapCover = this._box(coverW, coverH, COVER_T, [gold, gold, gold, gold, velvet, this.flapCoverMaterial]);
+    flapCover.position.set(-coverW / 2, 0, COVER_T / 2);
+    const flapStack = this._pageStack(PAGE_W, PAGE_H, STACK_T, this.flapPageMaterial);
+    flapStack.position.set(-PAGE_W / 2, 0, COVER_T + STACK_T / 2);
+    this.flap.add(flapCover, flapStack);
+    this.flap.visible = false;
+    book.add(this.flap);
+
+    // For turning pages: one thin sheet hinged at the spine, just above the page stacks.
+    this.sheetFront = this._keep(new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    this.sheetBack = this._keep(new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    const { paper } = this.materials;
+    const sheet = this._box(PAGE_W, PAGE_H, 0.002, [paper, paper, paper, paper, this.sheetFront, this.sheetBack]);
+    sheet.position.x = PAGE_W / 2;
+    this.sheet = new THREE.Group();
+    this.sheet.add(sheet);
+    this.sheet.position.z = HINGE_Z + COVER_T + STACK_T + 0.003;
+    this.sheet.visible = false;
+    book.add(this.sheet);
     return book;
   }
 
@@ -196,17 +239,66 @@ export class Book3D {
 
   // The closed book, cover picture (from drawCoverPage) on top.
   showClosed(coverCanvas) {
+    this.coverCanvas = coverCanvas;
     this._setPicture(this.closedCoverMaterial, coverCanvas);
     this.closedBook.visible = true;
     this.openBook.visible = false;
   }
 
   // The open book: picture on the left page, text on the right page.
-  showSpread(pictureCanvas, textCanvas) {
+  // `how` animates the change: "open" (the cover swings open), "forward" or "back" (a page turns),
+  // or null (no animation). Resolves when the animation has finished.
+  async showSpread(pictureCanvas, textCanvas, how = null) {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const wasOpen = this.openBook.visible;
+    if (how === "open" && !reduceMotion) await this._swingOpen(pictureCanvas, textCanvas);
+    else if ((how === "forward" || how === "back") && wasOpen && !reduceMotion) {
+      await this._turnPage(pictureCanvas, textCanvas, how);
+    }
     this._setPicture(this.pageMaterials[-1], pictureCanvas);
     this._setPicture(this.pageMaterials[1], textCanvas);
+    this.current = { pictureCanvas, textCanvas };
     this.closedBook.visible = false;
     this.openBook.visible = true;
+  }
+
+  // The front cover swings open around the spine, showing the first spread underneath.
+  async _swingOpen(pictureCanvas, textCanvas) {
+    this._setPicture(this.pageMaterials[1], textCanvas);
+    this._setPicture(this.flapCoverMaterial, this.coverCanvas);
+    this._setPicture(this.flapPageMaterial, pictureCanvas);
+    this.closedBook.visible = false;
+    this.openBook.visible = true;
+    this.halves[-1].visible = false;
+    this.flap.visible = true;
+    const lift = 2 * (COVER_T + STACK_T);  // folded over, it sits on top of the right half
+    await animate(700, (t) => {
+      this.flap.rotation.y = THREE.MathUtils.lerp(Math.PI - TILT, TILT, t);
+      this.flap.position.z = HINGE_Z + lift * (1 - t);
+    });
+    this.flap.visible = false;
+    this.halves[-1].visible = true;
+  }
+
+  // One page turns over the spine. Forward: the right-hand page lifts and lands on the left,
+  // showing the next picture on its back. Back: the same in reverse.
+  async _turnPage(pictureCanvas, textCanvas, direction) {
+    const old = this.current;
+    const flat = -TILT;  // lying on the right half
+    const over = -(Math.PI - TILT);  // lying on the left half (its back now faces up)
+    if (direction === "forward") {
+      this._setPicture(this.sheetFront, old.textCanvas);
+      this._setPicture(this.sheetBack, pictureCanvas);
+      this._setPicture(this.pageMaterials[1], textCanvas);  // the new text is underneath
+    } else {
+      this._setPicture(this.sheetFront, textCanvas);
+      this._setPicture(this.sheetBack, old.pictureCanvas);
+      this._setPicture(this.pageMaterials[-1], pictureCanvas);  // the earlier picture is underneath
+    }
+    this.sheet.visible = true;
+    const [from, to] = direction === "forward" ? [flat, over] : [over, flat];
+    await animate(550, (t) => { this.sheet.rotation.y = THREE.MathUtils.lerp(from, to, t); });
+    this.sheet.visible = false;
   }
 
   // The card has left the camera's view: keep the book exactly where it was on screen.
@@ -226,7 +318,8 @@ export class Book3D {
 
   dispose() {
     this.group.removeFromParent();
-    for (const material of [this.closedCoverMaterial, ...Object.values(this.pageMaterials)]) {
+    for (const material of [this.closedCoverMaterial, this.flapCoverMaterial, this.flapPageMaterial,
+                            this.sheetFront, this.sheetBack, ...Object.values(this.pageMaterials)]) {
       if (material.map) material.map.dispose();
     }
     for (const thing of this.disposables) thing.dispose();
