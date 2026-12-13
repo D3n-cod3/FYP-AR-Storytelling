@@ -7,7 +7,9 @@ import * as api from "./api.js";
 import { Book3D } from "./book-3d.js";
 import { BookState } from "./book-state.js";
 import { currentArSupport } from "./device.js";
+import { showCelebration } from "./overlay.js";
 import { PAGE_HEIGHT, PAGE_WIDTH, drawCoverPage, drawPicturePage, drawTextPage } from "./page-art.js";
+import { runCheckpoint as runQuizBox } from "./quiz-box.js";
 
 const $ = (id) => document.getElementById(id);
 const show = (id, visible) => { $(id).hidden = !visible; };
@@ -96,13 +98,14 @@ async function turnTo(n) {
     const result = await api.readPage(app.story.slug, n);
     app.state.applyAllowed(result.allowed_page);
     app.state.goTo(n);
-    app.lastRead = result;  // new words / badges, shown as a celebration in a later task
+    await drawSpread();
+    await showCelebration(result.celebrate);  // new words or badges from this page
   } catch (err) {
     if (err.status !== 409) throw err;
     app.state.applyAllowed(err.data.allowed_page);
     app.state.goTo(err.data.allowed_page);
+    await drawSpread();
   }
-  await drawSpread();
 }
 
 // Run one button press at a time, so a quick double tap can't skip a page.
@@ -127,9 +130,20 @@ async function onNext() {
   else if (action === "end") showEnd();
 }
 
-// Replaced by the quiz pop-up in a later task. For now, answering is done on the website.
+// The checkpoint after this page: the quiz box pops up over the blurred book. Once it's answered
+// (right or wrong, as on the website) the next page opens.
 async function runCheckpoint() {
-  $("ar-page-label").textContent = "Quiz time! (coming next)";
+  const page = app.state.page;
+  show("ar-bar", false);
+  try {
+    const result = await runQuizBox(app.story.slug, page, app.lang);
+    app.state.markCheckpointPassed(page);
+    app.state.applyAllowed(result.allowed_page);
+    await showCelebration(result.celebrate);
+  } finally {
+    show("ar-bar", true);
+  }
+  if (app.state.nextAction() === "next") await turnTo(page + 1);
 }
 
 function showEnd() {

@@ -54,3 +54,30 @@ body.ar-body .page { padding: 0; min-height: 0; }
 .ar-bar-buttons #ar-next { flex: 1; max-width: 240px; }
 .ar-end p { margin: 0 0 10px; }
 .ar-end .btn { font-size: 1rem; }
+
+/* Pop-up boxes (quiz, celebration) over the blurred camera view. */
+.ar-stage.ar-blur { filter: blur(6px) brightness(.8); }
+.ar-modal-backdrop {
+  position: fixed; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center;
+  background: rgba(31, 29, 36, .35); padding: 12px;
+}
+.ar-modal {
+  width: min(460px, 100%); max-height: 90vh; overflow-y: auto; background: #fff; color: var(--ink);
+  border: 3px solid var(--ink); border-radius: 22px; box-shadow: var(--pop); padding: 18px;
+}
+.ar-modal h2 { text-align: center; }
+.ar-question { border: 0; padding: 0; margin: 0 0 14px; }
+.ar-question legend { font-weight: 800; font-size: 1.15rem; margin-bottom: 8px; }
+.ar-choice {
+  display: block; width: 100%; text-align: left; margin: 0 0 8px; padding: 12px 14px; min-height: 52px;
+  background: #fff; border: 3px solid var(--line); border-radius: 14px; font: 700 1.05rem var(--font-body); color: var(--ink);
+}
+.ar-choice[aria-pressed="true"] { border-color: var(--paddy); background: #eaf6e6; }
+.ar-quiz-check, .ar-modal [data-close] { display: block; width: 100%; margin-top: 8px; }
+.ar-stars { text-align: center; font-size: 2.2rem; color: var(--gold); margin: 0; letter-spacing: 4px; }
+.ar-results { padding-left: 20px; }
+.ar-results li { margin-bottom: 10px; }
+.ar-results li p { margin: 2px 0; }
+.ar-celebrate { text-align: center; }
+.ar-celebrate-badge { display: flex; gap: 10px; align-items: center; text-align: left; margin: 8px 0; }
+.ar-celebrate-badge img { width: 56px; height: 56px; }
