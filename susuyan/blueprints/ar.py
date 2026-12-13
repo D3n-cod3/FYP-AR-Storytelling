@@ -38,6 +38,14 @@ def card():
 
 
 # ------------------------------------------------------------------ JSON API
+def _start_page(progress):
+    """Where to open the AR book: the furthest page reached (like the website's "Continue"),
+    but a finished story starts again from page 1."""
+    if progress is None or progress.completed_at or not progress.furthest_page:
+        return 1
+    return progress.furthest_page
+
+
 def _titles(story):
     return {"en": story.title_en, "ms": story.title_ms, "kd": story.title_kd}
 
@@ -101,8 +109,7 @@ def story(slug):
         lang=current_user.reader_lang if current_user.reader_lang in LANGUAGES else "en",
         tracked=current_user.can_be_tracked,
         allowed_page=allowed_page(current_user, story, checkpoints),
-        # Where to open the book: the furthest page reached, the same rule as the website's "Continue".
-        start_page=progress.furthest_page if progress and progress.furthest_page else 1,
+        start_page=_start_page(progress),
         pages=page_list, terms=terms,
     )
 

@@ -169,3 +169,21 @@ def test_checkpoint_not_reached_yet(client, login, pupil, demo_story):
     login(client, pupil)
     r = client.get("/api/ar/stories/demo/checkpoints/2")
     assert r.status_code == 409 and r.get_json() == {"error": "not-reached"}
+
+
+def test_finished_story_opens_at_the_beginning(client, login, pupil, demo_story):
+    # A pupil who has finished the story starts again from page 1 instead of the last page.
+    from susuyan.services.progress import get_progress
+    from susuyan.extensions import db
+
+    for n in (1, 2):
+        record_page_read(pupil, demo_story, n)
+    get_progress(pupil, demo_story).mark_passed(2)
+    db.session.commit()
+    for n in (3, 4):
+        record_page_read(pupil, demo_story, n)
+    assert get_progress(pupil, demo_story).completed_at is not None
+    login(client, pupil)
+    story = get_json(client, "/api/ar/stories/demo")
+    assert story["start_page"] == 1
+    assert story["allowed_page"] == 4  # every page can still be opened
