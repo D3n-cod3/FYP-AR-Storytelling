@@ -31,6 +31,11 @@
   {# Shown when the card has left the camera's view while a book is open. #}
   <p class="ar-message ar-hint" id="ar-lost" role="status" hidden>Point back at your card to move the book</p>
   <p class="ar-message" id="ar-loading" role="status" hidden>Starting the camera…</p>
+  {# Shown when something couldn't be loaded or saved, with a button to try the same thing again. #}
+  <div class="ar-message ar-error" id="ar-error" role="alert" hidden>
+    <p id="ar-error-text"></p>
+    <button type="button" class="btn btn-small btn-gold" id="ar-error-retry">Try again</button>
+  </div>
 
   {# Story picker: fixed in the middle of the screen once the card is found. Filled in by ar-app.js from /api/ar/stories. #}
   <div class="ar-picker" id="ar-picker" hidden>

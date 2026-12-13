@@ -1,11 +1,14 @@
 // Module 7: talking to the Susuyan server from the AR page (see susuyan/blueprints/ar.py).
 // Every request carries the CSRF token, like static/js/reader.js, so other websites can't post for the pupil.
 
+import { problemWith } from "./errors.js";
+
 function csrfToken() {
   return document.querySelector('meta[name="csrf-token"]').content;
 }
 
-// Send a request and return the JSON answer. Errors throw, with .status and .data (the server's JSON).
+// Send a request and return the JSON answer. Problems throw an error with .kind ("logged-out" or
+// "server"), .status and .data (the server's JSON); a dropped connection throws fetch's own error.
 async function request(method, url, body) {
   const response = await fetch(url, {
     method,
@@ -13,9 +16,11 @@ async function request(method, url, body) {
     body: body === undefined ? undefined : JSON.stringify(body),
     credentials: "same-origin",
   });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const error = new Error(data.error || `HTTP ${response.status}`);
+  const problem = problemWith(response);
+  const data = problem === "logged-out" ? {} : await response.json().catch(() => ({}));
+  if (problem) {
+    const error = new Error(data.error || problem);
+    error.kind = problem;
     error.status = response.status;
     error.data = data;
     throw error;

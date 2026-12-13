@@ -2,10 +2,12 @@
 // pops up over the blurred book with the same questions as the website. After answering, it shows
 // what was right or wrong, the explanations and the stars, then closes so reading can carry on.
 import * as api from "./api.js";
+import { friendlyMessage } from "./errors.js";
 import { el, showModal, starsText } from "./overlay.js";
 import { allAnswered, describeAnswer, textIn } from "./quiz-text.js";
 
-// Run the quiz after page `page`. Resolves with the server's result once the pupil closes the box.
+// Run the quiz after page `page`. Resolves with the server's result once the pupil closes the box,
+// or with null if they closed it without an answer being marked (so the book stays on this page).
 export async function runCheckpoint(slug, page, lang) {
   const { questions } = await api.getCheckpoint(slug, page);
   const answers = {};
@@ -34,16 +36,32 @@ export async function runCheckpoint(slug, page, lang) {
     content.appendChild(block);
   });
 
+  const problem = el("p", "ar-quiz-problem", "");  // shown if the answers can't be sent
+  problem.setAttribute("role", "alert");
   const check = el("button", "btn btn-gold ar-quiz-check", "Check my answers");
   check.type = "button";
   check.disabled = true;
   check.addEventListener("click", async () => {
     check.disabled = true;
     check.textContent = "Checking…";
-    result = await api.submitCheckpoint(slug, page, answers);
+    problem.textContent = "";
+    try {
+      result = await api.submitCheckpoint(slug, page, answers);
+    } catch (error) {
+      // Don't leave the pupil stuck: say what happened and let them try again or close the box.
+      problem.textContent = friendlyMessage(error);
+      check.textContent = "Try again";
+      check.disabled = false;
+      return;
+    }
     showResult();
   });
   content.appendChild(check);
+  content.appendChild(problem);
+  const close = el("button", "btn btn-ghost", "Close");
+  close.type = "button";
+  close.dataset.close = "";
+  content.appendChild(close);
 
   // Replace the questions with the marked answers, the explanations and the stars.
   function showResult() {

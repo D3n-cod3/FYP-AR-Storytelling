@@ -7,6 +7,7 @@ import * as api from "./api.js";
 import { Book3D } from "./book-3d.js";
 import { BookState } from "./book-state.js";
 import { currentArSupport } from "./device.js";
+import { friendlyMessage } from "./errors.js";
 import { stopNarration, playNarration } from "./narrate.js";
 import { showCelebration, showWordCard } from "./overlay.js";
 import { PAGE_HEIGHT, PAGE_WIDTH, drawCoverPage, drawPicturePage, drawTextPage } from "./page-art.js";
@@ -53,6 +54,8 @@ const app = {
   lang: "en",
   busy: false,      // true while a page is loading, so double taps don't skip pages
   playing: false,   // is the narration playing?
+  cardVisible: false,  // is the card in the camera's view right now?
+  retry: null,      // what to try again after something went wrong
 };
 
 function newCanvas() {
@@ -191,8 +194,13 @@ async function guarded(work) {
   app.busy = true;
   try {
     await work();
+    show("ar-error", false);
   } catch (err) {
+    // Tell the pupil in plain words, and offer to try the same thing again.
     console.error(err);
+    app.retry = work;
+    $("ar-error-text").textContent = friendlyMessage(err);
+    show("ar-error", true);
   } finally {
     app.busy = false;
     if (app.state) updateControls();
@@ -214,6 +222,7 @@ async function runCheckpoint() {
   show("ar-bar", false);
   try {
     const result = await runQuizBox(app.story.slug, page, app.lang);
+    if (!result) return;  // closed without being marked: stay on this page
     app.state.applyAllowed(result.allowed_page);
     await showCelebration(result.celebrate);
   } finally {
@@ -262,13 +271,20 @@ async function openStory(slug) {
   await drawCover();
   show("ar-picker", false);
   show("ar-bar", true);
+  updateLostHint();  // the story may have been chosen while the phone pointed away from the card
 }
 
 // ------------------------------------------------------------------ the card appearing and disappearing
+// While a story is open and the card is out of view, say where the book is.
+function updateLostHint() {
+  show("ar-lost", !!app.book && !app.cardVisible);
+}
+
 function onCardFound() {
+  app.cardVisible = true;
   show("ar-prompt", false);
-  show("ar-lost", false);
   if (app.book) app.book.followCard();
+  updateLostHint();
   if (!app.cardSeen) {
     app.cardSeen = true;
     guarded(showPicker);
@@ -276,12 +292,10 @@ function onCardFound() {
 }
 
 function onCardLost() {
-  if (app.book) {
-    app.book.holdInPlace();  // the book stays where it was; it doesn't vanish
-    show("ar-lost", true);
-  } else if (!app.story) {
-    show("ar-prompt", !app.cardSeen);
-  }
+  app.cardVisible = false;
+  if (app.book) app.book.holdInPlace();  // the book stays where it was; it doesn't vanish
+  else if (!app.story) show("ar-prompt", !app.cardSeen);
+  updateLostHint();
 }
 
 async function main() {
@@ -309,6 +323,7 @@ async function main() {
   $("ar-back").addEventListener("click", () => guarded(() => turnTo(app.state.page - 1)));
   $("ar-stories").addEventListener("click", () => guarded(showPicker));
   $("ar-end-stories").addEventListener("click", () => guarded(showPicker));
+  $("ar-error-retry").addEventListener("click", () => { if (app.retry) guarded(app.retry); });
   $("ar-play").addEventListener("click", toggleNarration);
   for (const button of document.querySelectorAll(".ar-lang button")) {
     button.addEventListener("click", () => guarded(() => setLanguage(button.dataset.lang)));
