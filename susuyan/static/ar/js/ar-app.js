@@ -11,6 +11,7 @@ import { stopNarration, playNarration } from "./narrate.js";
 import { showCelebration, showWordCard } from "./overlay.js";
 import { PAGE_HEIGHT, PAGE_WIDTH, drawCoverPage, drawPicturePage, drawTextPage } from "./page-art.js";
 import { runCheckpoint as runQuizBox } from "./quiz-box.js";
+import { listenForSwipes } from "./swipe.js";
 
 const $ = (id) => document.getElementById(id);
 const show = (id, visible) => { $(id).hidden = !visible; };
@@ -305,6 +306,13 @@ async function main() {
     button.addEventListener("click", () => guarded(() => setLanguage(button.dataset.lang)));
   }
   window.addEventListener("pagehide", stopNarration);
+
+  // Swipe on the camera view to turn pages (only while a book is open and no pop-up is showing).
+  listenForSwipes($("ar-stage"), (direction) => {
+    if (!app.state || app.state.closed || document.querySelector(".ar-modal-backdrop")) return;
+    if (direction === "next") guarded(onNext);
+    else if (app.state.canGoBack()) guarded(() => turnTo(app.state.page - 1));
+  });
 }
 
 main();
