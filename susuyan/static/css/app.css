@@ -204,8 +204,10 @@ body.is-teacher .stat { border: 1px solid var(--line); box-shadow: none; border-
   display: block; width: 100%; border-radius: 28px; border: 3px solid var(--ink); box-shadow: var(--pop);
   aspect-ratio: 1200 / 520; object-fit: cover; background: var(--sky);
 }
+/* On phones the welcome box sits below the picture as its own box (it covered the picture before);
+   on wide screens it sits in the picture's corner (see the media query below). */
 .hero-panel {
-  position: relative; margin: -56px 12px 0; padding: 22px 22px 24px; text-align: center;
+  position: relative; margin: 18px 0 0; padding: 22px 22px 24px; text-align: center;
   background: var(--velvet); color: #fff; border-radius: 26px; border: 3px solid var(--ink); box-shadow: var(--pop);
 }
 .hero-panel::before { content: ""; position: absolute; left: 22px; right: 22px; top: 10px; height: 12px; background: var(--linangkit) repeat-x; border-radius: 6px; }
