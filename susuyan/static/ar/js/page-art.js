@@ -124,3 +124,37 @@ export async function drawPicturePage(ctx, imageUrl, width = PAGE_WIDTH, height 
   const h = ih * scale;
   ctx.drawImage(img, (width - w) / 2, (height - h) / 2, w, h);
 }
+
+// The book's front cover: the story picture on dark velvet inside a gold frame, with the title in gold.
+export async function drawCoverPage(ctx, imageUrl, title, width = PAGE_WIDTH, height = PAGE_HEIGHT) {
+  await document.fonts.load("800 64px 'Baloo 2'");
+  ctx.fillStyle = "#1f1d24";
+  ctx.fillRect(0, 0, width, height);
+  ctx.strokeStyle = GOLD;
+  ctx.lineWidth = 12;
+  ctx.strokeRect(30, 30, width - 60, height - 60);
+  ctx.lineWidth = 4;
+  ctx.strokeRect(52, 52, width - 104, height - 104);
+
+  if (imageUrl) {
+    const img = await loadImage(imageUrl);
+    const iw = img.naturalWidth || 800;
+    const ih = img.naturalHeight || 600;
+    const w = width - 180;
+    const h = (w * ih) / iw;
+    ctx.drawImage(img, 90, 230, w, h);
+    ctx.strokeRect(90, 230, w, h);
+  }
+
+  // The title, wrapped onto as many lines as it needs, near the bottom of the cover.
+  ctx.fillStyle = GOLD;
+  ctx.font = "800 64px 'Baloo 2', Nunito, sans-serif";
+  ctx.textAlign = "center";
+  const lines = wrapText((s) => ctx.measureText(s).width, title, width - 200);
+  let y = height - 120 - (lines.length - 1) * 74;
+  for (const line of lines) {
+    ctx.fillText(line, width / 2, y);
+    y += 74;
+  }
+  ctx.textAlign = "left";
+}

@@ -7,7 +7,7 @@ import * as api from "./api.js";
 import { Book3D } from "./book-3d.js";
 import { BookState } from "./book-state.js";
 import { currentArSupport } from "./device.js";
-import { PAGE_HEIGHT, PAGE_WIDTH, drawPicturePage, drawTextPage } from "./page-art.js";
+import { PAGE_HEIGHT, PAGE_WIDTH, drawCoverPage, drawPicturePage, drawTextPage } from "./page-art.js";
 
 const $ = (id) => document.getElementById(id);
 const show = (id, visible) => { $(id).hidden = !visible; };
@@ -165,7 +165,8 @@ async function openStory(slug) {
   app.state = new BookState(app.story);
   app.book = new Book3D(app.tracking.anchorGroup, app.tracking.scene);
   const cover = newCanvas();
-  await drawPicturePage(cover.getContext("2d"), app.story.cover);
+  await drawCoverPage(cover.getContext("2d"), app.story.cover,
+                      app.story.title[app.lang === "kd" ? "en" : app.lang] || app.story.title.en);
   app.book.showClosed(cover);
   show("ar-picker", false);
   show("ar-bar", true);
