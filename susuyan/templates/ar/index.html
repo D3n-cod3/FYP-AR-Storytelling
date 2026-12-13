@@ -46,6 +46,17 @@
 
   {# The reading controls, shown while a book is on the card. Big buttons for small fingers. #}
   <div class="ar-bar" id="ar-bar" hidden>
+    {# Words on this page: tap one to see its word card (and collect it). #}
+    <div class="ar-words" id="ar-words" aria-label="Words on this page"></div>
+    <div class="ar-tools">
+      <div class="ar-lang" role="group" aria-label="Story language">
+        <button type="button" data-lang="en" title="English">EN</button>
+        <button type="button" data-lang="ms" title="Bahasa Melayu">BM</button>
+        <button type="button" data-lang="kd" title="KadazanDusun">KD</button>
+      </div>
+      <button type="button" class="btn btn-small btn-gold" id="ar-play" aria-pressed="false">🔊 Listen</button>
+    </div>
+    <p class="ar-status" id="ar-status" role="status" hidden></p>
     <p class="ar-page-label" id="ar-page-label" aria-live="polite"></p>
     <div class="ar-bar-buttons">
       <button type="button" class="btn btn-ghost" id="ar-back">← Back</button>

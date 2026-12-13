@@ -67,3 +67,32 @@ export function showCelebration(celebrate) {
   content.appendChild(ok);
   return showModal(content);
 }
+
+// The pop-up card for a cultural word (like the website reader's word card).
+// `collected` is the server's answer to collecting the word; "new" adds a little star message.
+export function showWordCard(term, lang, collected) {
+  const content = el("div", "ar-word");
+  if (term.image) {
+    const img = el("img", "ar-word-image");
+    img.src = term.image;
+    img.alt = "";
+    content.appendChild(img);
+  }
+  content.appendChild(el("h2", "", term.word));
+  if (term.pronunciation) content.appendChild(el("p", "muted", `Say it: ${term.pronunciation}`));
+  content.appendChild(el("p", "", (lang === "ms" && term.meaning.ms) || term.meaning.en));
+  const status = el("p", "small", "");
+  content.appendChild(status);
+  if (collected) {
+    collected.then((r) => { if (r.new) status.textContent = "⭐ New word added to your collection!"; }).catch(() => {});
+  }
+  const link = el("a", "small", "Open in the Encyclopedia");
+  link.href = term.url;
+  link.target = "_blank";  // opens in a new tab, so the AR book stays where it is
+  content.appendChild(link);
+  const close = el("button", "btn", "Close");
+  close.type = "button";
+  close.dataset.close = "";
+  content.appendChild(close);
+  return showModal(content);
+}

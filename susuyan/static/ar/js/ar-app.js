@@ -7,7 +7,8 @@ import * as api from "./api.js";
 import { Book3D } from "./book-3d.js";
 import { BookState } from "./book-state.js";
 import { currentArSupport } from "./device.js";
-import { showCelebration } from "./overlay.js";
+import { stopNarration, playNarration } from "./narrate.js";
+import { showCelebration, showWordCard } from "./overlay.js";
 import { PAGE_HEIGHT, PAGE_WIDTH, drawCoverPage, drawPicturePage, drawTextPage } from "./page-art.js";
 import { runCheckpoint as runQuizBox } from "./quiz-box.js";
 
@@ -47,6 +48,7 @@ const app = {
   book: null,       // Book3D
   lang: "en",
   busy: false,      // true while a page is loading, so double taps don't skip pages
+  playing: false,   // is the narration playing?
 };
 
 function newCanvas() {
@@ -87,13 +89,81 @@ function updateControls() {
   const action = state.nextAction();
   $("ar-next").textContent = labels[action];
   $("ar-next").disabled = action === "locked";
-  $("ar-page-label").textContent = state.closed
-    ? (story.title[app.lang === "kd" ? "en" : app.lang] || story.title.en)
-    : `Page ${state.page} of ${story.page_count}`;
+  $("ar-page-label").textContent = state.closed ? storyTitle() : `Page ${state.page} of ${story.page_count}`;
+  for (const button of document.querySelectorAll(".ar-lang button")) {
+    const on = button.dataset.lang === app.lang;
+    button.classList.toggle("active", on);
+    button.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+  $("ar-play").disabled = state.closed;
+  renderWords();
+}
+
+function storyTitle() {
+  return app.story.title[app.lang === "kd" ? "en" : app.lang] || app.story.title.en;
+}
+
+// ------------------------------------------------------------------ words, language and narration
+// A button for each cultural word on the open page. Tapping one shows its word card and collects it.
+function renderWords() {
+  const row = $("ar-words");
+  row.replaceChildren();
+  if (app.state.closed) return;
+  for (const slug of pageData(app.state.page).terms) {
+    const term = app.story.terms[slug];
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "ar-word-chip";
+    chip.textContent = `📖 ${term.word}`;
+    chip.addEventListener("click", () => showWordCard(term, app.lang, api.collectTerm(slug)));
+    row.appendChild(chip);
+  }
+}
+
+function setStatus(message) {
+  $("ar-status").textContent = message;
+  $("ar-status").hidden = !message;
+}
+
+function setPlaying(on) {
+  app.playing = on;
+  $("ar-play").textContent = on ? "⏸ Pause" : "🔊 Listen";
+  $("ar-play").setAttribute("aria-pressed", on ? "true" : "false");
+}
+
+function stopReading() {
+  stopNarration();
+  setPlaying(false);
+  setStatus("");
+}
+
+// Play or pause the narration for the open page, in the chosen language.
+function toggleNarration() {
+  if (app.playing) { stopReading(); return; }
+  const problem = playNarration(pageData(app.state.page).narration[app.lang], () => setPlaying(false));
+  setStatus(problem);
+  setPlaying(!problem);
+}
+
+// Switch the story language (remembered for the pupil, as on the website) and redraw the book.
+async function setLanguage(lang) {
+  if (lang === app.lang) return;
+  stopReading();
+  await api.setLang(lang);
+  app.lang = lang;
+  if (app.state.closed) await drawCover();
+  else await drawSpread();
+}
+
+async function drawCover() {
+  const cover = newCanvas();
+  await drawCoverPage(cover.getContext("2d"), app.story.cover, storyTitle());
+  app.book.showClosed(cover);
 }
 
 // Ask the server to record page n, then show it. If the server says it's locked, go where it allows.
 async function turnTo(n) {
+  stopReading();
   try {
     const result = await api.readPage(app.story.slug, n);
     app.state.applyAllowed(result.allowed_page);
@@ -154,6 +224,7 @@ function showEnd() {
 
 // ------------------------------------------------------------------ choosing a story
 async function showPicker() {
+  stopReading();
   if (app.book) { app.book.dispose(); app.book = null; }
   app.story = app.state = null;
   show("ar-bar", false);
@@ -179,10 +250,7 @@ async function openStory(slug) {
   app.lang = app.story.lang;
   app.state = new BookState(app.story);
   app.book = new Book3D(app.tracking.anchorGroup, app.tracking.scene);
-  const cover = newCanvas();
-  await drawCoverPage(cover.getContext("2d"), app.story.cover,
-                      app.story.title[app.lang === "kd" ? "en" : app.lang] || app.story.title.en);
-  app.book.showClosed(cover);
+  await drawCover();
   show("ar-picker", false);
   show("ar-bar", true);
 }
@@ -232,6 +300,11 @@ async function main() {
   $("ar-back").addEventListener("click", () => guarded(() => turnTo(app.state.page - 1)));
   $("ar-stories").addEventListener("click", () => guarded(showPicker));
   $("ar-end-stories").addEventListener("click", () => guarded(showPicker));
+  $("ar-play").addEventListener("click", toggleNarration);
+  for (const button of document.querySelectorAll(".ar-lang button")) {
+    button.addEventListener("click", () => guarded(() => setLanguage(button.dataset.lang)));
+  }
+  window.addEventListener("pagehide", stopNarration);
 }
 
 main();

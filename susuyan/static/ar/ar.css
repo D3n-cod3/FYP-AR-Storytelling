@@ -81,3 +81,18 @@ body.ar-body .page { padding: 0; min-height: 0; }
 .ar-celebrate { text-align: center; }
 .ar-celebrate-badge { display: flex; gap: 10px; align-items: center; text-align: left; margin: 8px 0; }
 .ar-celebrate-badge img { width: 56px; height: 56px; }
+
+/* Words, language and narration controls (above the Back / Next buttons). */
+.ar-words { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.ar-word-chip {
+  background: var(--gold-pale); color: var(--ink); border: 2px solid var(--gold); border-radius: 999px;
+  padding: 6px 12px; font: 800 .95rem var(--font-body); min-height: 40px;
+}
+.ar-tools { display: flex; gap: 10px; align-items: center; justify-content: center; }
+.ar-lang { display: flex; background: rgba(255, 255, 255, .92); border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; }
+.ar-lang button { border: 0; background: transparent; font: 800 .95rem var(--font-body); padding: 8px 12px; min-height: 44px; color: var(--ink); }
+.ar-lang button.active { background: var(--velvet); color: var(--gold); }
+.ar-status { margin: 0; background: rgba(255, 255, 255, .92); border-radius: 12px; padding: 4px 10px; font-size: .9rem; font-weight: 700; }
+.ar-status[hidden] { display: none; }
+.ar-word { text-align: center; }
+.ar-word-image { width: 110px; height: 110px; object-fit: contain; }
