@@ -1,4 +1,4 @@
-"""End-to-end check of modules 1-6, 8 and 9 against the REAL database (Supabase when .env is set).
+"""End-to-end check of modules 1-9 against the REAL database (Supabase when .env is set).
 
 It behaves like a teacher and a pupil using the website (CSRF protection on), using a throwaway
 pupil and quiz, and deletes everything it created at the end. Use it before a demo:
@@ -176,6 +176,40 @@ def main():
         check("Module 6", "CSV export hides names by default",
               r.mimetype == "text/csv" and b"Check Pupil" not in r.data and b"P0" in r.data)
         check("Module 6", "pupil cannot open the dashboard", pupil.get(f"/dashboard/{class_id}").status_code == 403)
+
+        # ------------------------------------------------------------ Module 7
+        print("Module 7: AR storybook (the parts the server does; the camera needs a real phone)")
+        check("Module 7", "AR page opens", pupil.get("/ar").status_code == 200)
+        ar_token = token(pupil, "/ar")
+
+        def ar_post(url, body=None):
+            return pupil.post(url, json=body or {}, headers={"X-CSRFToken": ar_token})
+
+        stories = pupil.get("/api/ar/stories").get_json()["stories"]
+        check("Module 7", "AR bookshelf lists both stories", {"huminodun", "kinabalu"} <= {s["slug"] for s in stories})
+        ar_story = pupil.get("/api/ar/stories/kinabalu").get_json()
+        check("Module 7", "AR story opens at page 1 with pictures, text and narration",
+              ar_story["start_page"] == 1 and ar_story["pages"][0]["image"] and ar_story["pages"][0]["narration"]["en"]["type"])
+        first_cp = min(p["number"] for p in ar_story["pages"] if p["checkpoint"])
+        reads = [ar_post(f"/api/ar/stories/kinabalu/pages/{n}/read").status_code for n in range(1, first_cp + 1)]
+        check("Module 7", f"AR reads pages 1-{first_cp}", all(code == 200 for code in reads), reads)
+        r = ar_post(f"/api/ar/stories/kinabalu/pages/{first_cp + 1}/read")
+        check("Module 7", "AR can't skip past an unanswered checkpoint",
+              r.status_code == 409 and r.get_json().get("checkpoint") == first_cp, r.status_code)
+        questions = pupil.get(f"/api/ar/stories/kinabalu/checkpoints/{first_cp}").get_json()["questions"]
+        with app.app_context():
+            quiz = Quiz.query.join(Story).filter(Story.slug == "kinabalu", Quiz.kind == "checkpoint",
+                                                 Quiz.after_page == first_cp).one()
+            answers = {str(q.id): q.correct_choice().id for q in quiz.questions}
+        result = ar_post(f"/api/ar/stories/kinabalu/checkpoints/{first_cp}", {"answers": answers}).get_json()
+        check("Module 7", "AR checkpoint quiz marked with 3 stars",
+              len(questions) == len(answers) and result["stars"] == 3 and all(x["correct"] for x in result["results"]))
+        check("Module 7", "next page opens after the AR quiz",
+              ar_post(f"/api/ar/stories/kinabalu/pages/{first_cp + 1}/read").status_code == 200)
+        with app.app_context():
+            prog = db.session.get(ReadingProgress, (pupil_id, Story.query.filter_by(slug="kinabalu").one().id))
+            check("Module 7", "AR reading saved in the same progress as the website",
+                  prog and prog.furthest_page == first_cp + 1 and prog.passed(first_cp))
 
         # ------------------------------------------------------------ Module 8
         print("Module 8: multilingual narration")
