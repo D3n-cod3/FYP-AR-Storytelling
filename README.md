@@ -172,7 +172,7 @@ Uploaded recordings always work.
 
 ## Children's privacy (beta testing)
 
-- **Pending until consent:** new pupils start as *waiting for consent*, and nothing they do is saved until a teacher presses **Consent received** on the class page. Keep the signed parental consent forms on paper.
+- **Pending until consent:** new pupils start as *waiting for consent*, and nothing they do is saved until a teacher presses **Consent received** on the class page. Words they unlock while reading are kept only in their browser's login cookie and are forgotten when they log out. Keep the signed parental consent forms on paper.
 - **Minimal data:** pupils give only a nickname, a username and a password.
 - **Deleting data:** teachers can delete a pupil, or a whole class, together with all of their data.
 - **Anonymised exports:** CSV downloads replace names with codes (P01, P02…) unless you choose "with names".

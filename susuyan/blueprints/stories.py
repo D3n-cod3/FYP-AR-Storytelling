@@ -12,6 +12,7 @@ from ..services.progress import (
 )
 from ..services.badges import celebration, check_badges
 from ..services.quiz import best_attempt, grade_attempt, parse_answers
+from ..services.visit_words import unlock_visit_words
 from .narration import narration_source
 
 bp = Blueprint("stories", __name__)
@@ -113,7 +114,8 @@ def read(slug, number):
         return redirect(url_for("stories.read", slug=slug, number=limit))
 
     # Save progress, unlock this page's words and award any new badges.
-    new_terms = record_page_read(current_user, story, number, pages)
+    # (Pupils waiting for consent: the words unlock for this visit only and nothing is saved.)
+    new_terms = record_page_read(current_user, story, number, pages) or unlock_visit_words(current_user, page.terms)
     new_badges = check_badges(current_user)
     lang = current_user.reader_lang if current_user.reader_lang in LANGUAGES else "en"
     text, kd_missing = page_text(page, lang)
@@ -199,4 +201,4 @@ def collect(slug):
     term = Term.query.filter_by(slug=slug).first()
     if term is None:
         abort(404)
-    return jsonify(new=collect_term(current_user, term))
+    return jsonify(new=collect_term(current_user, term) or bool(unlock_visit_words(current_user, [term])))

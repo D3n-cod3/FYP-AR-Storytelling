@@ -6,6 +6,7 @@ from ..extensions import db
 from ..forms import AVATARS, LoginForm, ProfileForm, PupilRegisterForm, TeacherRegisterForm
 from ..models import SchoolClass, User, utcnow
 from ..services.codes import normalise_join_code
+from ..services.visit_words import forget_visit_words
 
 bp = Blueprint("auth", __name__)
 
@@ -85,6 +86,7 @@ def login():
 @bp.route("/logout", methods=["POST"])
 def logout():
     logout_user()
+    forget_visit_words()
     flash("You have logged out. See you again!", "success")
     return redirect(url_for("main.landing"))
 

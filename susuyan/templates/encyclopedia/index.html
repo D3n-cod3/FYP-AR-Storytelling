@@ -9,6 +9,9 @@
     <p class="pill pill-green" style="font-size:1rem">You have collected {{ collected }} of {{ total }} words</p>
   {% endif %}
 </div>
+{% if not_saved %}
+  <div class="flash">Read the stories to unlock words. They will lock again when you log out, until your teacher turns on progress saving.</div>
+{% endif %}
 
 <form class="filters" method="get">
   <div class="field">

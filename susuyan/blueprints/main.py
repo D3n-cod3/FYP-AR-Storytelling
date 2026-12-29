@@ -5,6 +5,7 @@ from flask_login import current_user
 from ..decorators import role_required
 from ..models import SchoolClass
 from ..services.badges import journey_summary
+from ..services.visit_words import is_visiting, visit_word_ids
 
 # A blueprint is a group of related pages; it's registered with the app in susuyan/__init__.py.
 bp = Blueprint("main", __name__)
@@ -22,7 +23,10 @@ def landing():
 @role_required("pupil")
 def pupil_home():
     """The pupil's "My Journey" page: stories, stars, collected words, badges and quizzes to do."""
-    return render_template("main/home.html", summary=journey_summary(current_user))
+    summary = journey_summary(current_user)
+    if is_visiting(current_user):  # waiting for consent: show the same word count as the Words page
+        summary["terms_collected"] = len(visit_word_ids(current_user))
+    return render_template("main/home.html", summary=summary)
 
 
 @bp.route("/teacher")

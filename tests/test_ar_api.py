@@ -152,7 +152,7 @@ def test_pupil_without_consent_reads_and_answers_but_nothing_is_saved(client, lo
     pending = make_pupil(make_class(make_teacher()), consent="pending")
     login(client, pending)
     read = post(client, "/api/ar/stories/demo/pages/3/read")
-    assert read.status_code == 200 and read.get_json()["new_terms"] == []
+    assert read.status_code == 200 and read.get_json()["new_terms"] == ["t2"]  # unlocked for this visit only
     _, answers = correct_answers(demo_story)
     data = post(client, "/api/ar/stories/demo/checkpoints/2", {"answers": answers}).get_json()
     assert data["score"] == 2 and data["celebrate"] is None

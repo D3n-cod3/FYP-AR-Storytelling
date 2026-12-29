@@ -4,6 +4,7 @@ from flask_login import current_user, login_required
 
 from ..decorators import role_required
 from ..models import CollectedTerm, SchoolClass, Story, Term, User
+from ..services.visit_words import is_visiting, visit_word_ids
 
 bp = Blueprint("encyclopedia", __name__, url_prefix="/encyclopedia")
 
@@ -12,9 +13,11 @@ CATEGORIES = ["food", "festival", "belief", "object", "place", "music", "people"
 
 
 def unlocked_term_ids(user):
-    """Which terms this user can see. Locking only applies to pupils whose progress is saved."""
-    if not user.can_be_tracked:
+    """Which terms this user can see. Pupils unlock them by reading; teachers see them all."""
+    if not user.is_pupil:
         return None  # None means "everything is unlocked"
+    if is_visiting(user):  # waiting for consent: the words are only in the browser's session
+        return visit_word_ids(user)
     return {row.term_id for row in CollectedTerm.query.filter_by(user_id=user.id)}
 
 
@@ -53,6 +56,7 @@ def index():
         terms=terms, unlocked=unlocked, categories=CATEGORIES, stories=Story.query.order_by(Story.position).all(),
         category=category, story_slug=story_slug, q=q,
         total=Term.query.count(), collected=len(unlocked) if unlocked is not None else None,
+        not_saved=is_visiting(current_user),
     )
 
 

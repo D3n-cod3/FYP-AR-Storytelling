@@ -17,6 +17,7 @@ from ..models import Page, Quiz, ReadingProgress, Story
 from ..services.badges import celebration, check_badges
 from ..services.progress import allowed_page, blocking_checkpoint, checkpoint_pages, get_progress, record_page_read
 from ..services.quiz import best_attempt, grade_attempt
+from ..services.visit_words import unlock_visit_words
 from .narration import LANGUAGES, narration_sources
 from .stories import page_text
 
@@ -129,7 +130,8 @@ def read_page(slug, number):
     The server checks the page is allowed, so the phone can never skip ahead or past a checkpoint.
     """
     story = _story_or_404(slug)
-    if story.page(number) is None:
+    page = story.page(number)
+    if page is None:
         abort(404)
     pages = checkpoint_pages(story)
     progress = get_progress(current_user, story)  # noqa: F841  (kept in the session for the helpers below)
@@ -138,7 +140,8 @@ def read_page(slug, number):
         return jsonify(error="locked", allowed_page=limit,
                        checkpoint=blocking_checkpoint(current_user, story, pages)), 409
 
-    new_terms = record_page_read(current_user, story, number, pages)
+    # (Pupils waiting for consent: the words unlock for this visit only and nothing is saved.)
+    new_terms = record_page_read(current_user, story, number, pages) or unlock_visit_words(current_user, page.terms)
     new_badges = check_badges(current_user)
     return jsonify(
         allowed_page=allowed_page(current_user, story, pages),
