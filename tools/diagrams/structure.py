@@ -1,7 +1,7 @@
 """Class diagram and ERD for the Susuyan system.
 
 The ERD is read straight from the website's database tables (susuyan/models.py), so it always
-matches the code. AR_SCENES (Module 7) is drawn dashed because it is planned, not built yet.
+matches the code. The AR storybook (Module 7) has no table of its own: it uses the same tables as the website.
 Arrows are routed along the gaps between boxes (see grid.py).
 """
 import re
@@ -17,7 +17,7 @@ CLASSES = {
               "+string passwordHash", "+string avatar", "+string consentStatus", "+string readerLang",
               "+datetime lastActiveAt"],
              ["+setPassword()", "+checkPassword()", "+canBeTracked()"]),
-    "Pupil": ([], ["+readStory()", "+collectTerm()", "+answerQuiz()", "+exploreARScene()", "+viewJourney()",
+    "Pupil": ([], ["+readStory()", "+collectTerm()", "+answerQuiz()", "+readStoryInAR()", "+viewJourney()",
                    "+submitFeedback()", "+answerSUS()"]),
     "Teacher": ([], ["+manageClass()", "+confirmConsent()", "+resetPupilPassword()", "+deletePupilData()",
                      "+createQuiz()", "+assignQuiz()", "+viewDashboard()", "+exportCSV()",
@@ -41,12 +41,10 @@ CLASSES = {
     "AttemptAnswer": (["+bool isCorrect"], []),
     "Badge": (["+string slug", "+string name", "+string description", "+string icon"], ["+checkBadges()"]),
     "UserBadge": (["+datetime earnedAt"], []),
-    "AudioTrack": (["+string language", "+string filePath", "+datetime uploadedAt"], ["+narrationSource()"]),
+    "AudioTrack": (["+string language", "+string filePath", "+bytes audio", "+datetime uploadedAt"], ["+narrationSource()"]),
     "Feedback": (["+int id", "+string type", "+int rating", "+string message", "+int pageNumber",
                   "+string status", "+string response"], ["+submit()", "+setStatus()"]),
     "SusResponse": (["+string audience", "+string answers", "+float score"], ["+susScore()"]),
-    "ARScene": (["+int id", "+string markerImage", "+string modelPath", "+string items"],
-                ["+loadScene()", "+selectItem()"]),
     "ReportService": ([], ["+classSummary()", "+chartData()", "+pupilRows()", "+quizReport()", "+toCSV()"]),
 }
 
@@ -56,7 +54,7 @@ CLASS_LAYOUT = {
     "CollectedTerm": (2, 0), "ReadingProgress": (2, 1), "QuizAttempt": (2, 2), "Quiz": (2, 3),
     "Question": (2, 4), "Choice": (2, 5),
     "Term": (3, 0), "Page": (3, 1), "Story": (3, 2), "AttemptAnswer": (3, 3),
-    "ARScene": (4, 1), "AudioTrack": (4, 2),
+    "AudioTrack": (4, 1),
 }
 
 # (from, to, label, from-multiplicity, to-multiplicity, kind)
@@ -86,13 +84,12 @@ CLASS_LINKS = [
     ("Teacher", "AudioTrack", "uploads", "1", "0..*", "assoc"),
     ("User", "Feedback", "submits", "1", "0..*", "assoc"),
     ("User", "SusResponse", "answers", "1", "0..1", "assoc"),
-    ("Page", "ARScene", "enhanced by", "1", "0..1", "assoc"),
     ("ReportService", "SchoolClass", "reports on", "", "", "depend"),
 ]
 
 
 def _title(name):
-    return name + ("\n«planned»" if name == "ARScene" else "") + ("\n«service»" if name == "ReportService" else "")
+    return name + ("\n«service»" if name == "ReportService" else "")
 
 
 def _class_height(name):
@@ -108,10 +105,9 @@ def class_diagram():
     for name, (attrs, methods) in CLASSES.items():
         x, y, w, h = grid.box(name)
         fill, line = (RED_FILL, RED_LINE) if name in ("Pupil", "Teacher", "User") else (BLUE_FILL, BLUE_LINE)
-        dashed = "dashed=1;" if name == "ARScene" else ""
         start = 46 if "\n" in _title(name) else 30
         cid = d.vertex(_title(name), f"swimlane;fontStyle=1;align=center;startSize={start};html=0;whiteSpace=wrap;"
-                                     f"fillColor={fill};strokeColor={line};{dashed}{FONT}", x, y, w, h)
+                                     f"fillColor={fill};strokeColor={line};{FONT}", x, y, w, h)
         yy = start
         for a in attrs:
             d.vertex(a, f"text;align=left;spacingLeft=6;{FONT}", 0, yy, w, ROW_H, parent=cid)
@@ -156,7 +152,7 @@ ERD_LAYOUT = {
     "page_terms": (2, 0), "reading_progress": (2, 1), "quiz_attempts": (2, 2), "quizzes": (2, 3),
     "questions": (2, 4), "choices": (2, 5),
     "pages": (3, 0), "stories": (3, 1), "attempt_answers": (3, 2),
-    "audio_tracks": (4, 0), "ar_scenes": (4, 1),
+    "audio_tracks": (4, 0),
 }
 
 VERBS = {
@@ -188,15 +184,14 @@ VERBS = {
     ("feedback", "user_id"): "submits",
     ("feedback", "story_id"): "reported in",
     ("sus_responses", "user_id"): "answers",
-    ("ar_scenes", "page_id"): "enhanced by",
 }
 
 TYPE_NAMES = {"INTEGER": "int", "STRING": "string", "TEXT": "string", "DATETIME": "datetime", "DATE": "date",
-              "BOOLEAN": "bool", "FLOAT": "float"}
+              "BOOLEAN": "bool", "FLOAT": "float", "LARGEBINARY": "binary"}
 
 
 def _tables():
-    """Columns of every database table, read from the SQLAlchemy models, plus the planned AR table."""
+    """Columns of every database table, read from the SQLAlchemy models."""
     from susuyan import models  # noqa: F401  (registers the tables)
     from susuyan.extensions import db
 
@@ -210,9 +205,6 @@ def _tables():
             cols.append((TYPE_NAMES.get(type(c.type).__name__.upper(), str(c.type).lower()), c.name, key,
                          [(fk.column.table.name, c.nullable) for fk in c.foreign_keys]))
         tables[name] = cols
-    tables["ar_scenes"] = [("int", "ar_scene_id", "PK", []), ("int", "page_id", "FK", [("pages", False)]),
-                           ("string", "marker_image", "", []), ("string", "model_path", "", []),
-                           ("string", "items", "", []), ("string", "status", "", [])]
     return tables
 
 
@@ -223,10 +215,8 @@ def erd():
     ids = {}
     for name, cols in tables.items():
         x, y, w, h = grid.box(name)
-        dashed = "dashed=1;" if name == "ar_scenes" else ""
-        title = name.upper() + ("  «planned»" if name == "ar_scenes" else "")
-        tid = d.vertex(title, f"swimlane;fontStyle=1;startSize=30;html=0;whiteSpace=wrap;fillColor=#ffffff;"
-                              f"strokeColor=#000000;{dashed}{FONT}", x, y, w, h)
+        tid = d.vertex(name.upper(), f"swimlane;fontStyle=1;startSize=30;html=0;whiteSpace=wrap;fillColor=#ffffff;"
+                              f"strokeColor=#000000;{FONT}", x, y, w, h)
         for i, (ctype, cname, key, _) in enumerate(cols):
             ry = 30 + i * 26
             cell = f"text;align=left;spacingLeft=6;strokeColor=#000000;fillColor=none;{FONT}"

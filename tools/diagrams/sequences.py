@@ -138,39 +138,43 @@ def storybook_reader():
 
 
 # ---------------------------------------------------------------- Module 7 (planned)
-def ar_explorer():
-    s = Sequence("AR Scene Explorer (Module 7)", [
-        ("p", "Pupil", True), WEB, ("ar", "AR Engine (camera + tracking)", False), SYS, DB])
-    s.msg("p", "web", "Open \"Scan my book\"")
-    s.msg("web", "ar", "Request camera permission")
+def ar_storybook():
+    s = Sequence("AR Storybook (Module 7)", [
+        ("p", "Pupil", True), WEB, ("ar", "AR Engine (MindAR + three.js)", False), SYS, DB])
+    s.msg("p", "web", "Tap AR")
+    s.self_call("web", "Check for a phone or tablet")
+    s.msg("web", "ar", "Start camera")
     s.frame("alt", "[Camera allowed]")
-    s.ret("ar", "web", "Camera stream started")
-    s.msg("p", "ar", "Point camera at storybook cover")
-    s.self_call("ar", "Match cover with marker images")
-    s.ret("ar", "web", "Cover recognised (story id)")
-    s.msg("web", "sys", "Request AR scene for story")
-    s.msg("sys", "db", "Retrieve AR scene: 3D model, items, linked terms")
-    s.ret("db", "sys", "Return scene data")
-    s.ret("sys", "web", "Send scene data")
-    s.msg("web", "ar", "Place 3D scene on cover")
-    s.ret("ar", "p", "Show 3D scene with on-screen controls")
-    s.frame("loop", "[While exploring]")
-    s.msg("p", "ar", "Move character / tap item")
-    s.ret("ar", "web", "Item selected")
-    s.ret("web", "p", "Show item name, meaning, narration")
-    s.msg("web", "sys", "Record item explored")
-    s.frame("opt", "[Consent confirmed]")
-    s.msg("sys", "db", "Save AR progress and unlock related term")
-    s.ret("db", "sys", "Saved")
+    s.msg("p", "ar", "Point camera at the printed AR card")
+    s.ret("ar", "web", "Card found")
+    s.msg("web", "sys", "Request stories")
+    s.msg("sys", "db", "Retrieve stories and progress")
+    s.ret("db", "sys", "Stories and progress")
+    s.ret("web", "p", "Show story picker")
+    s.msg("p", "web", "Choose a story")
+    s.msg("web", "sys", "Request the story")
+    s.msg("sys", "db", "Retrieve pages, words, narration")
+    s.ret("db", "sys", "Story data")
+    s.ret("sys", "web", "Pages, start page, allowed page")
+    s.msg("web", "ar", "Place 3D book on the card")
+    s.frame("loop", "[While reading]")
+    s.msg("p", "web", "Tap Next or swipe")
+    s.frame("opt", "[Checkpoint after this page]")
+    s.ret("web", "p", "Quiz pop-up over the blurred book")
+    s.msg("p", "web", "Answer and submit")
+    s.msg("web", "sys", "Send answers")
+    s.msg("sys", "db", "Save attempt, stars (if consent)")
+    s.ret("sys", "web", "Results, explanations, allowed page")
     s.end()
+    s.msg("web", "sys", "Record next page as read")
+    s.self_call("sys", "Check the page is allowed")
+    s.msg("sys", "db", "Save page, words, badges (if consent)")
+    s.ret("sys", "web", "New words and badges")
+    s.msg("web", "ar", "Turn the page")
+    s.ret("ar", "p", "Show the next picture and text")
     s.end()
-    s.else_("[Camera denied or not available]")
-    s.ret("ar", "web", "Permission denied")
-    s.ret("web", "p", "Offer 3D mode without camera")
-    s.end()
-    s.frame("opt", "[Pupil opens the story]")
-    s.msg("p", "web", "Tap \"Read this story\"")
-    s.ret("web", "p", "Open storybook reader")
+    s.else_("[Not a phone, or camera refused]")
+    s.ret("web", "p", "Explain that AR needs a phone with a camera")
     s.end()
     return s
 
@@ -413,7 +417,7 @@ ALL = {
     "01 User Profile & Authentication": auth_profile,
     "02 Class & Consent Management": class_consent,
     "03 Interactive Storybook Reader": storybook_reader,
-    "04 AR Scene Explorer": ar_explorer,
+    "04 AR Storybook": ar_storybook,
     "05 Cultural Encyclopedia & Term Collection": encyclopedia,
     "06 Quiz & Assessment": quiz_assessment,
     "07 Teacher Quiz Management": teacher_quiz_management,

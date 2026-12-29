@@ -1,0 +1,63 @@
+<mxfile host="Susuyan diagram generator">
+  <diagram name="System Architecture" id="d1">
+    <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="c3" value="System Architecture of Susuyan" style="text;align=center;verticalAlign=middle;fontStyle=1;fontSize=22;" vertex="1" parent="1"><mxGeometry x="0" y="0" width="1160" height="50" as="geometry"/></mxCell>
+        <mxCell id="c4" value="" style="rounded=1;arcSize=4;fillColor=#E8F1FB;strokeWidth=2;" vertex="1" parent="1"><mxGeometry x="0" y="70" width="300" height="470" as="geometry"/></mxCell>
+        <mxCell id="c5" value="Presentation layer" style="text;align=left;fontStyle=1;fontSize=18;" vertex="1" parent="1"><mxGeometry x="16" y="80" width="268" height="28" as="geometry"/></mxCell>
+        <mxCell id="c6" value="Browser on a computer, tablet or phone" style="text;align=left;fontColor=#555555;fontSize=14;" vertex="1" parent="1"><mxGeometry x="16" y="108" width="268" height="22" as="geometry"/></mxCell>
+        <mxCell id="c7" value="" style="rounded=1;arcSize=8;fillColor=#ffffff;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="14" y="142" width="272" height="52" as="geometry"/></mxCell>
+        <mxCell id="c8" value="HTML pages and CSS" style="text;align=left;fontStyle=1;fontSize=14;" vertex="1" parent="1"><mxGeometry x="24" y="146" width="252" height="22" as="geometry"/></mxCell>
+        <mxCell id="c9" value="Layouts that adjust to the screen size" style="text;align=left;verticalAlign=top;fontSize=13;" vertex="1" parent="1"><mxGeometry x="24" y="167" width="252" height="18" as="geometry"/></mxCell>
+        <mxCell id="c10" value="" style="rounded=1;arcSize=8;fillColor=#ffffff;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="14" y="206" width="272" height="52" as="geometry"/></mxCell>
+        <mxCell id="c11" value="JavaScript" style="text;align=left;fontStyle=1;fontSize=14;" vertex="1" parent="1"><mxGeometry x="24" y="210" width="252" height="22" as="geometry"/></mxCell>
+        <mxCell id="c12" value="Story reader, quiz editor, celebrations" style="text;align=left;verticalAlign=top;fontSize=13;" vertex="1" parent="1"><mxGeometry x="24" y="231" width="252" height="18" as="geometry"/></mxCell>
+        <mxCell id="c13" value="" style="rounded=1;arcSize=8;fillColor=#ffffff;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="14" y="270" width="272" height="70" as="geometry"/></mxCell>
+        <mxCell id="c14" value="Narration player" style="text;align=left;fontStyle=1;fontSize=14;" vertex="1" parent="1"><mxGeometry x="24" y="274" width="252" height="22" as="geometry"/></mxCell>
+        <mxCell id="c15" value="Recordings, or the Web Speech API&#xa;for English and Bahasa Melayu" style="text;align=left;verticalAlign=top;fontSize=13;" vertex="1" parent="1"><mxGeometry x="24" y="295" width="252" height="36" as="geometry"/></mxCell>
+        <mxCell id="c16" value="" style="rounded=1;arcSize=8;fillColor=#ffffff;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="14" y="352" width="272" height="52" as="geometry"/></mxCell>
+        <mxCell id="c17" value="Chart.js" style="text;align=left;fontStyle=1;fontSize=14;" vertex="1" parent="1"><mxGeometry x="24" y="356" width="252" height="22" as="geometry"/></mxCell>
+        <mxCell id="c18" value="Charts on the teacher dashboard" style="text;align=left;verticalAlign=top;fontSize=13;" vertex="1" parent="1"><mxGeometry x="24" y="377" width="252" height="18" as="geometry"/></mxCell>
+        <mxCell id="c19" value="" style="rounded=1;arcSize=8;fillColor=#ffffff;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="14" y="416" width="272" height="88" as="geometry"/></mxCell>
+        <mxCell id="c20" value="AR storybook (Module 7)" style="text;align=left;fontStyle=1;fontSize=14;" vertex="1" parent="1"><mxGeometry x="24" y="420" width="252" height="22" as="geometry"/></mxCell>
+        <mxCell id="c21" value="MindAR finds the printed card, three.js&#xa;draws the 3D book. Camera pictures&#xa;stay on the phone" style="text;align=left;verticalAlign=top;fontSize=13;" vertex="1" parent="1"><mxGeometry x="24" y="441" width="252" height="54" as="geometry"/></mxCell>
+        <mxCell id="c22" value="" style="rounded=1;arcSize=4;fillColor=#FFF6DD;strokeWidth=2;" vertex="1" parent="1"><mxGeometry x="430" y="70" width="300" height="470" as="geometry"/></mxCell>
+        <mxCell id="c23" value="Application layer" style="text;align=left;fontStyle=1;fontSize=18;" vertex="1" parent="1"><mxGeometry x="446" y="80" width="268" height="28" as="geometry"/></mxCell>
+        <mxCell id="c24" value="Flask server (Python) on Vercel" style="text;align=left;fontColor=#555555;fontSize=14;" vertex="1" parent="1"><mxGeometry x="446" y="108" width="268" height="22" as="geometry"/></mxCell>
+        <mxCell id="c25" value="" style="rounded=1;arcSize=8;fillColor=#ffffff;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="444" y="142" width="272" height="88" as="geometry"/></mxCell>
+        <mxCell id="c26" value="Blueprints (one per area)" style="text;align=left;fontStyle=1;fontSize=14;" vertex="1" parent="1"><mxGeometry x="454" y="146" width="252" height="22" as="geometry"/></mxCell>
+        <mxCell id="c27" value="auth, classes, stories, encyclopedia,&#xa;quizzes, dashboard, narration,&#xa;feedback, ar" style="text;align=left;verticalAlign=top;fontSize=13;" vertex="1" parent="1"><mxGeometry x="454" y="167" width="252" height="54" as="geometry"/></mxCell>
+        <mxCell id="c28" value="" style="rounded=1;arcSize=8;fillColor=#ffffff;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="444" y="242" width="272" height="70" as="geometry"/></mxCell>
+        <mxCell id="c29" value="Services" style="text;align=left;fontStyle=1;fontSize=14;" vertex="1" parent="1"><mxGeometry x="454" y="246" width="252" height="22" as="geometry"/></mxCell>
+        <mxCell id="c30" value="Quiz scoring, progress, badges, reports,&#xa;SUS scoring. Shared by website and AR" style="text;align=left;verticalAlign=top;fontSize=13;" vertex="1" parent="1"><mxGeometry x="454" y="267" width="252" height="36" as="geometry"/></mxCell>
+        <mxCell id="c31" value="" style="rounded=1;arcSize=8;fillColor=#ffffff;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="444" y="324" width="272" height="88" as="geometry"/></mxCell>
+        <mxCell id="c32" value="Security" style="text;align=left;fontStyle=1;fontSize=14;" vertex="1" parent="1"><mxGeometry x="454" y="328" width="252" height="22" as="geometry"/></mxCell>
+        <mxCell id="c33" value="Flask-Login sessions, role checks,&#xa;Flask-WTF (CSRF), Werkzeug&#xa;password hashing" style="text;align=left;verticalAlign=top;fontSize=13;" vertex="1" parent="1"><mxGeometry x="454" y="349" width="252" height="54" as="geometry"/></mxCell>
+        <mxCell id="c34" value="" style="rounded=1;arcSize=8;fillColor=#ffffff;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="444" y="424" width="272" height="52" as="geometry"/></mxCell>
+        <mxCell id="c35" value="SQLAlchemy models" style="text;align=left;fontStyle=1;fontSize=14;" vertex="1" parent="1"><mxGeometry x="454" y="428" width="252" height="22" as="geometry"/></mxCell>
+        <mxCell id="c36" value="19 tables defined once in Python" style="text;align=left;verticalAlign=top;fontSize=13;" vertex="1" parent="1"><mxGeometry x="454" y="449" width="252" height="18" as="geometry"/></mxCell>
+        <mxCell id="c37" value="" style="rounded=1;arcSize=4;fillColor=#EAF5EA;strokeWidth=2;" vertex="1" parent="1"><mxGeometry x="860" y="70" width="300" height="470" as="geometry"/></mxCell>
+        <mxCell id="c38" value="Data layer" style="text;align=left;fontStyle=1;fontSize=18;" vertex="1" parent="1"><mxGeometry x="876" y="80" width="268" height="28" as="geometry"/></mxCell>
+        <mxCell id="c39" value="Database and content files" style="text;align=left;fontColor=#555555;fontSize=14;" vertex="1" parent="1"><mxGeometry x="876" y="108" width="268" height="22" as="geometry"/></mxCell>
+        <mxCell id="c40" value="" style="rounded=1;arcSize=8;fillColor=#ffffff;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="874" y="142" width="272" height="70" as="geometry"/></mxCell>
+        <mxCell id="c41" value="PostgreSQL on Supabase" style="text;align=left;fontStyle=1;fontSize=14;" vertex="1" parent="1"><mxGeometry x="884" y="146" width="252" height="22" as="geometry"/></mxCell>
+        <mxCell id="c42" value="Live database, Singapore region&#xa;(Row Level Security on)" style="text;align=left;verticalAlign=top;fontSize=13;" vertex="1" parent="1"><mxGeometry x="884" y="167" width="252" height="36" as="geometry"/></mxCell>
+        <mxCell id="c43" value="" style="rounded=1;arcSize=8;fillColor=#ffffff;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="874" y="224" width="272" height="52" as="geometry"/></mxCell>
+        <mxCell id="c44" value="Narration recordings" style="text;align=left;fontStyle=1;fontSize=14;" vertex="1" parent="1"><mxGeometry x="884" y="228" width="252" height="22" as="geometry"/></mxCell>
+        <mxCell id="c45" value="Kept in the audio_tracks table" style="text;align=left;verticalAlign=top;fontSize=13;" vertex="1" parent="1"><mxGeometry x="884" y="249" width="252" height="18" as="geometry"/></mxCell>
+        <mxCell id="c46" value="" style="rounded=1;arcSize=8;fillColor=#ffffff;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="874" y="288" width="272" height="52" as="geometry"/></mxCell>
+        <mxCell id="c47" value="SQLite" style="text;align=left;fontStyle=1;fontSize=14;" vertex="1" parent="1"><mxGeometry x="884" y="292" width="252" height="22" as="geometry"/></mxCell>
+        <mxCell id="c48" value="Local database during development" style="text;align=left;verticalAlign=top;fontSize=13;" vertex="1" parent="1"><mxGeometry x="884" y="313" width="252" height="18" as="geometry"/></mxCell>
+        <mxCell id="c49" value="" style="rounded=1;arcSize=8;fillColor=#ffffff;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="874" y="352" width="272" height="88" as="geometry"/></mxCell>
+        <mxCell id="c50" value="Content JSON files" style="text;align=left;fontStyle=1;fontSize=14;" vertex="1" parent="1"><mxGeometry x="884" y="356" width="252" height="22" as="geometry"/></mxCell>
+        <mxCell id="c51" value="Stories in three languages, terms,&#xa;checkpoint questions and badges,&#xa;loaded by the seed command" style="text;align=left;verticalAlign=top;fontSize=13;" vertex="1" parent="1"><mxGeometry x="884" y="377" width="252" height="54" as="geometry"/></mxCell>
+        <mxCell id="c52" value="" style="endArrow=block;startArrow=block;endFill=1;startFill=1;strokeWidth=2;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="308" y="300" as="sourcePoint"/><mxPoint x="422" y="300" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="c53" value="HTTPS&#xa;(pages and JSON)" style="text;align=center;verticalAlign=top;fontSize=14;" vertex="1" parent="1"><mxGeometry x="300" y="312" width="130" height="44" as="geometry"/></mxCell>
+        <mxCell id="c54" value="" style="endArrow=block;startArrow=block;endFill=1;startFill=1;strokeWidth=2;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="738" y="300" as="sourcePoint"/><mxPoint x="852" y="300" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="c55" value="SQL through&#xa;SQLAlchemy" style="text;align=center;verticalAlign=top;fontSize=14;" vertex="1" parent="1"><mxGeometry x="730" y="312" width="130" height="44" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

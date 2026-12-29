@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from tools.diagrams import activities, sequences, structure, usecase  # noqa: E402
+from tools.diagrams import activities, architecture, sequences, structure, usecase  # noqa: E402
 
 OUT = ROOT / "docs" / "new-design"
 DRAWIO = [Path(r"C:\Program Files\draw.io\draw.io.exe"), Path("/Applications/draw.io.app/Contents/MacOS/draw.io")]
@@ -23,7 +23,8 @@ def build(only=None):
     groups = [
         ("Activity Diagrams", activities.ALL),
         ("Sequence Diagrams", sequences.ALL),
-        ("", {"Use Case Diagram": usecase.use_case, "Class Diagram": structure.class_diagram, "ERD": structure.erd}),
+        ("", {"Use Case Diagram": usecase.use_case, "Class Diagram": structure.class_diagram, "ERD": structure.erd,
+              "System Architecture": architecture.architecture}),
     ]
     for folder, diagrams in groups:
         for name, make in diagrams.items():

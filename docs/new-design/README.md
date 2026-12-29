@@ -1,6 +1,6 @@
 # Susuyan: updated system design diagrams
 
-These diagrams replace the old VR-based design in `docs/old-design/`. They match the 9 new modules and the website as it is built. Module 7 (AR) is designed here but not built yet, so its parts are marked **«planned»** or drawn dashed.
+These diagrams replace the old VR-based design in `docs/old-design/`. They match the 9 new modules and the website as it is built. Module 7 is drawn as the AR storybook that was built (updated 29 December 2026). The two older files, `04 Pupil Explores AR Scene` and `04 AR Scene Explorer`, show the earlier 3D-scene idea and are kept for reference only.
 
 - **Editable files:** the `.drawio` files in this folder open in draw.io (desktop or diagrams.net).
 - **Report images:** the `PNG/` folder holds image copies for your report.
@@ -12,11 +12,12 @@ These diagrams replace the old VR-based design in `docs/old-design/`. They match
 |---|---|
 | Use Case Diagram | All. The actors are Pupil and Teacher, both kinds of User (there is no Admin). |
 | Class Diagram | All |
-| ERD | All. The tables are read from `susuyan/models.py`, plus the planned `AR_SCENES` table. |
+| System Architecture | All: browser, Vercel, Supabase and the AR storybook |
+| ERD | All. The tables are read from `susuyan/models.py`. |
 | Activity 01: User Login and Registration | 1 |
 | Activity 02: Teacher Manages Class and Consent | 1 |
 | Activity 03: Pupil Reads Interactive Storybook | 2, 3 |
-| Activity 04: Pupil Explores AR Scene | 7 (planned) |
+| Activity 04: Pupil Reads Storybook in AR | 7 |
 | Activity 05: Pupil Explores Cultural Encyclopedia | 3, 8 |
 | Activity 06: Pupil Answers Quiz and Views Score | 4, 5 |
 | Activity 07: Teacher Creates and Assigns Quiz | 4 |

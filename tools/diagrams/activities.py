@@ -161,53 +161,65 @@ def read_storybook():
     return a
 
 
-# ---------------------------------------------------------------- Module 7 (planned)
-def explore_ar():
-    a = Activity("Pupil Explores AR Scene (Module 7)", ["Pupil", "System / AR Engine", "Database"])
+# ---------------------------------------------------------------- Module 7
+def read_in_ar():
+    a = Activity("Pupil Reads Storybook in AR (Module 7)", ["Pupil", "System / AR Engine", "Database"])
     a.start("s", U, row=0)
-    a.action("open", U, "Open \"Scan my book\"\non a phone or tablet", row=1, w=210)
-    a.action("perm", S, "Ask for camera permission", row=1, w=220)
-    a.action("nocam", U, "Use 3D mode\n(no camera)", row=2)
-    a.decision("cam", S, "Camera\nallowed?", row=2)
-    a.action("point", U, "Point camera at\nstorybook cover/page", row=3)
+    a.action("open", U, "Tap AR on a\nphone or tablet", row=1)
+    a.action("check", S, "Check the device and\nask for the camera", row=1)
+    a.action("nocam", U, "See that AR needs a\nphone with a camera", row=2)
+    a.decision("cam", S, "Phone or tablet,\ncamera allowed?", row=2)
+    a.action("point", U, "Point camera at\nthe printed AR card", row=3)
     a.action("start", S, "Start camera and\nimage tracking", row=3)
-    a.decision("found", S, "Cover\nrecognised?", row=4)
-    a.action("place", S, "Place 3D scene on the\ncover with on-screen\ncontrols", row=5, w=230)
-    a.db("scene", D, "Retrieve AR scene:\n3D model, items, terms", row=5, w=200)
-    a.action("play", U, "Move character and\ntap cultural items", row=6)
-    a.action("info", S, "Show item name, meaning\nand narration", row=7, w=230)
-    a.decision("consent", S, "Consent\nconfirmed?", row=8)
-    a.db("save", D, "Save AR progress and\nunlock related term", row=8)
-    a.decision("more", U, "Explore more\nor open story?", row=9)
-    a.action("exit", U, "Exit AR", row=10)
-    a.action("story", S, "Open the matching\nstorybook reader", row=10)
-    a.end("e", U, row=11)
+    a.decision("found", S, "Card\nrecognised?", row=4)
+    a.db("list", D, "Retrieve stories\nand progress", row=4)
+    a.action("choose", U, "Choose a story", row=5)
+    a.action("picker", S, "Show the story picker", row=5)
+    a.action("load", S, "Request the story", row=6)
+    a.db("story", D, "Retrieve pages, words,\nnarration and progress", row=6, w=200)
+    a.action("read", U, "Read and listen, change\nlanguage, tap words", row=7, w=210)
+    a.action("book", S, "Show the page in the 3D\nbook on the card", row=7, w=230)
+    a.action("next", U, "Tap Next or swipe", row=8)
+    a.decision("cp", S, "Checkpoint after\nthis page?", row=8)
+    a.action("quiz", U, "Answer the quiz pop-up\n(see Quiz activity)", row=9, w=210)
+    a.decision("last", S, "Last page?", row=10)
+    a.action("turn", S, "Ask for the next page\n(server checks it is allowed)", row=11, w=250)
+    a.db("save", D, "Save page, words\nand badges\n(if consent)", row=11, w=200)
+    a.action("exit", U, "Choose another story\nor exit", row=12)
+    a.action("endmsg", S, "Show \"The End\"", row=12)
+    a.end("e", U, row=13)
 
-    a.chain("s", "open", "perm", "cam")
+    a.chain("s", "open", "check", "cam")
     a.flow("cam", "nocam", "No")
     a.flow("cam", "start", "Yes")
     a.flow("start", "point")
-    a.flow("point", "found", exit="bottom", enter="top",
-           points=[(a.x_at(U, 0.5), _gap(a, 4)), (a.x_at(S, 0.5), _gap(a, 4))])
-    a.flow("found", "point", "No: move closer /\nbetter light", exit="left", enter="left",
-           points=[(a.x_at(U, 0.09), a.y_at(4)), (a.x_at(U, 0.09), a.y_at(3))])
-    a.flow("found", "scene", "Yes", exit="right", enter="top")
-    xm = a.x_at(U, 0.03)
-    a.flow("nocam", "scene", "3D mode", exit="left", enter="top",
-           points=[(xm, a.y_at(2)), (xm, _gap(a, 5) - 8), (a.x_at(D, 0.5), _gap(a, 5) - 8)])
-    a.flow("scene", "place")
-    a.flow("place", "play")
-    a.flow("play", "info")
-    a.flow("info", "consent")
-    a.flow("consent", "save", "Yes")
-    a.flow("consent", "more", "No")
-    a.flow("save", "more", exit="bottom", enter="top",
-           points=[(a.x_at(D, 0.5), _gap(a, 9) - 6), (a.x_at(U, 0.5), _gap(a, 9) - 6)])
-    a.flow("more", "play", "Explore more", exit="left", enter="left")
-    a.flow("more", "story", "Open story", exit="right", enter="top")
-    a.flow("more", "exit", "Exit")
+    a.flow("point", "found", exit="bottom", enter="left")
+    a.flow("found", "point", "No: keep looking", exit="top", enter="bottom",
+           points=[(a.x_at(S, 0.5), _gap(a, 4)), (a.x_at(U, 0.5), _gap(a, 4))])
+    a.flow("found", "list", "Yes")
+    a.flow("list", "picker", exit="bottom", enter="right")
+    a.flow("picker", "choose")
+    a.flow("choose", "load", exit="bottom", enter="left")
+    a.flow("load", "story")
+    a.flow("story", "book", exit="bottom", enter="right")
+    a.flow("book", "read")
+    a.flow("read", "next")
+    a.flow("next", "cp")
+    a.flow("cp", "quiz", "Yes", exit="bottom", enter="right")
+    a.flow("cp", "last", "No", exit="right", enter="top",
+           points=[(a.x_at(S, 0.93), a.y_at(8)), (a.x_at(S, 0.93), _gap(a, 10)), (a.x_at(S, 0.5), _gap(a, 10))])
+    a.flow("quiz", "last", exit="bottom", enter="left")
+    a.flow("last", "turn", "No")
+    a.flow("turn", "save")
+    xm = a.x_at(D, 0.95)
+    a.flow("save", "book", "Next page", exit="right", enter="top",
+           points=[(xm, a.y_at(11)), (xm, _gap(a, 7) - 8), (a.x_at(S, 0.5), _gap(a, 7) - 8)])
+    a.flow("last", "endmsg", "Yes", exit="right", enter="right",
+           points=[(a.x_at(S, 0.95), a.y_at(10)), (a.x_at(S, 0.95), a.y_at(12))])
+    a.flow("endmsg", "exit")
     a.flow("exit", "e")
-    a.flow("story", "e", exit="bottom", enter="right")
+    xl = a.x_at(U, 0.05)
+    a.flow("nocam", "e", exit="left", enter="left", points=[(xl, a.y_at(2)), (xl, a.y_at(13))])
     return a
 
 
@@ -458,9 +470,9 @@ def upload_narration():
     a.decision("ok", S, "MP3/M4A/OGG/WAV\nand ≤ 10 MB?", row=4)
     a.action("err", U, "View \"choose an\naudio file\" message", row=4)
     a.decision("old", S, "Recording\nalready exists?", row=5)
-    a.db("del", D, "Delete old file\nand record", row=5)
-    a.action("store", S, "Save file as\n<story>-p<n>-<lang>", row=6, w=200)
-    a.db("rec", D, "Save audio\ntrack record", row=7)
+    a.db("del", D, "Delete old\nrecording", row=5)
+    a.action("store", S, "Name the recording\n<story>-p<n>-<lang>", row=6, w=200)
+    a.db("rec", D, "Save audio and\nits details", row=7)
     a.action("done", S, "Display success message\nand audio player", row=8, w=220)
     a.action("check", U, "Play back to check", row=9)
     a.end("e", U, row=10)
@@ -560,7 +572,7 @@ ALL = {
     "01 User Login and Registration": login,
     "02 Teacher Manages Class and Consent": manage_class,
     "03 Pupil Reads Interactive Storybook": read_storybook,
-    "04 Pupil Explores AR Scene": explore_ar,
+    "04 Pupil Reads Storybook in AR": read_in_ar,
     "05 Pupil Explores Cultural Encyclopedia": encyclopedia,
     "06 Pupil Answers Quiz and Views Score": answer_quiz,
     "07 Teacher Creates and Assigns Quiz": create_assign_quiz,

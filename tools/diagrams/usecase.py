@@ -19,9 +19,9 @@ ARC_R = 420
 CASES = {
     # pupil direct (column 1) and their sub-cases (column 2)
     "journey": ("View stars, badges\nand progress", C1, 640),
-    "ar": ("Explore AR scene\n(move character,\nselect items)", C1, 810),
+    "ar": ("Read storybook\nin AR", C1, 810),
     "quiz": ("Answer assigned\nquiz", C1, 990),
-    "scan": ("Scan storybook\ncover", C2, 810),
+    "scan": ("Scan printed\nAR card", C2, 810),
     "score": ("View score and\ncorrect answers", C2, 990),
     # pupil sub-cases of the shared use cases (row above them)
     "join": ("Join class with\nclass code", BOTTOM_X[0], 1170),
@@ -45,9 +45,10 @@ TEACHER_ARC = [  # top to bottom
     ("upload", "Upload narration\nrecordings"),
     ("review", "Review feedback"),
     ("susres", "View SUS results"),
+    ("arcard", "Print AR card"),
 ]
 for _i, (_key, _label) in enumerate(TEACHER_ARC):
-    _angle = math.radians(-45 + _i * 15)
+    _angle = math.radians(-45 + _i * 14)
     CASES[_key] = (_label, TEACHER_AT[0] - ARC_R * math.cos(_angle), TEACHER_AT[1] + ARC_R * math.sin(_angle))
 _cx, _cy = CASES["class"][1:]
 CASES["consent"] = ("Confirm parental\nconsent", _cx - 280, _cy - 85)
