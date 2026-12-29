@@ -8,7 +8,9 @@ Sabah Guide):
   * men: black jacket with gold trim, red sash, and the siga head-cloth folded into a peak
     like Mount Kinabalu;
   * Unduk Ngadau: tall crown with feathers and paddy-gold ornaments;
-  * Bobohizan (ritual specialist): red head-cloth and bead strings.
+  * Bobohizan (ritual specialist): tall headdress with bead strings and feathers, long bead
+    necklaces and woven cloth crossed over a black blouse;
+  * Suminundu: cone-shaped woven hat with flowers and a feather, and a dress with flowered bands.
 
 These are still placeholders for a real illustrator, but consistent and child-friendly.
 Run:  python tools/make_placeholder_art.py
@@ -35,6 +37,13 @@ FOREST = "#1f5135"
 SKY = "#8fd3f4"
 SUNNY = "#ffd84d"
 CHEEK = "#ff8a8a"
+TEAL = "#2a9d8f"
+PINK = "#e8467c"
+STRAW = "#d9a866"
+PURPLE = "#6a45b0"         # Bobohizan: woven cloth and headdress
+CLOTH = "#d8b25a"
+YELLOW = "#f4dc6a"
+LACE = "#c9a24a"
 SKINS = ["#f1c197", "#d9a074", "#c68a5e", "#b07650"]
 HAIR = "#2a1d17"
 
@@ -250,16 +259,8 @@ def _headwear(kind):
                           for dx in range(-36, 40, 12))
         return (feathers + f'<path d="M-46 -206 L-40 -236 L-24 -224 L-12 -244 L0 -226 L12 -244 L24 -224 L40 -236 L46 -206Z" fill="{GOLD}" {O}/>'
                 f'<circle cx="0" cy="-218" r="6" fill="{RED}" {O2}/>' + dangles)
-    if kind == "priestess":  # Bobohizan: red head-cloth with bead strings
-        beads = "".join(f'<circle cx="{bx}" cy="{-198 + abs(bx) * 0.05:.0f}" r="3.5" fill="{c}" {O2}/>'
-                        for bx, c in zip(range(-40, 44, 10), [GOLD, "#fff", RED, GOLD, "#fff", RED, GOLD, "#fff", RED]))
-        return (f'<path d="M-50 -184 Q-50 -236 0 -236 Q50 -236 50 -184 Q0 -200 -50 -184Z" fill="{RED}" {O}/>'
-                f'<path d="M-50 -184 Q0 -200 50 -184" stroke="{GOLD}" stroke-width="4" fill="none"/>' + beads +
-                f'<path d="M44 -200 q22 30 10 60" stroke="{RED}" stroke-width="10" fill="none" stroke-linecap="round"/>')
     if kind == "topknot":
         return f'<circle cx="0" cy="-228" r="14" fill="{HAIR}" {O}/><rect x="-14" y="-232" width="28" height="7" rx="3" fill="{GOLD}" {O2}/>'
-    if kind == "scarf":
-        return f'<path d="M-52 -168 Q-56 -232 0 -232 Q56 -232 52 -168 Q44 -200 0 -202 Q-44 -200 -52 -168Z" fill="{RED}" {O}/><path d="M-40 -214 Q0 -226 40 -214" stroke="{GOLD}" stroke-width="3" fill="none"/>'
     return ""
 
 
@@ -308,12 +309,6 @@ def _outfit(kind, accent=RED):
                 f'<path d="M-20 -130 L8 -60 M20 -130 L-4 -100" stroke="{GOLD}" stroke-width="5" fill="none"/>'
                 f'<path d="M-40 -70 Q0 -62 40 -70" stroke="{RED}" stroke-width="8" fill="none"/>'
                 f'<path d="M-46 -16 Q0 -6 46 -16" stroke="{GOLD}" stroke-width="4" fill="none"/>')
-    if kind == "priestess":  # Bobohizan: black dress, red sash, bead necklace
-        beads = "".join(f'<circle cx="{-22 + i * 5.5:.1f}" cy="{-118 + abs(i - 4) * -2 + 10:.0f}" r="3" fill="{c}" {O2}/>'
-                        for i, c in enumerate([GOLD, RED, "#fff", GOLD, RED, "#fff", GOLD, RED, "#fff"]))
-        return (f'<path d="M-36 -128 Q0 -136 36 -128 L48 -4 Q0 6 -48 -4Z" fill="{VELVET}" {O}/>'
-                f'<path d="M-30 -126 L30 -60" stroke="{RED}" stroke-width="12"/>'
-                f'<path d="M-46 -20 Q0 -10 46 -20" stroke="{GOLD}" stroke-width="4" fill="none"/>' + beads)
     # "tunic": boy's traditional top: black with gold trim, a woven (linangkit) band in the
     # accent colour, a gold-edged sash, and black knee-length trousers
     band = "".join(f'<path d="M{bx} -84 l5 -5 5 5 -5 5z" fill="{GOLD}"/>' for bx in range(-30, 30, 10))
@@ -353,10 +348,6 @@ def kinoingan(x, y, s=1.0, **kw):
     return person(x, y, s, outfit="jacket", skin=SKINS[2], hair="short", headwear="siga", **kw)
 
 
-def suminundu(x, y, s=1.0, **kw):
-    return person(x, y, s, outfit="sinuangga", skin=SKINS[1], hair="bun", headwear="scarf", **kw)
-
-
 def widow(x, y, s=1.0, **kw):
     kw.setdefault("headwear", "flower")
     return person(x, y, s, outfit="sinuangga", skin=SKINS[1], hair="long", **kw)
@@ -365,10 +356,6 @@ def widow(x, y, s=1.0, **kw):
 def prince(x, y, s=1.0, **kw):
     kw.setdefault("headwear", "topknot")
     return person(x, y, s, outfit="robe", skin=SKINS[0], hair="short", **kw)
-
-
-def bobohizan(x, y, s=1.0, **kw):
-    return person(x, y, s, outfit="priestess", skin=SKINS[3], hair="grey", headwear="priestess", **kw)
 
 
 def villager(x, y, s=1.0, i=0, **kw):
@@ -380,6 +367,140 @@ def villager(x, y, s=1.0, i=0, **kw):
     ][i % 4]
     looks.update(kw)
     return person(x, y, s, **looks)
+
+
+# Two characters drawn in more detail than person() allows.
+def _flower_band(points):
+    """Embroidered flowers along a skirt band."""
+    return "".join(f'<circle cx="{x}" cy="{y}" r="3.6" fill="{c}"/><circle cx="{x}" cy="{y}" r="1.4" fill="{SUNNY}"/>'
+                   for (x, y), c in zip(points, [PINK, RED] * 20))
+
+
+def _woven_hat():
+    """Cone-shaped woven hat with a patterned panel, red flowers and a feather."""
+    rose = lambda x, y, r: (f'<circle cx="{x}" cy="{y}" r="{r}" fill="{RED}" {O2}/>'
+                            f'<path d="M{x-r*.5} {y} q{r*.5} {-r*.9} {r} 0 q{-r*.4} {r*.8} {-r*.7} {r*.1}" fill="none" stroke="{RED_DK}" stroke-width="2" stroke-linecap="round"/>')
+    weave = "".join(f'<path d="M{x*.16:.1f} -262 L{x} {-197 + (1-abs(x)/72)*9:.0f}" stroke="#a8763a" stroke-width="1.6"/>' for x in (-58, -42, 42, 58))
+    dia = "".join(f'<path d="M0 {y-w} L{w} {y} L0 {y+w} L{-w} {y}Z" fill="{INK}"/><circle cx="0" cy="{y}" r="{w*.3:.1f}" fill="{STRAW}"/>' for y, w in ((-243, 5), (-228, 7), (-210, 9)))
+    return (f'<path d="M4 -262 Q2 -292 20 -312 Q26 -288 12 -260Z" fill="#5a3d2b" {O2}/><path d="M8 -264 Q12 -290 19 -306" stroke="#a5846a" stroke-width="1.5" fill="none"/>'
+            f'<path d="M-10 -262 Q0 -270 10 -262 Q34 -224 76 -196 Q0 -174 -76 -196 Q-34 -224 -10 -262Z" fill="{STRAW}" {O}/>' + weave +
+            f'<path d="M-5 -262 L-20 -188 M5 -262 L20 -188" stroke="{INK}" stroke-width="2"/>' + dia +
+            f'<path d="M-70 -197 Q0 -178 70 -197" stroke="{INK}" stroke-width="2" stroke-dasharray="4 4" fill="none"/>'
+            + rose(-15, -262, 11) + rose(17, -260, 11) + rose(1, -268, 12))
+
+
+def _embroidered_dress():
+    """Black velvet blouse with gold lace, coloured lines and buttons; two coin belts; flowered skirt bands."""
+    lines = "".join(f'<path d="M-19 {y} H19" stroke="{c}" stroke-width="2.4"/>' for y, c in
+                    ((-104, "#fff"), (-97, "#5b8def"), (-90, "#fff"), (-83, "#e9785a")))
+    buttons = "".join(f'<circle cx="0" cy="{y}" r="3" fill="{GOLD}" {O2}/>' for y in (-108, -100, -92, -84))
+    coins = "".join(f'<circle cx="{x}" cy="{y + abs(x)*-.05:.1f}" r="4.8" fill="{SILVER}" {O2}/>' for y in (-70, -60) for x in range(-36, 40, 9))
+    return (f'<path d="M-24 0 v-12 M24 0 v-12" stroke="{INK}" stroke-width="10" stroke-linecap="round"/>'
+            f'<path d="M-40 -66 L-47 -6 Q0 4 47 -6 L40 -66Z" fill="{VELVET}" {O}/>'
+            f'<path d="M-46 -16 Q0 -7 46 -16" stroke="{GOLD}" stroke-width="15" fill="none"/><path d="M-46 -16 Q0 -7 46 -16" stroke="{TEAL}" stroke-width="10" fill="none"/>'
+            f'<path d="M0 -56 V-4" stroke="{GOLD}" stroke-width="16"/><path d="M0 -56 V-4" stroke="{TEAL}" stroke-width="11"/>'
+            + _flower_band([(-37, -14), (-26, -13), (-15, -12), (15, -12), (26, -13), (37, -14), (0, -47), (0, -36), (0, -25), (0, -13)]) +
+            f'<path d="M-36 -128 Q0 -136 36 -128 L42 -66 Q0 -58 -42 -66Z" fill="{VELVET}" {O}/>'
+            f'<path d="M-15 -131 L0 -112 L15 -131Z" fill="#fff"/>'
+            + lines + f'<path d="M-24 -131 L-5 -110 M24 -131 L5 -110" stroke="{GOLD}" stroke-width="6" stroke-linecap="round"/>'
+            f'<path d="M-21 -110 V-76 M21 -110 V-76" stroke="{GOLD}" stroke-width="4" stroke-dasharray="3 1"/>' + buttons + coins)
+
+
+def _striped_cuffs():
+    """White stripes and gold lace on the sleeves, for arms that hang down."""
+    out = ""
+    for s in (-1, 1):
+        out += (f'<g transform="translate({s*44} -54) rotate({s*-7})"><path d="M-7 -23 h14 M-7 -17 h14" stroke="#eef2f6" stroke-width="3"/>'
+                f'<path d="M-7.5 -10.5 h15" stroke="{GOLD}" stroke-width="4"/></g>')
+    return out
+
+
+def _earrings():
+    """Gold rings."""
+    return "".join(f'<circle cx="{x}" cy="-151" r="4.5" fill="none" stroke="{GOLD}" stroke-width="3"/>' for x in (-46, 46))
+
+
+def suminundu(x, y, s=1.0, mouth="smile"):
+    """Huminodun's mother, in the hat and black-and-gold dress from a photo of KadazanDusun women."""
+    c = _embroidered_dress() + _arms("down", VELVET, SKINS[1]) + _striped_cuffs()
+    # tied-back hair, so the dress can be seen
+    head = _head(SKINS[1], "short", "open", "", mouth)
+    return g(c + head + _earrings() + _woven_hat(), x, y, s)
+
+
+BEAD_COLOURS = ["#3aa66b", "#fff", "#e2363f", "#4a90d9", "#f2b705", "#f0a6b8"]
+
+
+def _bead_string(x0, y0, x1, y1, n, off=0, r=3, bend=0):
+    """n coloured beads on a string between two points; bend curves it sideways."""
+    pts = []
+    for i in range(n):
+        t = i/(n-1)
+        pts.append((x0+(x1-x0)*t+bend*4*t*(1-t), y0+(y1-y0)*t))
+    line = "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in pts)
+    return (f'<path d="{line}" stroke="{INK}" stroke-width="{2*r+2}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+            + "".join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{BEAD_COLOURS[(i+off)%6]}"/>' for i, (x, y) in enumerate(pts)))
+
+
+def _bead_loop(depth, width, colours, r=2.8, n=39):
+    """A long bead necklace hanging from the headdress in a U shape."""
+    pts = []
+    for i in range(n):
+        t = i / (n - 1); u = 1 - t
+        pts.append((-width*u**3 - 3*(width+6)*u*u*t + 3*(width+6)*u*t*t + width*t**3, -204*(u**3+t**3) + 3*depth*u*t))
+    line = "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in pts)
+    return (f'<path d="{line}" stroke="{INK}" stroke-width="{2*r+1.8:.1f}" fill="none" stroke-linecap="round"/>'
+            + "".join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{colours[i % len(colours)]}"/>' for i, (x, y) in enumerate(pts)))
+
+
+def _sash(d):
+    """A strip of purple and gold woven cloth."""
+    return "".join(f'<path d="{d}" stroke="{c}" stroke-width="{w}" fill="none"{x}/>' for c, w, x in (
+        (INK, 23, ""), (PURPLE, 19, ""), ("#fff", 14, ' stroke-dasharray="2.5 2"'), (PURPLE, 11.5, ""), (CLOTH, 9.5, ""),
+        (PURPLE, 4.5, ' stroke-dasharray="2 3.5"'), (CLOTH, 1.6, "")))
+
+
+def _bobohizan_dress():
+    """Black blouse with woven cloth crossing over the chest, silver-coin belt and black skirt."""
+    coins = "".join(f'<circle cx="{x}" cy="{-63 + abs(x)*-.05:.1f}" r="5.2" fill="{SILVER}" {O2}/><circle cx="{x}" cy="{-63 + abs(x)*-.05:.1f}" r="2" fill="#aab4bf"/>' for x in range(-36, 40, 12))
+    blouse, skirt = "M-36 -128 Q0 -136 36 -128 L42 -62 Q0 -54 -42 -62Z", "M-40 -66 L-47 -6 Q0 4 47 -6 L40 -66Z"
+    return (f'<defs><clipPath id="bbl"><path d="{blouse}"/></clipPath></defs>'
+            f'<path d="M-24 0 v-12 M24 0 v-12" stroke="{INK}" stroke-width="10" stroke-linecap="round"/>'
+            f'<path d="{skirt}" fill="{VELVET}"/><path d="{skirt}" fill="none" {O}/>'
+            f'<path d="{blouse}" fill="{VELVET}"/><g clip-path="url(#bbl)">' + _sash("M40 -140 L-3 -52") + _sash("M-40 -140 L3 -52") + f'</g><path d="{blouse}" fill="none" {O}/>'
+            f'<path d="M-41 -65 Q0 -57 41 -65" stroke="{INK}" stroke-width="5" fill="none"/>' + coins)
+
+
+def _bobohizan_headdress():
+    """Tall yellow headdress: bead fringe, gold beaded band, lace, pink top and feathers."""
+    cols = [RED, "#3fa7d6", SUNNY, "#fff", "#f58a42", "#3aa66b", RED, SUNNY, "#3fa7d6", "#a8663f", RED, SUNNY, "#3fa7d6"]
+    tufts = ""
+    for row, (yy, rr) in enumerate(((-272, 23), (-266, 15))):
+        for i in range(13):
+            t = i/12; h = rr + (5 if i % 3 == 0 else 0)
+            tufts += (f'<path d="M-6 2 Q-9 {-h*.7:.0f} 0 {-h} Q9 {-h*.7:.0f} 6 2Z" transform="translate({-58+116*t:.0f} {yy}) rotate({(t-.5)*70 + (8 if (i+row)%2 else -8):.0f})" '
+                      f'fill="{cols[(i+row*4)%13]}" stroke="{INK}" stroke-width="1.6"/>')
+    fringe = "".join(_bead_string(x, -236, x*.98, (-197 if i % 2 else -203) - abs(x)*.03, 8, i*2+1, 2.5) for i, x in enumerate(range(-42, 46, 7)))
+    lace = "".join(f'<circle cx="{x}" cy="{-254 + abs(x)*.05:.1f}" r="5" fill="{SUNNY}" stroke="{GOLD_DK}" stroke-width="1.2"/>' for x in range(-52, 56, 8))
+    beads = "".join(f'<circle cx="{x}" cy="{y}" r="1.7" fill="#fff3c4"/>' for y in (-246, -241) for x in range(-49 + (y == -241)*3, 52, 6))
+    return (tufts + f'<path d="M-52 -250 L-63 -270 Q0 -280 63 -270 L52 -250Z" fill="{PINK}" {O}/>'
+            f'<path d="M-59 -264 Q0 -274 59 -264" stroke="#fff" stroke-width="2.5" stroke-dasharray="3 4" fill="none"/>'
+            f'<path d="M-49 -181 Q0 -201 49 -181 L51 -238 Q0 -244 -51 -238Z" fill="{YELLOW}" {O}/>'
+            f'<path d="M-49 -183 Q0 -203 49 -183" stroke="#3aa66b" stroke-width="3" fill="none"/>' + fringe + lace +
+            f'<path d="M-51 -237 L-53 -251 Q0 -256 53 -251 L51 -237 Q0 -242 -51 -237Z" fill="{LACE}" {O2}/>' + beads)
+
+
+def bobohizan(x, y, s=1.0, arms="down", mouth="smile"):
+    """An older ritual specialist, drawn from a photo of a Bobohizan in ceremonial dress."""
+    skin = SKINS[2]
+    c = _bobohizan_dress() + _arms(arms, VELVET, skin)
+    if arms == "up":  # gold and red lace on the sleeves
+        c += "".join(f'<path d="M{k*57} -150 l{k*14} -5" stroke="{RED}" stroke-width="7"/><path d="M{k*57.5} -152 l{k*14} -5" stroke="{GOLD}" stroke-width="4"/>' for k in (-1, 1))
+    head = _head(skin, "grey", "open", "", mouth)
+    lines = '<path d="M-27 -151 q-3 7 3 12 M27 -151 q3 7 -3 12" stroke="#8a5a3a" stroke-width="2" fill="none" stroke-linecap="round"/>'
+    loops = (_bead_loop(-58, 46, BEAD_COLOURS, 2.6, 41) + _bead_loop(-69, 45, ["#f7ecd2", "#fff"], 2.6, 41)
+             + _bead_loop(-80, 47, ["#2f9e5f", "#48b878"], 2.8))
+    return g(c + head + lines + loops + _bobohizan_headdress(), x, y, s)
 
 
 # ================================================================ scenes
@@ -476,13 +597,13 @@ def fit(part, s=0.5, dx=100, dy=190):
 
 TERMS = {
     "kinoingan": icon(fit(kinoingan(0, 0), 0.62, 100, 196), bg="#ffe9a8"),
-    "suminundu": icon(fit(suminundu(0, 0), 0.62, 100, 196), bg="#e7defc"),
+    "suminundu": icon(fit(suminundu(0, 0), 0.57, 100, 192), bg="#e7defc"),
     "parai": icon(fit(rice_stalk(0, 0), 0.95, 92, 182), bg="#e3f5d6"),
     "bambazon": icon('<circle cx="100" cy="96" r="62" fill="#fff6c9"/>', fit(rice_stalk(0, 0), 0.85, 92, 186),
                      sparkles([(54, 54), (152, 74), (150, 150)]), bg="#e3f5d6"),
     "kaamatan": icon(fit(gong(0, 0), 0.75, 70, 150), fit(rice_stalk(0, 0), 0.7, 148, 186), bg="#ffe9a8"),
-    "bobohizan": icon(fit(bobohizan(0, 0, arms="up"), 0.6, 100, 196), bg="#fde0e0"),
-    "magavau": icon(fit(rice_stalk(0, 0), 0.65, 52, 188), fit(bobohizan(0, 0, arms="up"), 0.5, 128, 196), bg="#fde0e0"),
+    "bobohizan": icon(fit(bobohizan(0, 0, arms="up"), 0.6, 100, 194), bg="#fde0e0"),
+    "magavau": icon(fit(rice_stalk(0, 0), 0.65, 46, 188), fit(bobohizan(0, 0, arms="up"), 0.52, 126, 194), bg="#fde0e0"),
     "tapai": icon(fit(jar(0, 0), 0.9, 90, 176), bg="#fde9d6"),
     "sumazau": icon(fit(villager(0, 0, i=1, arms="out", mouth="open"), 0.6, 100, 196), bg="#e7defc"),
     "unduk-ngadau": icon(fit(huminodun(0, 0, headwear="crown"), 0.55, 100, 196), bg="#ffe9a8"),

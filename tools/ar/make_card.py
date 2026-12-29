@@ -48,6 +48,8 @@ def scene(w, h):
         art.huminodun(700, 700, 0.95, arms="wave", mouth="open"),
         art.person(840, 702, 0.8, outfit="tunic", skin=art.SKINS[1], hair="short", headwear="siga",
                    accent="#2f6fb5", arms="up", mouth="open"),
+        # The printed card still shows the older Bobohizan drawing. Rerunning this script changes the card,
+        # so card.mind must then be compiled again and the new card printed.
         art.bobohizan(990, 704, 0.8),
         art.gong(1080, 680, 0.8), art.jar(420, 690, 0.8), art.sompoton(250, 700, 0.8), art.wakid(1180, 700, 0.7),
         w=1200, h=760,
