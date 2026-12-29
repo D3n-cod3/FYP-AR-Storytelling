@@ -60,3 +60,25 @@ def test_deleting_user_cascades_to_their_data(db_session, make_teacher, make_cla
     assert User.query.filter_by(role="pupil").count() == 0
     assert ReadingProgress.query.count() == 0
     assert Feedback.query.count() == 0
+
+
+def test_picture_changes_are_noticed_even_with_the_same_date_and_size(client, app, tmp_path):
+    """Vercel gives every file the same date, so a same-size edit must still reach browsers with an old copy."""
+    import os
+
+    app.config["CONTENT_DIR"] = tmp_path
+    (tmp_path / "images").mkdir()
+    picture = tmp_path / "images" / "a.svg"
+
+    def save(text):
+        picture.write_text(text)
+        os.utime(picture, (1540000000, 1540000000))
+
+    save("<svg>blue</svg>")
+    old = client.get("/content/a.svg").headers["ETag"]
+    assert client.get("/content/a.svg", headers={"If-None-Match": old}).status_code == 304  # unchanged
+    save("<svg>pink</svg>")
+    r = client.get("/content/a.svg", headers={"If-None-Match": old})
+    assert r.status_code == 200 and b"pink" in r.data
+    assert client.get("/content/nope.svg").status_code == 404
+    assert client.get("/static/js/reader.js").headers["ETag"].count("-") == 0  # code files too

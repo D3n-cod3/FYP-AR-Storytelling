@@ -6,6 +6,7 @@ This is the "application factory" pattern: instead of one global app, a function
 That lets the tests build a separate app with a throwaway in-memory database (TestConfig),
 while the real site uses Config (Supabase or the local SQLite file).
 """
+import hashlib
 import random
 import sqlite3
 from pathlib import Path
@@ -13,6 +14,7 @@ from pathlib import Path
 from flask import Flask, send_from_directory
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
+from werkzeug.utils import safe_join
 
 from .config import Config
 from .extensions import csrf, db, login_manager
@@ -26,6 +28,20 @@ def _sqlite_foreign_keys(dbapi_connection, _record):
     cursor = dbapi_connection.cursor()
     cursor.execute("PRAGMA foreign_keys=ON")
     cursor.close()
+
+
+def send_file_fresh(folder, filename):
+    """Send a file with an ETag (its "version") made from what's inside it.
+
+    Browsers keep a copy and ask whether the ETag changed. Flask's usual ETag uses the file's date and
+    size, but Vercel gives every file the same date, so an edit that kept the size was never noticed.
+    """
+    # safe_join and send_from_directory refuse paths like "../", so files outside the folder can't be read.
+    path = safe_join(str(folder), filename)
+    etag = True
+    if path and Path(path).is_file():
+        etag = hashlib.sha256(Path(path).read_bytes()).hexdigest()[:32]
+    return send_from_directory(folder, filename, etag=etag)
 
 
 def create_app(config_class=Config):
@@ -69,8 +85,10 @@ def create_app(config_class=Config):
     @app.route("/content/<path:filename>")
     def content_file(filename):
         # Story pictures live in content/images, separate from the code.
-        # send_from_directory refuses paths like "../" so files outside that folder can't be read.
-        return send_from_directory(Path(app.config["CONTENT_DIR"]) / "images", filename)
+        return send_file_fresh(Path(app.config["CONTENT_DIR"]) / "images", filename)
+
+    # Flask's own /static/ files are sent the same way.
+    app.view_functions["static"] = lambda filename: send_file_fresh(app.static_folder, filename)
 
     from .cli import register_cli
 
