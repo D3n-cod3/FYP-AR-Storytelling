@@ -259,7 +259,7 @@ def _headwear(kind):
     if kind == "topknot":
         return f'<circle cx="0" cy="-228" r="14" fill="{HAIR}" {O}/><rect x="-14" y="-232" width="28" height="7" rx="3" fill="{GOLD}" {O2}/>'
     if kind == "scarf":
-        return f'<path d="M-52 -168 Q-56 -232 0 -232 Q56 -232 52 -168 Q44 -200 0 -202 Q-44 -200 -52 -168Z" fill="#6c5ce7" {O}/><path d="M-40 -214 Q0 -226 40 -214" stroke="{GOLD}" stroke-width="3" fill="none"/>'
+        return f'<path d="M-52 -168 Q-56 -232 0 -232 Q56 -232 52 -168 Q44 -200 0 -202 Q-44 -200 -52 -168Z" fill="{RED}" {O}/><path d="M-40 -214 Q0 -226 40 -214" stroke="{GOLD}" stroke-width="3" fill="none"/>'
     return ""
 
 
@@ -354,7 +354,7 @@ def kinoingan(x, y, s=1.0, **kw):
 
 
 def suminundu(x, y, s=1.0, **kw):
-    return person(x, y, s, outfit="sinuangga", skin=SKINS[1], hair="bun", headwear="scarf", accent="#6c5ce7", **kw)
+    return person(x, y, s, outfit="sinuangga", skin=SKINS[1], hair="bun", headwear="scarf", **kw)
 
 
 def widow(x, y, s=1.0, **kw):
