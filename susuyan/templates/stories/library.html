@@ -26,7 +26,7 @@
             {% else %}Page {{ done }} of {{ story.page_count }}{% endif %}
           </p>
         {% endif %}
-        <span class="btn btn-small">{{ 'Continue' if done else 'Start reading' }}</span>
+        <span class="btn btn-small">{{ 'Read again' if p and p.completed_at else ('Continue' if done else 'Start reading') }}</span>
       </div>
     </a>
   {% endfor %}

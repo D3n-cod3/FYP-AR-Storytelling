@@ -7,7 +7,7 @@ export class BookState {
   constructor(story) {
     this.story = story;
     this.closed = true;
-    this.page = story.start_page;  // where the pupil left off (furthest page reached)
+    this.page = story.start_page;  // where the pupil left off, or page 1 of a finished story
     this.allowed = story.allowed_page;
     this.checkpoints = new Set(story.pages.filter((p) => p.checkpoint).map((p) => p.number));
   }
@@ -18,7 +18,8 @@ export class BookState {
 
   // "open" a closed book, show the "checkpoint" quiz, turn to the "next" page, "end" of the story,
   // or "locked" (the next page isn't allowed yet).
-  // The checkpoint quiz comes up every time the reader gets to it, even when re-reading (as on the website).
+  // The checkpoint quiz comes up every time the reader gets to it until the story is finished. After that
+  // the server no longer marks the answered ones as checkpoints (as on the website).
   nextAction() {
     if (this.closed) return "open";
     if (this.checkpoints.has(this.page)) return "checkpoint";

@@ -19,6 +19,21 @@ def checkpoint_pages(story):
     return [q.after_page for q in rows]
 
 
+def start_page(progress):
+    """Where a story opens: the page the pupil stopped at, or page 1 if they've finished it (or not started).
+
+    progress: the pupil's ReadingProgress row for the story, or None.
+    """
+    if progress is None or progress.completed_at or not progress.furthest_page:
+        return 1
+    return progress.furthest_page
+
+
+def skips_checkpoint(progress, page_number):
+    """True if re-reading shouldn't open this checkpoint: the story is finished and the quiz was answered."""
+    return bool(progress and progress.completed_at and progress.passed(page_number))
+
+
 def blocking_checkpoint(user, story, pages=None):
     """The page number of the first checkpoint the pupil still has to answer, or None.
 

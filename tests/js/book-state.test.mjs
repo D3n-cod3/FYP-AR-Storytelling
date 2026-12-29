@@ -58,7 +58,7 @@ test("Back is only possible after page 1 of an open book", () => {
   assert.equal(book.canGoBack(), true);
 });
 
-test("a checkpoint answered before is asked again when re-reading", () => {
+test("a checkpoint answered before is asked again while the story is unfinished", () => {
   const story = demoStory({ allowed_page: 4 });
   story.pages[1].checkpoint_passed = true;
   const book = new BookState(story);

@@ -15,7 +15,9 @@ from sqlalchemy.orm import selectinload
 from ..extensions import db
 from ..models import Page, Quiz, ReadingProgress, Story
 from ..services.badges import celebration, check_badges
-from ..services.progress import allowed_page, blocking_checkpoint, checkpoint_pages, get_progress, record_page_read
+from ..services.progress import (
+    allowed_page, blocking_checkpoint, checkpoint_pages, get_progress, record_page_read, skips_checkpoint, start_page,
+)
 from ..services.quiz import best_attempt, grade_attempt
 from ..services.visit_words import unlock_visit_words
 from .narration import LANGUAGES, narration_sources
@@ -39,14 +41,6 @@ def card():
 
 
 # ------------------------------------------------------------------ JSON API
-def _start_page(progress):
-    """Where to open the AR book: the furthest page reached (like the website's "Continue"),
-    but a finished story starts again from page 1."""
-    if progress is None or progress.completed_at or not progress.furthest_page:
-        return 1
-    return progress.furthest_page
-
-
 def _titles(story):
     return {"en": story.title_en, "ms": story.title_ms, "kd": story.title_kd}
 
@@ -92,7 +86,8 @@ def story(slug):
             "text": {"en": page.text_en, "ms": page.text_ms, "kd": page.text_en if kd_missing else page.text_kd},
             "kd_missing": kd_missing,
             "terms": [t.slug for t in page.terms],
-            "checkpoint": page.number in checkpoints,
+            # False once the story is finished and the quiz answered, so re-reading isn't interrupted.
+            "checkpoint": page.number in checkpoints and not skips_checkpoint(progress, page.number),
             "checkpoint_passed": bool(progress and progress.passed(page.number)),
             "narration": {lang: narration[(page.id, lang)] for lang in LANGUAGES},
         })
@@ -110,7 +105,7 @@ def story(slug):
         lang=current_user.reader_lang if current_user.reader_lang in LANGUAGES else "en",
         tracked=current_user.can_be_tracked,
         allowed_page=allowed_page(current_user, story, checkpoints),
-        start_page=_start_page(progress),
+        start_page=start_page(progress),
         pages=page_list, terms=terms,
     )
 

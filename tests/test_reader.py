@@ -97,3 +97,22 @@ def test_teacher_can_preview_any_page_without_recording(client, demo_story, make
 
 def test_story_pages_require_login(client, demo_story):
     assert client.get("/stories/demo/1").status_code == 302
+
+
+def test_finished_story_reads_again_from_page_1_without_quizzes(client, demo_story, pupil, login, finish_story):
+    finish_story(pupil, demo_story)
+    login(client, pupil)
+    assert client.get("/stories/demo").headers["Location"].endswith("/stories/demo/1")
+    assert b"Read again" in client.get("/stories").data
+    r = client.get("/stories/demo/2")  # the checkpoint page: Next goes straight on
+    assert b'data-next-url="/stories/demo/3"' in r.data and b"Quiz time" not in r.data
+    # Still finished, and still starts from page 1 if they stop halfway through re-reading.
+    assert get_progress(pupil, demo_story).furthest_page == 4
+    assert client.get("/stories/demo").headers["Location"].endswith("/stories/demo/1")
+
+
+def test_finished_story_still_asks_a_quiz_that_was_never_answered(client, demo_story, pupil, login, finish_story):
+    finish_story(pupil, demo_story)
+    get_progress(pupil, demo_story).checkpoints_passed = ""
+    login(client, pupil)
+    assert b'data-next-url="/stories/demo/2/checkpoint"' in client.get("/stories/demo/2").data

@@ -131,3 +131,19 @@ def login():
         return client.post("/login", data={"username": user.username, "password": password})
 
     return _login
+
+
+@pytest.fixture
+def finish_story():
+    """Reads a whole story as a pupil, answering its checkpoints on the way."""
+    from susuyan.services.progress import checkpoint_pages, get_progress, record_page_read
+
+    def _finish(pupil, story):
+        for n in range(1, story.page_count + 1):
+            record_page_read(pupil, story, n)
+            if n in checkpoint_pages(story):
+                get_progress(pupil, story).mark_passed(n)
+                db.session.commit()
+        assert get_progress(pupil, story).completed_at is not None
+
+    return _finish

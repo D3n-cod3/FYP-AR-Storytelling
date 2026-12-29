@@ -9,6 +9,7 @@ from ..extensions import db
 from ..models import Quiz, Story, Term
 from ..services.progress import (
     allowed_page, blocking_checkpoint, checkpoint_pages, collect_term, get_progress, record_page_read,
+    skips_checkpoint, start_page,
 )
 from ..services.badges import celebration, check_badges
 from ..services.quiz import best_attempt, grade_attempt, parse_answers
@@ -60,13 +61,13 @@ def page_text(page, lang):
     return page.text(lang), False
 
 
-def next_url_for(story, number, pages=None):
+def next_url_for(story, number, pages=None, progress=None):
     """Where the Next button goes: the checkpoint after this page, the next page, or the end.
 
-    The checkpoint is asked every time the reader gets to it, even when re-reading a story
-    (retakes are allowed and only the best score counts, so it's extra practice).
+    Until the story is finished, the checkpoint is asked every time the reader gets to it (only the
+    best score counts, so it's extra practice). Re-reading a finished story skips the answered ones.
     """
-    if number in (checkpoint_pages(story) if pages is None else pages):
+    if number in (checkpoint_pages(story) if pages is None else pages) and not skips_checkpoint(progress, number):
         return url_for("stories.checkpoint", slug=story.slug, number=number)
     if number < story.page_count:
         return url_for("stories.read", slug=story.slug, number=number + 1)
@@ -85,11 +86,10 @@ def library():
 @bp.route("/stories/<slug>")
 @login_required
 def resume(slug):
-    """Open a story where the pupil left off (page 1 if they haven't started)."""
+    """Open a story where the pupil left off, or at page 1 if they haven't started or have finished it."""
     story = story_or_404(slug)
     progress = get_progress(current_user, story) if current_user.can_be_tracked else None
-    number = progress.furthest_page if progress and progress.furthest_page else 1
-    return redirect(url_for("stories.read", slug=slug, number=number))
+    return redirect(url_for("stories.read", slug=slug, number=start_page(progress)))
 
 
 @bp.route("/stories/<slug>/<int:number>")
@@ -104,7 +104,7 @@ def read(slug, number):
     pages = checkpoint_pages(story)  # loaded once and passed to the helpers below
     # Holding the progress row keeps it in the session, so the helpers' get_progress() calls reuse it
     # instead of each asking the database again.
-    progress = get_progress(current_user, story)  # noqa: F841
+    progress = get_progress(current_user, story)
     limit = allowed_page(current_user, story, pages)
     # Skipping ahead isn't allowed: send the pupil to the checkpoint they owe, or to their next page.
     if number > limit:
@@ -117,12 +117,14 @@ def read(slug, number):
     # (Pupils waiting for consent: the words unlock for this visit only and nothing is saved.)
     new_terms = record_page_read(current_user, story, number, pages) or unlock_visit_words(current_user, page.terms)
     new_badges = check_badges(current_user)
+    if current_user.can_be_tracked:
+        progress = get_progress(current_user, story)  # record_page_read may just have created it
     lang = current_user.reader_lang if current_user.reader_lang in LANGUAGES else "en"
     text, kd_missing = page_text(page, lang)
     return render_template(
         "stories/reader.html",
         story=story, page=page, lang=lang, languages=LANGUAGES, text=text, kd_missing=kd_missing,
-        next_url=next_url_for(story, number, pages),
+        next_url=next_url_for(story, number, pages, progress),
         prev_url=url_for("stories.read", slug=slug, number=number - 1) if number > 1 else None,
         allowed=allowed_page(current_user, story, pages),
         celebrate=celebration(new_badges, new_terms),

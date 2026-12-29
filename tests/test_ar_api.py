@@ -187,3 +187,5 @@ def test_finished_story_opens_at_the_beginning(client, login, pupil, demo_story)
     story = get_json(client, "/api/ar/stories/demo")
     assert story["start_page"] == 1
     assert story["allowed_page"] == 4  # every page can still be opened
+    # The quizzes are already done, so they don't come up again.
+    assert [p["number"] for p in story["pages"] if p["checkpoint"]] == []

@@ -216,7 +216,7 @@ async function onNext() {
 }
 
 // The checkpoint after this page: the quiz box pops up over the blurred book, every time the reader
-// gets here. Once it's answered (right or wrong, as on the website) the next page opens.
+// gets here until the story is finished. Once it's answered (right or wrong, as on the website) the next page opens.
 async function runCheckpoint() {
   const page = app.state.page;
   show("ar-bar", false);

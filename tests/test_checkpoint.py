@@ -68,8 +68,8 @@ def test_three_stars_shown_for_all_correct(client, at_checkpoint):
     assert b'aria-label="3 stars"' in r.data
 
 
-def test_reader_asks_the_checkpoint_again_when_rereading(client, at_checkpoint):
-    # The quiz comes up every time the reader reaches it, even if it was answered before (extra practice).
+def test_reader_asks_the_checkpoint_again_until_the_story_is_finished(client, at_checkpoint):
+    # Going back in an unfinished story asks the quiz again (extra practice).
     client.post("/stories/demo/2/checkpoint", data=answers(at_checkpoint))
     r = client.get("/stories/demo/2")
     assert b'data-next-url="/stories/demo/2/checkpoint"' in r.data
