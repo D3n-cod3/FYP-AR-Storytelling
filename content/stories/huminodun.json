@@ -1,7 +1,7 @@
 {
   "slug": "huminodun",
   "position": 1,
-  "title": {"en": "The Legend of Huminodun", "ms": "Legenda Huminodun", "kd": "Huminodun"},
+  "title": {"en": "The Legend of Huminodun", "ms": "Legenda Huminodun", "kd": "Susuyan di Huminodun"},
   "summary": {
     "en": "How a kind girl's love brought rice to the people, and why we celebrate Kaamatan.",
     "ms": "Bagaimana kasih seorang gadis yang baik hati membawa padi kepada rakyat, dan mengapa kita meraikan Kaamatan."
@@ -14,7 +14,7 @@
       "text": {
         "en": "Long, long ago, the creator Kinoingan lived with his wife Suminundu. They had a daughter named Huminodun. She was kind, gentle and loved by everyone.",
         "ms": "Pada zaman dahulu kala, Kinoingan, sang pencipta, tinggal bersama isterinya Suminundu. Mereka mempunyai seorang anak perempuan bernama Huminodun. Dia baik hati, lemah lembut dan disayangi semua orang.",
-        "kd": "translation needed"
+        "kd": "Ontok nopo di pogulu, i Kinoingan, i gompomorun, misugku miampai sawo disio Suminundu. Yolo nopo diti haro songulun tanak tondu kingaran Huminodun. Olinuud om oupusan tomod isido."
       },
       "terms": ["kinoingan", "suminundu"],
       "checkpoint": null,
@@ -26,7 +26,7 @@
       "text": {
         "en": "In those days, people did not have rice. They ate roots, leaves and wild fruits from the forest. Then a long, dry season came. The rivers grew thin and the plants dried up.",
         "ms": "Pada masa itu, manusia tidak mempunyai padi. Mereka makan ubi, daun dan buah-buahan liar dari hutan. Kemudian datanglah musim kemarau yang panjang. Sungai menjadi cetek dan tumbuh-tumbuhan menjadi kering.",
-        "kd": "translation needed"
+        "kd": "Kaantakan nopo dii, aiso tomod parai do tongoulun. Takaanon nopo tongoulun nga miagal ko woih, roun om tua'ua tolias mantad talun. Korikot nodi timpu magadau di amu ogigina linaid. Nangarasak tomod bawang om noriyou ngawi susumuni."
       },
       "terms": [],
       "checkpoint": null,
@@ -38,7 +38,7 @@
       "text": {
         "en": "Soon there was almost nothing left to eat. The people grew weak and the children cried at night. Kinoingan watched them, and his heart was heavy. \"How can I help my people?\" he wondered.",
         "ms": "Tidak lama kemudian, hampir tiada lagi makanan. Rakyat menjadi lemah dan kanak-kanak menangis pada waktu malam. Kinoingan melihat mereka dan hatinya sangat sedih. \"Bagaimanakah aku boleh membantu rakyatku?\" fikirnya.",
-        "kd": "translation needed"
+        "kd": "Katalib piipiro tadau, aiso toomod no takaanon. Nokokugui ngawi tongoulun om songihad-ihad ngawi tangaanak tikid tuong. Okolu tomod ginawo di Kinoingan kokito. \"Ingkuro oku monguhup tongoulun ku diti?\" Boros ka ginawo di Kinoingan."
       },
       "terms": [],
       "checkpoint": {
@@ -73,7 +73,7 @@
       "text": {
         "en": "Huminodun saw how sad her father was. \"Father, I want to help our people,\" she said softly. \"I will give everything I have, so that they never go hungry again.\" Kinoingan and Suminundu held her close. They loved her very much.",
         "ms": "Huminodun melihat betapa sedihnya bapanya. \"Ayah, saya mahu membantu rakyat kita,\" katanya dengan lembut. \"Saya akan memberikan segala-galanya supaya mereka tidak akan kelaparan lagi.\" Kinoingan dan Suminundu memeluknya erat. Mereka sangat menyayanginya.",
-        "kd": "translation needed"
+        "kd": "Kopurimon tomod i Huminodun songkuro topurimanan tapa disido. \"Apa, monguhup oku tulun tokou.\" Boros ka di Huminodun. \"Tahakan ku ngawi-ngawi mooi do amu no di tulun tokou louson.\" Ogirot tomod gapus diolo kumaad disido, oupus tomod toisanan."
       },
       "terms": [],
       "checkpoint": null,
@@ -85,7 +85,7 @@
       "text": {
         "en": "Huminodun hugged her mother goodbye. She walked with her father to a quiet field. There, she closed her eyes peacefully, as if falling into a deep, gentle sleep, and she did not wake again.",
         "ms": "Huminodun memeluk ibunya untuk mengucapkan selamat tinggal. Dia berjalan bersama bapanya ke sebuah ladang yang sunyi. Di situ, dia menutup matanya dengan tenang, seolah-olah tidur dengan lena, dan dia tidak bangun lagi.",
-        "kd": "translation needed"
+        "kd": "Ginapus tomod di Huminodun tina disido montok di tohuri no. Minamanau isido miampai tapa disido h'id iso kinoyonon. Montok dii, ungkodom no i Huminodun, miagal-agal di koodop kokitanan om amu no dii isido tuminungag."
       },
       "terms": [],
       "checkpoint": null,
@@ -97,7 +97,7 @@
       "text": {
         "en": "With great care, Kinoingan laid his daughter's gift into the earth. He watched over the field day and night. Then, something wonderful began to happen.",
         "ms": "Dengan penuh kasih, Kinoingan menyemadikan pemberian anaknya ke dalam tanah. Dia menjaga ladang itu siang dan malam. Kemudian, sesuatu yang menakjubkan mula berlaku.",
-        "kd": "translation needed"
+        "kd": "Miampai poimponu lisih, pinatahak di Kinoingan titahak tanak disio id salom do tana'. Tamangan tomod di Kinoingan kinoyonon dii mantad kosuabon gisom totuong. Om kosiliu no iso kaantakan timpu dii."
       },
       "terms": [],
       "checkpoint": {
@@ -142,7 +142,7 @@
       "text": {
         "en": "Little green shoots pushed up from the ground. They grew taller and taller until they became parai, the rice plant, heavy with golden grain. Maize, ginger and coconut trees grew there too.",
         "ms": "Pucuk-pucuk hijau kecil muncul dari tanah. Ia tumbuh semakin tinggi sehingga menjadi parai, iaitu pokok padi, yang sarat dengan bijian keemasan. Jagung, halia dan pokok kelapa juga tumbuh di situ.",
-        "kd": "translation needed"
+        "kd": "Tunduk-tunduk otomou koimbulai mantad tana'. Kosuni tomod susunion diti gisom kosiiu do parai. Luong, layo, om puun piasau nga nokosuni ngawi."
       },
       "terms": ["parai"],
       "checkpoint": null,
@@ -154,7 +154,7 @@
       "text": {
         "en": "The spirit of Huminodun lived on inside the rice. The people call this rice spirit Bambazon. That is why they take good care of every grain and never waste it.",
         "ms": "Semangat Huminodun terus hidup di dalam padi. Rakyat memanggil semangat padi ini Bambazon. Itulah sebabnya mereka menjaga setiap butir padi dengan baik dan tidak membazirkannya.",
-        "kd": "translation needed"
+        "kd": "Otilombus apasi sunduan di Huminodun id salom do parai. Sunduan parai nopo diti nga linohou sabaagi Bambazon. Iri no nokuro tamangan toomod parai om amu kawasa popinrubaton."
       },
       "terms": ["bambazon"],
       "checkpoint": null,
@@ -166,7 +166,7 @@
       "text": {
         "en": "From then on, the people never went hungry again. Every year, after the rice harvest, they come together to give thanks. This celebration is called Kaamatan, the harvest festival.",
         "ms": "Sejak itu, rakyat tidak pernah kelaparan lagi. Setiap tahun, selepas menuai padi, mereka berkumpul untuk bersyukur. Perayaan ini dipanggil Kaamatan, iaitu Pesta Menuai.",
-        "kd": "translation needed"
+        "kd": "Kalapas dii, amu no dii insan tongoulun louson. Tikid toun, kalapas mongomot parai, tumimung ngawi mooi do mongunsikou. Kapanaandakan diti linohou sabaagi do Tadau Kaamatan."
       },
       "terms": ["kaamatan"],
       "checkpoint": {
@@ -211,7 +211,7 @@
       "text": {
         "en": "At Kaamatan, a Bobohizan, the ritual priestess, leads the Magavau ceremony to thank the rice spirit. Families share food and tapai, and everyone dances the sumazau to the sound of the gongs.",
         "ms": "Semasa Kaamatan, seorang Bobohizan, iaitu ketua upacara wanita, mengetuai upacara Magavau untuk berterima kasih kepada semangat padi. Keluarga berkongsi makanan dan tapai, dan semua orang menari sumazau mengikut bunyi gong.",
-        "kd": "translation needed"
+        "kd": "Maso timpu kaamatan, songulun Bobohizan, luguan ritual tongondu, sumiliu momuruan ritual Magavau mooi do mongunsikou kumaa sunduan parai. Paganakan mogiilang takaanon om tiinumon, om toinsanan tongoulun sumayau Sumazau moyo tuni gong."
       },
       "terms": ["bobohizan", "magavau", "tapai", "sumazau"],
       "checkpoint": null,
@@ -223,7 +223,7 @@
       "text": {
         "en": "Young women also take part in the Unduk Ngadau, a pageant that honours Huminodun's beauty and her kind heart. And every grain of rice we eat reminds us of her great love.",
         "ms": "Gadis-gadis juga menyertai Unduk Ngadau, iaitu pertandingan yang memperingati kecantikan Huminodun dan hatinya yang baik. Setiap butir nasi yang kita makan mengingatkan kita tentang kasih sayangnya yang besar.",
-        "kd": "translation needed"
+        "kd": "Kosumandakan nga moyo Unduk Ngadau, piboi'an montok momusorou kolumisan di Huminodun om kosonongon ginawo. Tikid takano di naakon tokou nopo nga montok momusorou lisih disido di amu ogigina."
       },
       "terms": ["unduk-ngadau"],
       "checkpoint": null,
