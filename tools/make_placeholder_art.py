@@ -175,16 +175,40 @@ def sea(y=420):
 
 
 def longhouse(x, y, s=1.0):
-    """A bamboo house on stilts with a thatched roof."""
-    stilts = "".join(f'<rect x="{px}" y="40" width="10" height="56" fill="#8a5a32" {O2}/>' for px in (-80, -30, 20, 70))
-    slats = "".join(f'<path d="M{px} -12 V40" stroke="#b07a42" stroke-width="2"/>' for px in range(-84, 90, 14))
-    return g(f'{stilts}<rect x="-95" y="-14" width="190" height="56" rx="4" fill="#d9a35b" {O}/>{slats}'
-             f'<path d="M-118 -10 L0 -96 L118 -10 Z" fill="#c9923d" {O}/>'
-             f'<path d="M-100 -22 L0 -86 L100 -22" fill="none" stroke="#a87428" stroke-width="3"/>'
-             f'<path d="M-80 -36 L0 -76 L80 -36" fill="none" stroke="#a87428" stroke-width="3"/>'
-             f'<rect x="-16" y="4" width="32" height="38" fill="#6b4423" {O2}/>'
-             f'<rect x="38" y="2" width="30" height="20" fill="#6b4423" {O2}/>'
-             f'<path d="M-30 96 L-14 42 M-38 82 h20 M-34 66 h18" stroke="#8a5a32" stroke-width="5" stroke-linecap="round"/>', x, y, s)
+    """A traditional Dusun house, from photos: shaggy thatched roof, bamboo walls, verandah, ladder and many stilts."""
+    thatch, straw, dark_straw, wood, post = "#a98f68", "#cdb78d", "#7f6847", "#8b4f2d", "#6b4a30"
+
+    def fringe(x0, y0, x1, y1, n, drop=7):
+        """The uneven bottom edge of the thatch, as path steps from one end to the other."""
+        steps = ""
+        for i in range(n):
+            a, b = i / n, (i + 1) / n
+            steps += f" L{x0 + (x1 - x0) * (a + b) / 2:.1f} {y0 + (y1 - y0) * (a + b) / 2 + drop + i * 5 % 4:.1f} L{x0 + (x1 - x0) * b:.1f} {y0 + (y1 - y0) * b:.1f}"
+        return steps
+    back_posts = "".join(f'<path d="M{px} 42 V86" stroke="#4a3322" stroke-width="5"/>' for px in range(-88, 100, 22))
+    posts = "".join(f'<rect x="{px - 4}" y="40" width="8" height="56" fill="{post}" {O2}/>' for px in (-102, -68, -34, 34, 68, 102))
+    bamboo = "".join(f'<path d="M{px} -16 V36" stroke="#b98242" stroke-width="1.6"/>' for px in range(-34, 106, 7))
+    frame = f'<path d="M-40 10 H108 M22 -16 V36 M50 -16 V36 M86 -16 V36" stroke="{wood}" stroke-width="3.2"/>'
+    walls = (f'<rect x="-108" y="-16" width="68" height="52" fill="#4a3322"/><rect x="-40" y="-16" width="148" height="52" fill="#dba95f" {O2}/>{bamboo}{frame}'
+             f'<rect x="56" y="-6" width="24" height="22" fill="#4a3322" {O2}/><path d="M68 -6 V16" stroke="{wood}" stroke-width="2.4"/>')
+    rail = (f'<path d="M-108 14 H-40" stroke="{INK}" stroke-width="6.5"/><path d="M-108 14 H-40" stroke="{wood}" stroke-width="3.5"/>'
+            + "".join(f'<path d="M{px} 14 V38" stroke="{wood}" stroke-width="3"/>' for px in range(-102, -40, 10)) + f'<path d="M-106 -14 V38" stroke="{post}" stroke-width="5"/>')
+    floor = f'<rect x="-114" y="35" width="228" height="9" rx="2" fill="{wood}" {O2}/>'
+    roof = f"M-134 -2 L-4 -116 Q0 -119 4 -116 L134 -2" + fringe(134, -2, -134, -2, 30) + "Z"
+    straws = ""
+    for row, ry in enumerate(range(-98, -8, 11)):
+        half = (ry + 116) * 1.13 - 8
+        n = max(1, int(half * 2 / 15))
+        straws += "".join(f'<path d="M{-half + (i + .5) * 2 * half / n:.1f} {ry + (i * 7 + row * 3) % 5} l{(i * 5 + row) % 5 - 2} 10" stroke="{straw if (i + row) % 3 else dark_straw}" stroke-width="2" stroke-linecap="round"/>' for i in range(n))
+    boards = "M-140 6 L4 -122 M140 6 L-4 -122"                                    # roof boards that cross at the top
+    gable = (f'<path d="{roof}" fill="{thatch}" {O}/>{straws}<path d="{boards}" stroke="{INK}" stroke-width="10" stroke-linecap="round" fill="none"/><path d="{boards}" stroke="{wood}" stroke-width="5.5" stroke-linecap="round" fill="none"/>'
+             f'<path d="M-13 -62 L0 -76 L13 -62 V-46 H-13Z" fill="#4a3322" {O2}/><path d="M0 -74 V-46" stroke="{wood}" stroke-width="2.4"/>')
+    ladder = (f'<rect x="-18" y="4" width="32" height="33" fill="#4a3322" {O2}/>'
+              f'<path d="M-15 38 L-24 98 M13 38 L22 98" stroke="{INK}" stroke-width="9" stroke-linecap="round"/><path d="M-15 38 L-24 98 M13 38 L22 98" stroke="#a5713f" stroke-width="5" stroke-linecap="round"/>'
+              + "".join(f'<path d="M{-15 - i * 1.7:.1f} {46 + i * 11} H{13 + i * 1.7:.1f}" stroke="{INK}" stroke-width="7.5"/><path d="M{-15 - i * 1.7:.1f} {46 + i * 11} H{13 + i * 1.7:.1f}" stroke="#c08a52" stroke-width="4"/>' for i in range(5)))
+    cover = (f'<path d="M-22 -20 H18 L32 8{fringe(32, 8, -36, 8, 9, 6)}Z" fill="#b89d74" {O2}/>'
+             + "".join(f'<path d="M{px} {py} l{(px % 3) - 1} 8" stroke="{straw if (px + py) % 4 else dark_straw}" stroke-width="2" stroke-linecap="round"/>' for py, xs in ((-15, range(-18, 18, 8)), (-4, range(-24, 26, 9))) for px in xs))
+    return g(back_posts + posts + walls + rail + floor + ladder + gable + cover, x, y, s)
 
 
 def tree(x, y, s=1.0, nunuk=False, dry=False):
@@ -831,13 +855,13 @@ HUMINODUN = {
     "cover": [sky(), sun(), cloud(150, 110), kinabalu(560, 400, 0.7), terraces(400, golden=True),
               huminodun(400, 470, 1.15, arms="wave", mouth="open"), rice_stalk(150, 470, 1.1), rice_stalk(650, 470, 1.1),
               frame("The Legend of Huminodun")],
-    "p1": [sky(), sun(), cloud(170, 100), hills(), ground(), longhouse(620, 330, 0.95),
+    "p1": [sky(), sun(), cloud(170, 100), hills(), ground(), longhouse(650, 330, 0.95),
            kinoingan(250, 520, 0.9), suminundu(380, 520, 0.9), huminodun(490, 525, 0.72, arms="wave", mouth="open")],
     "p2": [sky("#f6c56e", "#fde8c2"), sun(640, 100, 54), ground("#c9a865"),
            '<path d="M60 600 Q160 520 120 470" stroke="#9c7a43" stroke-width="5" fill="none"/>', tree(150, 450, 1.1, dry=True),
            '<path d="M480 600 Q520 520 620 480 T790 440" stroke="#8fc6de" stroke-width="12" fill="none" stroke-linecap="round"/>',
            villager(340, 540, 0.85, i=2, arms="out", mouth="sad")],
-    "p3": [night_sky(), ground("#5d6b4a"), longhouse(580, 360, 1.0),
+    "p3": [night_sky(), ground("#5d6b4a"), longhouse(645, 360, 1.0),
            villager(230, 550, 0.8, i=1, mouth="sad", arms="hug"), villager(330, 555, 0.6, i=2, mouth="sad"),
            kinoingan(450, 555, 0.85, mouth="sad")],
     "p4": [sky("#ffcf9e", "#fff0dc"), hills("#b5dc95", "#93c978"), ground(),
