@@ -5,8 +5,10 @@ KadazanDusun traditional dress, based on published descriptions (MySabah.com, Bo
 Sabah Guide):
   * women: black sinuangga blouse with gold trim and a row of gold buttons, black wrap skirt
     (tapi) with woven bands, silver-coin belt (himpogot) and brass-ring belt (tangkong);
-  * men: black jacket with gold trim, red sash, and the siga head-cloth folded into a peak
-    like Mount Kinabalu;
+  * Kinoingan: long black jacket with red and gold lace, and the siga (black woven head cloth with
+    a pointed front and gold lace edges);
+  * village children: boys in a black and gold peaked cap and short-sleeved shirt, girls in a
+    sleeveless black blouse with gold buttons and a long skirt;
   * Unduk Ngadau: tall crown with feathers and paddy-gold ornaments;
   * Bobohizan (ritual specialist): tall headdress with bead strings and feathers, long bead
     necklaces and woven cloth crossed over a black blouse;
@@ -16,6 +18,7 @@ These are still placeholders for a real illustrator, but consistent and child-fr
 Run:  python tools/make_placeholder_art.py
 """
 import math
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -40,6 +43,7 @@ CHEEK = "#ff8a8a"
 TEAL = "#2a9d8f"
 PINK = "#e8467c"
 STRAW = "#d9a866"
+ORANGE_LACE = "#eda035"
 PURPLE = "#6a45b0"         # Bobohizan: woven cloth and headdress
 CLOTH = "#d8b25a"
 YELLOW = "#f4dc6a"
@@ -242,11 +246,8 @@ def _head(skin, hair_style, eyes, headwear, expression):
 
 
 def _headwear(kind):
-    if kind == "siga":  # woven head-cloth folded into a Kinabalu-like peak
-        return (f'<path d="M-50 -186 Q0 -206 50 -186 L46 -204 L30 -214 L22 -236 L8 -222 L-4 -244 L-14 -220 L-30 -230 L-40 -206 Z" fill="{RED}" {O}/>'
-                f'<path d="M-48 -192 Q0 -210 48 -192" stroke="{GOLD}" stroke-width="5" fill="none"/>'
-                f'<path d="M-30 -214 l6 8 6 -8 M-6 -226 l6 8 6 -8 M16 -218 l6 8 6 -8" stroke="{GOLD}" stroke-width="3" fill="none"/>'
-                f'<path d="M46 -196 l18 22 -6 6 -16 -18z" fill="{RED}" {O2}/>')
+    if kind == "siga":
+        return _siga()
     if kind == "flower":  # hibiscus in the hair
         petals = "".join(f'<ellipse cx="{36 + math.cos(a) * 9:.1f}" cy="{-208 + math.sin(a) * 9:.1f}" rx="9" ry="7" '
                          f'transform="rotate({math.degrees(a):.0f} {36 + math.cos(a) * 9:.1f} {-208 + math.sin(a) * 9:.1f})" fill="{RED}" {O2}/>'
@@ -264,17 +265,19 @@ def _headwear(kind):
     return ""
 
 
+ARM_POSES = {  # each arm is one curve: shoulder, elbow, hand
+    "down": ("M-34 -112 Q-50 -80 -44 -54", "M34 -112 Q50 -80 44 -54"),
+    "up": ("M-34 -112 Q-62 -130 -66 -168", "M34 -112 Q62 -130 66 -168"),
+    "wave": ("M-34 -112 Q-50 -80 -44 -54", "M34 -112 Q62 -130 66 -168"),
+    "out": ("M-34 -112 Q-64 -110 -86 -120", "M34 -112 Q64 -110 86 -120"),
+    "hug": ("M-34 -112 Q-14 -80 6 -88", "M34 -112 Q14 -80 -6 -88"),
+    "hold": ("M-34 -112 Q-40 -82 -16 -78", "M34 -112 Q40 -82 16 -78"),
+}
+
+
 def _arms(pose, sleeve, skin):
-    shapes = {
-        "down": [("M-34 -112 Q-50 -80 -44 -54", "M34 -112 Q50 -80 44 -54")],
-        "up": [("M-34 -112 Q-62 -130 -66 -168", "M34 -112 Q62 -130 66 -168")],
-        "wave": [("M-34 -112 Q-50 -80 -44 -54", "M34 -112 Q62 -130 66 -168")],
-        "out": [("M-34 -112 Q-64 -110 -86 -120", "M34 -112 Q64 -110 86 -120")],
-        "hug": [("M-34 -112 Q-14 -80 6 -88", "M34 -112 Q14 -80 -6 -88")],
-        "hold": [("M-34 -112 Q-40 -82 -16 -78", "M34 -112 Q40 -82 16 -78")],
-    }[pose][0]
     out = ""
-    for d in shapes:
+    for d in ARM_POSES[pose]:
         end = d.split()[-2:]
         out += f'<path d="{d}" stroke="{INK}" stroke-width="20" fill="none" stroke-linecap="round"/>'
         out += f'<path d="{d}" stroke="{sleeve}" stroke-width="14" fill="none" stroke-linecap="round"/>'
@@ -344,10 +347,6 @@ def huminodun(x, y, s=1.0, **kw):
     return person(x, y, s, outfit="sinuangga", skin=SKINS[0], hair="bun", **kw)
 
 
-def kinoingan(x, y, s=1.0, **kw):
-    return person(x, y, s, outfit="jacket", skin=SKINS[2], hair="short", headwear="siga", **kw)
-
-
 def widow(x, y, s=1.0, **kw):
     kw.setdefault("headwear", "flower")
     return person(x, y, s, outfit="sinuangga", skin=SKINS[1], hair="long", **kw)
@@ -358,18 +357,7 @@ def prince(x, y, s=1.0, **kw):
     return person(x, y, s, outfit="robe", skin=SKINS[0], hair="short", **kw)
 
 
-def villager(x, y, s=1.0, i=0, **kw):
-    looks = [
-        dict(outfit="jacket", skin=SKINS[2], hair="short", headwear="siga"),
-        dict(outfit="sinuangga", skin=SKINS[0], hair="bun", headwear="flower"),
-        dict(outfit="tunic", skin=SKINS[3], hair="short", headwear="siga", accent="#3e9b4f"),
-        dict(outfit="sinuangga", skin=SKINS[1], hair="long", accent="#2f6fb5"),
-    ][i % 4]
-    looks.update(kw)
-    return person(x, y, s, **looks)
-
-
-# Two characters drawn in more detail than person() allows.
+# Characters drawn in more detail than person() allows, from reference photos.
 def _flower_band(points):
     """Embroidered flowers along a skirt band."""
     return "".join(f'<circle cx="{x}" cy="{y}" r="3.6" fill="{c}"/><circle cx="{x}" cy="{y}" r="1.4" fill="{SUNNY}"/>'
@@ -503,6 +491,154 @@ def bobohizan(x, y, s=1.0, arms="down", mouth="smile"):
     return g(c + head + lines + loops + _bobohizan_headdress(), x, y, s)
 
 
+def _lace(d, color=GOLD, w=3.5):
+    """Lace trim along a path: a line with small round scallops."""
+    return (f'<path d="{d}" stroke="{color}" stroke-width="{w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+            f'<path d="{d}" stroke="{color}" stroke-width="{w + 2.4:.1f}" stroke-dasharray="0.1 5.5" fill="none" stroke-linecap="round"/>')
+
+
+def _arm_point(d, t):
+    """How far along an arm's curve t (0 to 1) is: the curve up to there, that point, and the direction across the arm."""
+    x0, y0, x1, y1, x2, y2 = (float(n) for n in re.findall(r"-?[0-9.]+", d))
+    qx, qy = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
+    rx, ry = x1 + (x2 - x1) * t, y1 + (y2 - y1) * t
+    ex, ey = qx + (rx - qx) * t, qy + (ry - qy) * t
+    size = math.hypot(rx - qx, ry - qy)
+    return f"M{x0:g} {y0:g} Q{qx:.1f} {qy:.1f} {ex:.1f} {ey:.1f}", (ex, ey), (-(ry - qy) / size, (rx - qx) / size)
+
+
+def _arm_band(d, t, color, w=4.5, half=9):
+    """A line across the arm at t."""
+    _, (x, y), (nx, ny) = _arm_point(d, t)
+    return (f'<path d="M{x - nx * half:.1f} {y - ny * half:.1f} L{x + nx * half:.1f} {y + ny * half:.1f}" '
+            f'stroke="{color}" stroke-width="{w}" stroke-linecap="round"/>')
+
+
+def _sleeves(pose, skin, length, trim):
+    """Arms with sleeves that stop part of the way down (length 0 to 1), edged with trim."""
+    out = ""
+    for d in ARM_POSES[pose]:
+        x0, y0 = d.split()[0][1:], d.split()[1]
+        hx, hy = d.split()[-2:]
+        out += (f'<path d="{d}" stroke="{INK}" stroke-width="20" fill="none" stroke-linecap="round"/>'
+                f'<path d="{d}" stroke="{skin}" stroke-width="14" fill="none" stroke-linecap="round"/>'
+                f'<circle cx="{hx}" cy="{hy}" r="9" fill="{skin}" {O2}/>')
+        if length > 0.2:
+            sleeve = _arm_point(d, length)[0]
+            out += (f'<path d="{sleeve}" stroke="{INK}" stroke-width="22" fill="none"/><path d="{sleeve}" stroke="{VELVET}" stroke-width="17" fill="none"/>'
+                    f'<circle cx="{x0}" cy="{y0}" r="8.5" fill="{VELVET}"/>')
+        out += _arm_band(d, length, trim)
+    return out
+
+
+def _trousers(trim):
+    """Long black trousers with lace down the outside of each leg."""
+    return (f'<path d="M-22 0 v-8 M22 0 v-8" stroke="{INK}" stroke-width="13" stroke-linecap="round"/>'
+            f'<path d="M-37 -56 L-38 -7 L-7 -7 L-2 -38 L2 -38 L7 -7 L38 -7 L37 -56Z" fill="{VELVET}" {O}/>'
+            + _lace("M-32 -46 L-33 -10", trim, 2.5) + _lace("M32 -46 L33 -10", trim, 2.5))
+
+
+def _siga(worn=True):
+    """The siga from a reference photo: black cloth woven with coloured patterns, a pointed front and gold lace edges.
+
+    worn=False rounds the bottom edge, for showing the siga on its own.
+    """
+    dip = -205 if worn else -169                                               # curve of the bottom edge
+    band = f"M-49 -183 Q0 {dip} 49 -183 L51 -211 Q0 {dip - 25} -51 -211Z"
+    front = f"M-54 -234 L-7 -275 Q0 -280 7 -275 L54 -234 Q53 -218 48 -204 Q0 {dip - 21} -48 -204 Q-53 -218 -54 -234Z"
+    maroon, white, lime, coral, green = "#a3343a", "#eceae4", "#c3c655", "#ef7f5e", "#4c8a57"
+    # white bud in the middle, leaves and dark red corners on both sides
+    motif = (f'<path d="M-50 -226 L0 -268 L50 -226" stroke="{green}" stroke-width="3" fill="none"/>'
+             f'<path d="M0 -260 L7.5 -247 L3.5 -240 V-198 H-3.5 V-240 L-7.5 -247Z" fill="{white}"/>' + "".join(
+        f'<path d="M{k * 6} -212 L{k * 9} -241 L{k * 15} -232 L{k * 22} -240 L{k * 24} -229 L{k * 35} -231 L{k * 28} -218 L{k * 32} -211Z" fill="{lime}"/>'
+        f'<path d="M{k * 10} -213 L{k * 17} -227 L{k * 24} -214Z" fill="{green}"/>'
+        f'<path d="M{k * 10} -254 L{k * 27} -242 L{k * 14} -243Z M{k * 31} -238 L{k * 50} -224 L{k * 46} -213 L{k * 37} -222Z" fill="{maroon}"/>'
+        f'<path d="M{k * 6} -209 L{k * 28} -211 L{k * 47} -217 L{k * 44} -205 L{k * 24} -201 L{k * 6} -196Z" fill="{white}"/>' for k in (-1, 1)))
+    mid = lambda x: (dip + 183) / 2 * (1 - (x / 49) ** 2)                       # how far the band bends at x
+    cloth = "".join(f'<path d="M{x} {-187 + mid(x):.1f} l9 -20 l9 20Z" fill="{c}"/><path d="M{x + 9.5} {-208 + mid(x + 9):.1f} l8 18 l8 -18Z" fill="{c2}"/>'
+                    for x, c, c2 in zip(range(-54, 50, 17), [maroon, coral, lime, maroon, coral, maroon, lime], [lime, white, maroon, white, lime, white, maroon]))
+    # thin dark lines across everything make the colours look stitched
+    weave = "".join(f'<path d="M-60 {y} H60" stroke="{VELVET}" stroke-width="0.9"/>' for y in range(-270, -166, 3))
+    name = "worn" if worn else "flat"
+    strip = f"M50 -207 Q34 {-197 + mid(34):.0f} 6 {-187 + mid(6):.0f}"
+    lace = lambda d: (f'<path d="{d}" stroke="{GOLD_DK}" stroke-width="9.5" stroke-dasharray="0.1 4" stroke-linecap="round" fill="none"/>'
+                      f'<path d="{d}" stroke="{GOLD}" stroke-width="8" stroke-dasharray="0.1 4" stroke-linecap="round" fill="none"/>'
+                      f'<path d="{d}" stroke="{GOLD}" stroke-width="6" stroke-linejoin="round" fill="none"/>'
+                      f'<path d="{d}" stroke="{GOLD_DK}" stroke-width="1.8" stroke-dasharray="1.4 2" fill="none"/>')
+    return (f'<defs><clipPath id="siga-band-{name}"><path d="{band}"/></clipPath><clipPath id="siga-front"><path d="{front}"/></clipPath></defs>'
+            f'<path d="{band}" fill="{VELVET}"/><g clip-path="url(#siga-band-{name})">{cloth}{weave}'
+            f'<path d="{strip}" stroke="{RED}" stroke-width="7" fill="none" transform="translate(0.8 1.8)"/>{lace(strip)}</g><path d="{band}" fill="none" {O}/>'
+            f'<path d="{front}" fill="{VELVET}"/><g clip-path="url(#siga-front)">{motif}{weave}'
+            f'<path d="M-54 -230 L-5 -273 Q0 -277 5 -273 L54 -230" stroke="{RED}" stroke-width="8" fill="none"/></g><path d="{front}" fill="none" {O}/>'
+            + lace("M-53 -234 L-6 -275 Q0 -280 6 -275 L53 -234"))
+
+
+def _red_gold_lace(d):
+    """Yellow scalloped lace with a red line through it."""
+    return _lace(d, GOLD, 3.6) + f'<path d="{d}" stroke="{RED}" stroke-width="1.8" fill="none" stroke-linecap="round"/>'
+
+
+def kinoingan(x, y, s=1.0, arms="down", mouth="smile"):
+    """Huminodun's father, from a photo of a man in a long black jacket with red and gold lace and a woven siga."""
+    skin = SKINS[2]
+    buttons = "".join(f'<circle cx="0" cy="{by}" r="3" fill="{SUNNY}" {O2}/>' for by in (-112, -99, -86, -73, -60, -47))
+    body = (f'<path d="M-20 0 v-8 M20 0 v-8" stroke="{INK}" stroke-width="13" stroke-linecap="round"/>'
+            f'<path d="M-34 -50 L-34 -7 L-6 -7 L-2 -32 L2 -32 L6 -7 L34 -7 L34 -50Z" fill="#34313b" {O}/>'
+            f'<path d="M-36 -128 Q0 -136 36 -128 L42 -36 Q0 -28 -42 -36Z" fill="{VELVET}" {O}/>'
+            + "".join(_red_gold_lace(d) for d in ("M-31 -126 Q-31 -105 -11 -99", "M31 -126 Q31 -105 11 -99", "M-38 -66 L-12 -63", "M38 -66 L12 -63",
+                                                  "M-10 -126 V-35", "M10 -126 V-35", "M-17 -129 Q0 -119 17 -129")) + buttons)
+    bands = "".join(_arm_band(d, t, c, w) for d in ARM_POSES[arms] for t in (0.5, 0.84) for c, w in ((GOLD, 5.5), (RED, 1.8)))
+    head = _head(skin, "short", "open", "", mouth)
+    return g(body + _sleeves(arms, skin, 0.84, GOLD) + bands + head + _siga(), x, y, s)
+
+
+def _boy_cap():
+    """Tall black cap, pointed like a mountain, edged with gold lace."""
+    return (f'<path d="M-49 -183 Q0 -205 49 -183 L51 -210 Q42 -246 0 -268 Q-42 -246 -51 -210Z" fill="{VELVET}" {O}/>'
+            + _lace("M-51 -210 Q-42 -246 0 -268 Q42 -246 51 -210", GOLD, 4) +
+            f'<path d="M-36 -214 L-27 -224 L-22 -224 L-15 -236 L-9 -237 L0 -250 L9 -237 L15 -236 L22 -224 L27 -224 L36 -214" stroke="{GOLD}" stroke-width="2.4" fill="none" stroke-linejoin="round"/>'
+            + _lace("M-49 -204 Q0 -225 49 -204", GOLD, 4) +
+            f'<path d="M-47 -190 q5 -7 9 -3 t9 -3 t9 -2 t10 -1 t10 0 t10 1 t9 2 t9 3 t9 3" stroke="{GOLD}" stroke-width="2.4" fill="none"/>')
+
+
+def village_boy(x, y, s=1.0, arms="down", mouth="smile", skin=SKINS[2], basket=False):
+    """A boy in a short-sleeved black shirt and trousers with gold lace."""
+    body = (_trousers(GOLD) + f'<path d="M-36 -128 Q0 -136 36 -128 L41 -46 Q0 -38 -41 -46Z" fill="{VELVET}" {O}/>'
+            + _lace("M-32 -126 Q-32 -104 -11 -98", GOLD, 3) + _lace("M32 -126 Q32 -104 11 -98", GOLD, 3)
+            + _lace("M-10 -126 V-46", GOLD, 3.5) + _lace("M10 -126 V-46", GOLD, 3.5)
+            + _lace("M-37 -66 L-12 -63", GOLD, 2.5) + _lace("M37 -66 L12 -63", GOLD, 2.5) + _lace("M-17 -129 Q0 -119 17 -129", GOLD, 3.5))
+    back = wakid(-40, -80, 0.62) if basket else ""
+    return g(back + body + _sleeves(arms, skin, 0.5, GOLD) + _head(skin, "short", "open", "", mouth) + _boy_cap(), x, y, s)
+
+
+def village_girl(x, y, s=1.0, arms="down", mouth="smile", skin=SKINS[0], hair="bun", basket=False):
+    """A girl in a sleeveless black blouse with gold buttons and a long black skirt. hair: "bun" or "plaits"."""
+    lace = ORANGE_LACE
+    buttons = "".join(f'<circle cx="{k * bx}" cy="{by}" r="3.1" fill="{GOLD}" {O2}/>' for k in (-1, 1)
+                      for bx, by in ((17, -122), (12.5, -114), (8, -106), (6, -97), (6, -88), (6, -79), (6, -70)))
+    body = (f'<path d="M-20 0 v-10 M20 0 v-10" stroke="{INK}" stroke-width="10" stroke-linecap="round"/>'
+            f'<path d="M-38 -66 L-41 -6 Q0 3 41 -6 L38 -66Z" fill="{VELVET}" {O}/>'
+            + _lace("M0 -58 V-3", lace, 2.2) + _lace("M-39 -38 Q0 -31 39 -38", lace, 2.2) + _lace("M-40 -9 Q0 0 40 -9", lace, 2.2) +
+            f'<path d="M-36 -128 Q0 -136 36 -128 L41 -62 Q18 -50 0 -60 Q-18 -50 -41 -62Z" fill="{VELVET}" {O}/>'
+            f'<path d="M-14 -132 L0 -107 L14 -132Z" fill="{skin}"/>'
+            + _lace("M-22 -129 L-2 -101 V-61", lace, 2.4) + _lace("M22 -129 L2 -101 V-61", lace, 2.4)
+            + _lace("M-39 -62 Q-18 -52 -1 -61", lace, 2.4) + _lace("M39 -62 Q18 -52 1 -61", lace, 2.4) + buttons)
+    behind = f'<circle cx="0" cy="-226" r="20" fill="{HAIR}" {O}/>' if hair == "bun" else ""
+    plaits = "" if hair == "bun" else "".join(
+        f'<path d="M{k * 42} -160 Q{k * 58} -140 {k * 49} -112" stroke="{INK}" stroke-width="17" fill="none" stroke-linecap="round"/>'
+        f'<path d="M{k * 42} -160 Q{k * 58} -140 {k * 49} -112" stroke="{HAIR}" stroke-width="12" fill="none" stroke-linecap="round"/>'
+        f'<path d="M{k * 44} -121 L{k * 57} -117" stroke="{RED}" stroke-width="5" stroke-linecap="round"/>' for k in (-1, 1))
+    back = wakid(-40, -80, 0.62) if basket else ""
+    return g(back + body + _sleeves(arms, skin, 0.12, lace) + plaits + behind + _head(skin, "short", "open", "flower", mouth), x, y, s)
+
+
+def villager(x, y, s=1.0, i=0, **kw):
+    """Village children: 0 and 2 are boys, 1 and 3 are girls."""
+    if i % 2 == 0:
+        return village_boy(x, y, s, skin=SKINS[2 if i == 0 else 3], **kw)
+    return village_girl(x, y, s, skin=SKINS[0 if i == 1 else 1], hair="bun" if i == 1 else "plaits", **kw)
+
+
 # ================================================================ scenes
 def frame(title):
     """Cover frame: gold border with a linangkit-style diamond band and a title ribbon."""
@@ -596,7 +732,7 @@ def fit(part, s=0.5, dx=100, dy=190):
 
 
 TERMS = {
-    "kinoingan": icon(fit(kinoingan(0, 0), 0.62, 100, 196), bg="#ffe9a8"),
+    "kinoingan": icon(fit(kinoingan(0, 0), 0.62, 100, 192), bg="#ffe9a8"),
     "suminundu": icon(fit(suminundu(0, 0), 0.57, 100, 192), bg="#e7defc"),
     "parai": icon(fit(rice_stalk(0, 0), 0.95, 92, 182), bg="#e3f5d6"),
     "bambazon": icon('<circle cx="100" cy="96" r="62" fill="#fff6c9"/>', fit(rice_stalk(0, 0), 0.85, 92, 186),
@@ -611,7 +747,7 @@ TERMS = {
     "aki-nabalu": icon(fit(kinabalu(0, 0), 0.3, 100, 156), '<path d="M100 64 q-16 -22 0 -32 q16 10 0 32z" fill="#fff" stroke="#2b2233" stroke-width="2"/>', bg="#dbeefa"),
     "sompoton": icon(fit(sompoton(0, 0), 0.9, 100, 156), bg="#fde9d6"),
     "sinuangga": icon(fit(widow(0, 0, mouth="smile"), 0.6, 100, 196), bg="#ffe9a8"),
-    "siga": icon(fit(_headwear("siga"), 1.4, 100, 340), bg="#fde0e0"),
+    "siga": icon(fit(_siga(worn=False), 1.42, 100, 422), bg="#fde0e0"),
     "nunuk": icon(fit(tree(0, 0, nunuk=True), 0.55, 100, 176), bg="#e3f5d6"),
     "sogit": icon(f'<ellipse cx="100" cy="154" rx="62" ry="15" fill="#d9b36a" {O2}/>', fit(jar(0, 0), 0.45, 72, 152),
                   f'<circle cx="132" cy="136" r="14" fill="{GOLD}" {O2}/>', sparkles([(100, 56)]), bg="#e7defc"),
@@ -624,9 +760,9 @@ AVATARS = [  # background, character
     ("#ffe9a8", lambda: huminodun(0, 0, mouth="open")),
     ("#fde0e0", lambda: kinoingan(0, 0, mouth="open")),
     ("#e7defc", lambda: huminodun(0, 0, headwear="crown")),
-    ("#dbeefa", lambda: person(0, 0, outfit="jacket", skin=SKINS[3], hair="short", headwear="siga")),
+    ("#dbeefa", lambda: village_boy(0, 0, skin=SKINS[3])),
     ("#e3f5d6", lambda: widow(0, 0, mouth="open", headwear="")),
-    ("#fde9d6", lambda: person(0, 0, outfit="tunic", skin=SKINS[1], hair="short", headwear="siga", accent=PADDY, mouth="open")),
+    ("#fde9d6", lambda: village_boy(0, 0, skin=SKINS[1], mouth="open")),
 ]
 
 
@@ -643,7 +779,7 @@ def hero():
                '<g transform="translate(0 -40) scale(1.5 1)">' + terraces(400, pid="hterr") + '</g>',
                longhouse(150, 310, 0.8), palm(1130, 430, 0.85),
                kinoingan(690, 480, 0.85, arms="wave", mouth="open"), huminodun(810, 480, 0.85, arms="wave", mouth="open"),
-               person(930, 482, 0.7, outfit="tunic", skin=SKINS[1], hair="short", headwear="siga", accent="#2f6fb5", arms="up", mouth="open"),
+               village_boy(930, 482, 0.7, skin=SKINS[1], arms="up", mouth="open"),
                gong(1040, 460, 0.7), rice_stalk(575, 505, 0.9),
                w=1200, h=520)
 
