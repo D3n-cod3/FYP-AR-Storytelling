@@ -117,18 +117,53 @@ def terraces(y=430, golden=False, pid="terr"):
     return pat + "".join(rows)
 
 
-def kinabalu(x=400, base=440, scale=1.0, color="#6d7fa0", snow=True):
-    pts = [(-300, 0), (-210, -120), (-160, -175), (-120, -160), (-80, -245), (-50, -205), (-20, -280), (12, -228),
-           (45, -268), (80, -200), (128, -232), (176, -140), (300, 0)]
-    d = "M" + " L".join(f"{x + px * scale:.0f} {base + py * scale:.0f}" for px, py in pts) + "Z"
-    facet = [(-20, -280), (12, -228), (0, -120), (-60, 0), (-140, 0), (-80, -150)]
-    f = "M" + " L".join(f"{x + px * scale:.0f} {base + py * scale:.0f}" for px, py in facet) + "Z"
-    out = f'<path d="{d}" fill="{color}" {O}/><path d="{f}" fill="#fff" opacity=".12"/>'
-    if snow:
-        cap = [(-92, -225), (-80, -245), (-50, -205), (-20, -280), (12, -228), (45, -268), (80, -200), (62, -195),
-               (30, -222), (8, -205), (-20, -248), (-50, -190), (-74, -215)]
-        out += '<path d="M' + " L".join(f"{x + px * scale:.0f} {base + py * scale:.0f}" for px, py in cap) + f'Z" fill="#fff" {O2}/>'
-    return out
+def _mix(a, b, t):
+    """The colour t of the way (0 to 1) from a to b."""
+    parts = lambda c: [int(c[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#" + "".join(f"{round(p + (q - p) * t):02x}" for p, q in zip(parts(a), parts(b)))
+
+
+def kinabalu(x=400, base=440, scale=1.0, mood=None):
+    """Mount Kinabalu in flat colours: its real outline, traced from a photo, with forest beneath it.
+
+    mood tints all of it, e.g. for a storm.
+    """
+    tint = (lambda c: _mix(c, mood, .55)) if mood else (lambda c: c)
+    pt = lambda px, py: f"{x + px * scale:.1f} {base + py * scale:.1f}"
+
+    def soft(points, cut=.3):
+        """A line through the points with its corners rounded off."""
+        d = f"M{pt(*points[0])}"
+        for (ax, ay), (bx, by), (cx, cy) in zip(points, points[1:], points[2:]):
+            d += f" L{pt(bx + (ax - bx) * cut, by + (ay - by) * cut)} Q{pt(bx, by)} {pt(bx + (cx - bx) * cut, by + (cy - by) * cut)}"
+        return d + f" L{pt(*points[-1])}"
+
+    outline = [(-300, 0), (-284, -34), (-252, -66), (-222, -98), (-204, -116), (-180, -112), (-162, -138), (-143, -180), (-128, -216), (-112, -213), (-98, -226), (-78, -242),
+               (-66, -231), (-50, -230), (-35, -240), (-20, -226), (-6, -236), (5, -225), (18, -230), (30, -218), (48, -236), (61, -239), (72, -219), (88, -216),
+               (107, -207), (129, -183), (150, -160), (170, -147), (192, -151), (214, -133), (240, -116), (268, -80), (288, -40), (300, 0)]
+    # Soft streaks where water runs down the rock: each is a start, a bend and an end
+    streaks = "".join(f'<path d="M{pt(*a)} Q{pt(*b)} {pt(*c)}" stroke="{tint(col)}" stroke-width="{w * scale:.1f}" stroke-linecap="round" fill="none"/>' for a, b, c, w, col in
+                      (((-112, -190), (-122, -158), (-150, -118), 8, "#868c9d"), ((-62, -214), (-60, -176), (-84, -110), 10, "#868c9d"), ((-16, -200), (-20, -170), (-14, -146), 6, "#868c9d"),
+                       ((36, -212), (50, -168), (40, -112), 10, "#868c9d"), ((98, -176), (110, -150), (116, -126), 7, "#868c9d"), ((168, -132), (178, -118), (182, -104), 6, "#868c9d"),
+                       ((-88, -222), (-98, -190), (-104, -168), 5, "#a0a6b4"), ((8, -210), (10, -160), (-4, -116), 6, "#a0a6b4"), ((74, -204), (84, -178), (82, -150), 5, "#a0a6b4")))
+
+    def trees(points, c, step, up):
+        """A forested ridge: the line is made of round treetops."""
+        tops = []
+        for (ax, ay), (bx, by) in zip(points, points[1:]):
+            n = max(1, round(math.hypot(bx - ax, by - ay) / step))
+            tops += [(ax + (bx - ax) * i / n, ay + (by - ay) * i / n) for i in range(n)]
+        tops.append(points[-1])
+        d = f"M{pt(*tops[0])}" + "".join(f" Q{pt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - up)} {pt(*b)}" for a, b in zip(tops, tops[1:]))
+        return f'<path d="{d} L{pt(300, 4)} L{pt(-300, 4)}Z" fill="{tint(c)}"/>'
+
+    back = [(-300, -2), (-272, -40), (-222, -70), (-160, -82), (-90, -96), (-20, -84), (50, -98), (120, -86), (190, -92), (246, -66), (300, -2)]
+    middle = [(-300, -2), (-250, -34), (-180, -52), (-100, -46), (-20, -60), (70, -48), (150, -56), (230, -40), (300, -2)]
+    front = [(-300, -4), (-210, -20), (-110, -16), (0, -26), (100, -16), (200, -22), (300, -4)]
+    golden = "".join(f'<ellipse cx="{x + cx * scale:.1f}" cy="{base + cy * scale:.1f}" rx="{r * 1.1 * scale:.1f}" ry="{r * scale:.1f}" fill="{tint(c)}"/>' for cx, cy, r, c in
+                     ((-226, -29, 13, "#d9bd4a"), (-206, -32, 11, "#b9c04a"), (-104, -26, 13, "#b9c04a"), (-86, -29, 11, "#d9bd4a"), (84, -28, 12, "#d9bd4a"),
+                      (152, -30, 12, "#b9c04a"), (172, -33, 13, "#d9bd4a"), (244, -26, 11, "#b9c04a")))   # trees catching the sun
+    return (f'<path d="{soft(outline)}Z" fill="{tint("#9399a9")}"/>{streaks}{trees(back, "#2f7f55", 20, 12)}{trees(middle, "#4a9f50", 25, 15)}{golden}{trees(front, "#7fbf4d", 32, 19)}')
 
 
 def sea(y=420):
@@ -834,10 +869,10 @@ KINABALU = {
               frame("The Legend of Mount Kinabalu")],
     "p1": [sky(), sun(), kinabalu(420, 410, 0.9), hills(), longhouse(200, 380, 0.85), tree(690, 460, 1.0),
            widow(470, 560, 0.95, basket=True, arms="wave", mouth="open")],
-    "p2": [sky("#c5e8f7", "#f4fbff"), cloud(200, 110), cloud(560, 80, 0.8), kinabalu(400, 470, 1.2),
+    "p2": [sky("#c5e8f7", "#f4fbff"), cloud(200, 110), cloud(560, 80, 0.8), kinabalu(400, 470, 1.2), ground("#7cc46a", 460),
            villager(200, 570, 0.72, i=0, mouth="calm"), villager(600, 570, 0.72, i=1, mouth="calm"),
-           '<path d="M400 150 q-34 -44 0 -64 q34 20 0 64z" fill="#fff" opacity=".8" stroke="#2b2233" stroke-width="2"/>'],
-    "p3": [sky(), sun(), kinabalu(620, 360, 0.6), sea(380), ship(320, 440, 1.1),
+           '<path d="M390 168 q-34 -44 0 -64 q34 20 0 64z" fill="#fff" opacity=".8" stroke="#2b2233" stroke-width="2"/>'],
+    "p3": [sky(), sun(), kinabalu(620, 384, 0.62), sea(380), ship(320, 440, 1.1),
            '<path d="M560 150 q30 -30 60 0 q-10 20 -30 10" stroke="#2f7d3c" stroke-width="7" fill="none"/>',
            f'<circle cx="640" cy="138" r="12" fill="#fff" stroke="{GOLD}" stroke-width="4"/>', sparkles([(668, 120)])],
     "p4": [sky("#f6c56e", "#fde8c2"), tree(110, 460, 1.2), ground(),
@@ -848,13 +883,13 @@ KINABALU = {
            villager(590, 555, 0.72, i=1, arms="up"), villager(690, 555, 0.72, i=2, arms="up")],
     "p6": [sky("#ffcf9e", "#fff0dc"), sea(400), ship(570, 420, 0.9), ground("#d9b97a", 470),
            widow(250, 575, 0.9, arms="wave", mouth="sad")],
-    "p7": [sky(), kinabalu(400, 600, 1.6, snow=False, color="#7d8ca8"), tree(570, 470, 0.85, nunuk=True),
+    "p7": [sky(), kinabalu(400, 600, 1.6), tree(570, 470, 0.85, nunuk=True),
            widow(330, 470, 0.7, basket=True, mouth="calm"), sea(560)],
     "p8": [sky("#9aa7b4", "#d9dee3"), '<rect width="800" height="600" fill="#fff" opacity=".25"/>',
-           kinabalu(400, 600, 1.6, snow=False, color="#6b7685"), widow(400, 360, 0.6, mouth="sad"),
+           kinabalu(400, 600, 1.6, mood="#5d6b78"), widow(400, 360, 0.6, mouth="sad"),
            "".join(f'<path d="M{x} {y} l-10 30" stroke="#e3eaf2" stroke-width="4" stroke-linecap="round"/>' for x, y in
                    [(100, 80), (220, 140), (330, 60), (480, 120), (600, 70), (700, 150), (160, 260), (650, 260), (420, 220)])],
-    "p9": [sky("#cbbfd8", "#f5ead8"), STONE_FILTER, kinabalu(400, 600, 1.6, snow=False, color="#777e8a"),
+    "p9": [sky("#cbbfd8", "#f5ead8"), STONE_FILTER, kinabalu(400, 600, 1.6, mood="#928b99"),
            widow(400, 380, 0.7, eyes="closed", mouth="calm", stone=True), sea(560), sparkles([(320, 170), (480, 190)])],
     "p10": [sky(), sun(620, 90, 40), cloud(200, 120), kinabalu(400, 480, 1.3), hills("#8fd06f", "#5cb85c"),
             villager(250, 570, 0.62, i=0, basket=True), villager(340, 575, 0.62, i=1, arms="wave"),
@@ -872,6 +907,14 @@ def fit(part, s=0.5, dx=100, dy=190):
     return f'<g transform="translate({dx} {dy}) scale({s})">{part}</g>'
 
 
+def mountain_icon(*front):
+    """An icon filled by Mount Kinabalu, cut off neatly by the frame; front is drawn over it."""
+    return svg(f'<defs><clipPath id="frame"><rect x="4" y="4" width="192" height="192" rx="34"/></clipPath><linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1">'
+               f'<stop offset="0" stop-color="#9fd4f2"/><stop offset="1" stop-color="#f3f9ff"/></linearGradient></defs><g clip-path="url(#frame)"><rect width="200" height="200" fill="url(#dawn)"/>'
+               f'<rect y="180" width="200" height="20" fill="#4f8f45"/>', fit(cloud(0, 0), 0.36, 36, 60), fit(cloud(0, 0), 0.32, 164, 46), kinabalu(106, 190, 0.47), *front,
+               f'</g><rect x="4" y="4" width="192" height="192" rx="34" fill="none" stroke="{INK}" stroke-width="4"/>', w=200, h=200)
+
+
 TERMS = {
     "kinoingan": icon(fit(kinoingan(0, 0), 0.62, 100, 192), bg="#ffe9a8"),
     "suminundu": icon(fit(suminundu(0, 0), 0.57, 100, 192), bg="#e7defc"),
@@ -885,13 +928,13 @@ TERMS = {
     "sumazau": icon(fit(villager(0, 0, i=1, arms="out", mouth="open"), 0.6, 100, 196), bg="#e7defc"),
     "unduk-ngadau": icon(fit(unduk_ngadau(0, 0), 0.6, 100, 192), bg="#ffe9a8"),
     "wakid": icon(fit(wakid(0, 0), 1.36, 103, 170), bg="#fde9d6"),
-    "aki-nabalu": icon(fit(kinabalu(0, 0), 0.3, 100, 156), '<path d="M100 64 q-16 -22 0 -32 q16 10 0 32z" fill="#fff" stroke="#2b2233" stroke-width="2"/>', bg="#dbeefa"),
+    "aki-nabalu": mountain_icon(f'<path d="M88 64 q-16 -22 0 -34 q16 12 0 34z" fill="#fff" {O2}/>'),
     "sompoton": icon(fit(sompoton(0, 0), 0.86, 106, 174), bg="#fde9d6"),
     "sinuangga": icon(fit(widow(0, 0, mouth="smile"), 0.6, 100, 196), bg="#ffe9a8"),
     "siga": icon(fit(_siga(worn=False), 1.42, 100, 422), bg="#fde0e0"),
     "nunuk": icon(fit(tree(0, 0, nunuk=True), 0.57, 100, 156), bg="#e3f5d6"),
     "sogit": icon(fit(_sogit_things(), 0.92, 6, 8), bg="#e7defc"),
-    "kinabalu": icon(fit(kinabalu(0, 0), 0.32, 100, 166), bg="#dbeefa"),
+    "kinabalu": mountain_icon(),
 }
 
 
