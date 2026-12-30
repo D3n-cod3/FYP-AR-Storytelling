@@ -9,7 +9,7 @@ Sabah Guide):
     a pointed front and gold lace edges);
   * village children: boys in a black and gold peaked cap and short-sleeved shirt, girls in a
     sleeveless black blouse with gold buttons and a long skirt;
-  * Unduk Ngadau: tall crown with feathers and paddy-gold ornaments;
+  * Unduk Ngadau: small jewelled crown, orange and white beads and silver coins;
   * Bobohizan (ritual specialist): tall headdress with bead strings and feathers, long bead
     necklaces and woven cloth crossed over a black blouse;
   * Suminundu: cone-shaped woven hat with flowers and a feather, and a dress with flowered bands.
@@ -153,13 +153,20 @@ def longhouse(x, y, s=1.0):
 
 
 def tree(x, y, s=1.0, nunuk=False):
-    if nunuk:
-        roots = "".join(f'<path d="M{dx} -50 q{dx // 4} 30 {dx // 2} 80" stroke="#7a4f2c" stroke-width="7" fill="none" stroke-linecap="round"/>'
-                        for dx in (-80, -50, 50, 80))
-        return g(f'<rect x="-26" y="-70" width="52" height="100" rx="10" fill="#8a5a32" {O}/>{roots}'
-                 f'<ellipse cx="0" cy="-130" rx="140" ry="78" fill="#2f7d3c" {O}/>'
-                 f'<ellipse cx="-70" cy="-150" rx="70" ry="48" fill="#3e9b4f" {O2}/><ellipse cx="66" cy="-146" rx="72" ry="48" fill="#3e9b4f" {O2}/>'
-                 f'<ellipse cx="0" cy="-176" rx="68" ry="40" fill="#5cb85c" {O2}/>', x, y, s)
+    if nunuk:  # Nunuk Ragang, the red banyan: a wide red trunk of joined roots under a huge round crown
+        bark, dark, light = "#b5532e", "#7e3419", "#d67a4c"
+        leaf = lambda blobs: "".join(f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="{c}" {O2}/>' for cx, cy, rx, ry, c in blobs)
+        back = leaf(((-88, -118, 52, 38, "#2c6e37"), (88, -116, 54, 38, "#2c6e37"), (0, -140, 96, 62, "#2c6e37"), (-104, -152, 42, 34, "#347d40"), (104, -150, 42, 34, "#347d40"),
+                     (-62, -186, 52, 38, "#3e9b4f"), (62, -186, 52, 38, "#3e9b4f"), (0, -204, 58, 36, "#4aa95a")))
+        branches = "".join(f'<path d="{d}" stroke="{INK}" stroke-width="{w + 5}" fill="none" stroke-linecap="round"/><path d="{d}" stroke="{bark}" stroke-width="{w}" fill="none" stroke-linecap="round"/>'
+                           for d, w in (("M-14 -78 Q-34 -112 -84 -122", 9), ("M14 -78 Q36 -110 88 -120", 9), ("M-10 -84 Q-26 -138 -58 -170", 9), ("M10 -84 Q28 -138 60 -168", 9), ("M0 -84 Q-4 -140 4 -184", 9)))
+        front = leaf(((-114, -120, 24, 16, "#4aa95a"), (112, -116, 26, 17, "#4aa95a"), (-76, -160, 24, 17, "#5cb85c"), (80, -158, 24, 17, "#5cb85c"), (-26, -196, 26, 17, "#6cc46a"), (30, -200, 26, 17, "#6cc46a"), (0, -160, 22, 14, "#4aa95a")))
+        roots = "".join(f'<path d="{d}" stroke="{INK}" stroke-width="{w + 5}" fill="none" stroke-linecap="round"/><path d="{d}" stroke="{bark}" stroke-width="{w}" fill="none" stroke-linecap="round"/>'
+                        for d, w in (("M-36 4 Q-62 18 -100 20", 7), ("M36 4 Q64 18 102 20", 7), ("M-30 12 Q-46 28 -72 34", 7), ("M30 12 Q48 28 74 34", 7), ("M-12 16 Q-16 30 -30 40", 6), ("M12 16 Q16 30 32 40", 6)))
+        trunk = "M-22 -88 Q-24 -30 -52 14 Q-34 24 -18 18 Q0 28 18 18 Q34 24 52 14 Q24 -30 22 -88 Q0 -98 -22 -88Z"
+        folds = (f'<path d="M-12 -86 Q-14 -30 -30 14 M2 -90 Q-4 -30 -6 18 M12 -86 Q12 -30 24 14" stroke="{dark}" stroke-width="4" fill="none" stroke-linecap="round"/>'
+                 f'<path d="M-17 -82 Q-20 -30 -40 10 M-5 -86 Q-9 -30 -18 14 M8 -86 Q6 -30 10 16 M17 -80 Q19 -30 38 10" stroke="{light}" stroke-width="3" fill="none" stroke-linecap="round"/>')
+        return g(back + roots + branches + f'<path d="{trunk}" fill="{bark}" {O}/>{folds}{front}', x, y, s)
     return g(f'<rect x="-9" y="-46" width="18" height="56" rx="6" fill="#8a5a32" {O2}/>'
              f'<circle cx="0" cy="-74" r="44" fill="#3e9b4f" {O}/><circle cx="-16" cy="-86" r="16" fill="#5cb85c"/>', x, y, s)
 
@@ -185,36 +192,116 @@ def sparkles(points, color=SUNNY):
 
 
 # ================================================================ objects
-def gong(x, y, s=1.0):
-    return g(f'<path d="M-50 -100 H50" stroke="#6b4423" stroke-width="8" stroke-linecap="round"/>'
-             f'<path d="M-34 -100 v24 M34 -100 v24" stroke="#6b4423" stroke-width="3"/>'
-             f'<circle cx="0" cy="-34" r="48" fill="{GOLD}" {O}/><circle cx="0" cy="-34" r="34" fill="none" stroke="{GOLD_DK}" stroke-width="3"/>'
-             f'<circle cx="0" cy="-34" r="14" fill="#ffe27a" {O2}/>', x, y, s)
+def gong(x, y, s=1.0, stand=True):
+    """A dark bronze gong on a rope, with a raised boss. stand=True hangs it from a wooden frame."""
+    frame = (f'<path d="M-62 32 V-104 M62 32 V-104" stroke="{INK}" stroke-width="12" stroke-linecap="round"/><path d="M-62 32 V-104 M62 32 V-104" stroke="#8a5a32" stroke-width="7" stroke-linecap="round"/>'
+             f'<path d="M-74 -104 H74" stroke="{INK}" stroke-width="14" stroke-linecap="round"/><path d="M-74 -104 H74" stroke="#a06a3a" stroke-width="9" stroke-linecap="round"/>') if stand else ""
+    rope = "M-22 -72 Q-14 -106 0 -106 Q14 -106 22 -72"
+    specks = "".join(f'<circle cx="{math.cos(a) * r:.0f}" cy="{-34 + math.sin(a) * r:.0f}" r="{z}" fill="#a9843f" opacity=".7"/>'
+                     for a, r, z in [(i * 2.4, 21 + (i * 7) % 24, 1.4 + i % 3 * 0.6) for i in range(22)])
+    return g(f'{frame}<path d="{rope}" stroke="{INK}" stroke-width="9" fill="none"/><path d="{rope}" stroke="#b08a55" stroke-width="5" fill="none"/>'
+             f'<path d="{rope}" stroke="#7a5a30" stroke-width="5" stroke-dasharray="2 4" fill="none"/>'
+             f'<circle cx="0" cy="-34" r="49" fill="#5d4a2c" {O}/><circle cx="0" cy="-34" r="43" fill="#7a6138"/>'
+             f'<circle cx="0" cy="-34" r="29" fill="#685230" stroke="#4a3a21" stroke-width="2.5"/>{specks}'
+             f'<path d="M-37 -50 Q-28 -70 -8 -74" stroke="#c9a65c" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".8"/>'
+             f'<circle cx="0" cy="-34" r="13" fill="#c1913f" {O2}/><circle cx="-4" cy="-38" r="4.5" fill="#f0cf86"/>', x, y, s)
 
 
 def jar(x, y, s=1.0):
-    return g(f'<path d="M-30 -112 h60 q38 30 32 82 q-6 30 -62 30 q-56 0 -62 -30 q-6 -52 32 -82z" fill="#8b4a2b" {O}/>'
-             f'<rect x="-26" y="-126" width="52" height="16" rx="4" fill="#5e2f18" {O2}/>'
-             f'<path d="M-52 -62 h104" stroke="{GOLD}" stroke-width="6"/><path d="M-50 -46 h100" stroke="{RED}" stroke-width="4"/>'
-             f'<path d="M20 -124 q30 -40 62 -62" stroke="#d9b36a" stroke-width="6" fill="none" stroke-linecap="round"/>', x, y, s)
+    """A tapai jar: honey-brown glaze, small loops on the shoulder, wire round the neck and a bamboo straw."""
+    glaze, dark, light = "#c17f24", "#8a5413", "#e5ab4d"
+    body = "M-33 -112 Q-34 -102 -40 -97 Q-68 -82 -66 -54 Q-63 -20 -38 -2 Q0 8 38 -2 Q63 -20 66 -54 Q68 -82 40 -97 Q34 -102 33 -112Z"
+    loop = lambda lx, ly, r: (f'<circle cx="{lx}" cy="{ly}" r="{r}" fill="none" stroke="{INK}" stroke-width="8"/><circle cx="{lx}" cy="{ly}" r="{r}" fill="none" stroke="{light}" stroke-width="4.5"/>')
+    straw = "M4 -112 L20 -178"
+    return g(loop(-50, -92, 7) + loop(50, -92, 7) + f'<path d="{body}" fill="{glaze}" {O}/>'
+             f'<path d="M38 -96 Q64 -80 62 -54 Q59 -22 36 -5 Q20 0 6 1 Q44 -22 46 -56 Q47 -82 38 -96Z" fill="{dark}" opacity=".45"/>'
+             f'<path d="M-63 -46 Q0 -32 63 -46 M-57 -26 Q0 -12 57 -26 M-46 -11 Q0 0 46 -11" stroke="{dark}" stroke-width="2" fill="none" opacity=".7"/>'
+             f'<path d="M-50 -72 Q-56 -50 -46 -32" stroke="#ffdf9a" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="-41" cy="-22" r="3.5" fill="#ffdf9a"/>'
+             + loop(0, -82, 7.5) +
+             f'<path d="M-35 -101 Q0 -91 35 -101" stroke="{INK}" stroke-width="6.5" fill="none" stroke-linecap="round"/><path d="M-35 -101 Q0 -91 35 -101" stroke="{SILVER}" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
+             f'<path d="M-46 -90 Q-22 -78 -6 -79 M6 -79 Q24 -78 46 -90" stroke="{SILVER}" stroke-width="2.4" fill="none"/>'
+             f'<ellipse cx="0" cy="-114" rx="40" ry="11" fill="{light}" {O}/><ellipse cx="0" cy="-114" rx="31" ry="7" fill="#3b2411" {O2}/>'
+             f'<path d="M-26 -111 Q0 -104 26 -111 Q12 -107 0 -107 Q-14 -107 -26 -111Z" fill="#f3e3bd"/>'
+             f'<path d="{straw}" stroke="{INK}" stroke-width="11" stroke-linecap="round"/><path d="{straw}" stroke="#ead08c" stroke-width="6.5" stroke-linecap="round"/><path d="M8 -146 l8 2" stroke="#a98436" stroke-width="2.5"/>'
+             f'<path d="M-29 -110 Q0 -101 29 -110 L31 -113 Q34 -106 24 -104 Q0 -98 -24 -104 Q-34 -106 -31 -113Z" fill="{light}"/><path d="M-30 -111 Q0 -101 30 -111" stroke="{INK}" stroke-width="2" fill="none"/>', x, y, s)
 
 
 def sompoton(x, y, s=1.0):
-    pipes = "".join(f'<rect x="{-26 + i * 9}" y="{-154 + (i % 3) * 8}" width="8" height="{96 + (i % 3) * 16}" rx="3" fill="#e2c97a" {O2}/>' for i in range(6))
-    return g(f'{pipes}<ellipse cx="0" cy="-30" rx="40" ry="34" fill="#b07a42" {O}/>'
-             f'<path d="M0 4 q10 30 0 52" stroke="#b07a42" stroke-width="14" fill="none" stroke-linecap="round"/>', x, y, s)
+    """A gourd with a blowing neck on the left and bamboo pipes standing in it, tied with dark cord."""
+    def pipe(px, top, w=10.5):
+        return (f'<rect x="{px}" y="{top}" width="{w}" height="{-44 - top}" rx="2" fill="#e3bd74" {O2}/>'
+                f'<path d="M{px + 3} {top + 5} V-50" stroke="#f6dfa8" stroke-width="2.2"/><ellipse cx="{px + w / 2}" cy="{top + 1}" rx="{w / 2 - 1}" ry="2.4" fill="#7a5426"/>')
+    tall = pipe(-9, -166) + pipe(2, -186) + pipe(13, -180) + pipe(24, -138)
+    short = "".join(pipe(px, top) for px, top in ((-9, -112), (2, -116), (13, -113), (24, -110)))
+    cord = lambda cy, x0, x1: f'<path d="M{x0} {cy} H{x1}" stroke="{INK}" stroke-width="4.5" stroke-linecap="round"/>'
+    return g(f'<g transform="rotate(5 14 -40)">{tall}{cord(-154, -9, 24)}{short}{cord(-100, -9, 35)}{cord(-66, -9, 35)}</g>'
+             f'<path d="M-62 -22 Q-34 -26 -16 -44 Q-2 -58 18 -58 A33 33 0 1 1 6 5 Q-20 0 -34 -6 Q-48 -9 -62 -8Z" fill="#c98a3f" {O}/>'
+             f'<ellipse cx="-62" cy="-15" rx="4" ry="7.5" fill="#6b4423" {O2}/><path d="M-6 -46 q8 -7 22 -7 M-10 -12 q18 14 38 6" stroke="#eab968" stroke-width="5" fill="none" stroke-linecap="round" opacity=".85"/>', x, y, s)
 
 
 def rice_stalk(x, y, s=1.0):
-    grains = "".join(f'<ellipse cx="{12 + (i % 2) * 10}" cy="{-150 + i * 11}" rx="6" ry="9" fill="{GOLD}" {O2}/>' for i in range(9))
-    return g(f'<path d="M0 0 q0 -100 16 -160" stroke="{FOREST}" stroke-width="6" fill="none" stroke-linecap="round"/>'
-             f'<path d="M0 -40 q-40 -20 -52 -62 M0 -70 q36 -20 46 -62" stroke="{PADDY}" stroke-width="8" fill="none" stroke-linecap="round"/>{grains}', x, y, s)
+    """A clump of ripe paddy: pointed green leaves and golden ears that bend over with the weight of the grain."""
+    leaves = "".join(f'<path d="M{b - 3} 0 Q{b + dx * .22 - 5:.0f} {-h * .62:.0f} {b + dx} {-h} Q{b + dx * .5 + 6:.0f} {-h * .45:.0f} {b + 5} 0Z" fill="{c}" stroke="{FOREST}" stroke-width="2" stroke-linejoin="round"/>'
+                     for b, dx, h, c in ((-4, -62, 128, PADDY), (4, 64, 132, PADDY), (-3, -34, 158, PADDY_LT), (3, 36, 160, "#5cb85c"), (0, -8, 176, PADDY),
+                                         (2, 14, 170, PADDY_LT), (-6, -74, 74, "#5cb85c"), (6, 76, 78, PADDY)))
+    ears = ""
+    for dx, top, end in ((-46, 176, -96), (48, 180, -98), (-68, 146, -56), (70, 148, -58), (-34, 126, -40), (36, 128, -42)):
+        p = [(0, -14), (dx * .1, -top * .85), (dx * .75, -top * 1.12), (dx, end)]
+        def at(t):
+            u = 1 - t
+            return tuple(u**3 * p[0][i] + 3 * u * u * t * p[1][i] + 3 * u * t * t * p[2][i] + t**3 * p[3][i] for i in (0, 1))
+        ears += f'<path d="M0 -14 C{p[1][0]:.0f} {p[1][1]:.0f} {p[2][0]:.0f} {p[2][1]:.0f} {dx} {end}" stroke="#8a9a3a" stroke-width="3.5" fill="none"/>'
+        for i in range(11):
+            t = .52 + i * .048
+            (ax, ay), (bx, by) = at(t), at(min(t + .02, 1.02))
+            a = math.degrees(math.atan2(by - ay, bx - ax)) + (24 if i % 2 else -24)
+            off = 3.6 if i % 2 else -3.6
+            ears += (f'<ellipse rx="7" ry="4" fill="{GOLD if i % 3 else "#ffd35a"}" stroke="#8a5f10" stroke-width="1.5" '
+                     f'transform="translate({ax:.1f} {ay:.1f}) rotate({a:.0f}) translate(3 {off})"/>')
+    return g(leaves + ears + f'<path d="M-8 2 Q0 -14 8 2Z" fill="{PADDY}" stroke="{FOREST}" stroke-width="2"/>', x, y, s)
 
 
 def wakid(x, y, s=1.0):
-    weave = "".join(f'<path d="M-30 {yy} h60" stroke="#8a6a32" stroke-width="2"/>' for yy in range(-96, 0, 16))
-    return g(f'<path d="M-36 -110 h72 l-10 110 h-52z" fill="#d9b36a" {O}/>{weave}'
-             f'<path d="M-36 -110 q36 -16 72 0" fill="none" {O2}/>', x, y, s)
+    """A carrying basket: slim bamboo strips, wider at the top, tied with dark rattan, with a woven strap."""
+    # half-width of the basket at each height
+    half = lambda h: 27 + 17 * max(0.0, (h - 42) / 58) ** 1.5
+    side = "M-27 0 L-27 -42 Q-29 -76 -44 -100 L44 -100 Q29 -76 27 -42 L27 0 Q0 9 -27 0Z"
+    strips = "".join(f'<path d="M{27 * k / 5:.1f} 3 L{27 * k / 5:.1f} -42 Q{29 * k / 5:.1f} -76 {44 * k / 5:.1f} -100" stroke="#a97c3c" stroke-width="1.8" fill="none"/>' for k in range(-4, 5))
+    ties = "".join(f'<path d="M{-half(h):.0f} {-h} Q0 {-h + 11} {half(h):.0f} {-h}" stroke="#4a2f1c" stroke-width="3.6" fill="none" stroke-dasharray="5 1"/>' for h in (84, 68, 52))
+    strap = "M-20 -96 Q-26 -52 -15 0"
+    loops = "M-42 -94 Q-60 -84 -50 -68 Q-44 -56 -33 -54 M-29 -42 Q-42 -30 -36 -16 Q-33 -8 -27 -6"
+    return g(f'<path d="{loops}" stroke="{INK}" stroke-width="6.5" fill="none" stroke-linecap="round"/><path d="{loops}" stroke="#b98a4a" stroke-width="3.2" fill="none" stroke-linecap="round"/>'
+             f'<path d="{side}" fill="#e6c07c" {O}/>{strips}{ties}<path d="M-27 -10 Q0 -1 27 -10 L27 0 Q0 9 -27 0Z" fill="#5e3a20" {O2}/>'
+             f'<path d="{strap}" stroke="{INK}" stroke-width="12" fill="none"/><path d="{strap}" stroke="#c2965a" stroke-width="8" fill="none"/><path d="{strap}" stroke="#7d5a2c" stroke-width="8" stroke-dasharray="1.6 4" fill="none"/>'
+             f'<ellipse cx="0" cy="-100" rx="45" ry="12" fill="#6b4a26" {O}/><ellipse cx="0" cy="-99" rx="36" ry="7" fill="#3d2917"/>'
+             f'<ellipse cx="0" cy="-100" rx="41" ry="9.5" fill="none" stroke="#e6c07c" stroke-width="5"/><ellipse cx="0" cy="-100" rx="41" ry="9.5" fill="none" stroke="#a97c3c" stroke-width="5" stroke-dasharray="1.5 5"/>', x, y, s)
+
+
+def _sogit_things():
+    """The things used in a sogit: a chicken, a small gong, a basket with a gourd and rice, bamboo and a parang (200 x 200)."""
+    chicken = (f'<path d="M60 66 l-5 15 m0 0 l-7 3 m7 -3 l2 6 m-2 -6 l7 4 M76 66 l0 15 m0 0 l-7 3 m7 -3 l2 6 m-2 -6 l7 4" stroke="#e0a030" stroke-width="3.2" fill="none" stroke-linecap="round"/>'
+               f'<path d="M36 44 Q22 34 24 16 Q34 22 40 30 Q38 18 44 12 Q52 24 52 36 Q66 42 78 34 Q82 24 88 20 Q100 18 103 28 Q104 36 98 42 Q98 62 78 69 Q50 74 36 44Z" fill="#a8562a" {O}/>'
+               f'<path d="M48 48 Q62 40 78 50 Q72 62 56 60 Q48 56 48 48Z" fill="#7c3a1c" {O2}/><path d="M28 20 Q34 30 42 38 M45 18 Q48 28 48 36" stroke="#4a2a1a" stroke-width="3" fill="none" stroke-linecap="round"/>'
+               f'<path d="M84 21 q0 -9 6 -6 q2 -8 7 -2 q6 -3 5 7 q-9 -4 -18 1z" fill="{RED}" {O2}/><path d="M102 28 l10 4 -10 4z" fill="{SUNNY}" {O2}/>'
+               f'<path d="M98 38 q6 1 4 9 q-7 0 -6 -8z" fill="{RED}" {O2}/><circle cx="94" cy="28" r="2.8" fill="{INK}"/><path d="M80 38 q8 6 16 4" stroke="#d98a4a" stroke-width="3" fill="none" stroke-linecap="round"/>')
+    bamboo = (f'<g transform="rotate(8 160 70)"><rect x="146" y="26" width="28" height="84" rx="5" fill="#5f9e3f" {O}/><path d="M152 32 V104" stroke="#9fd07a" stroke-width="4" stroke-linecap="round"/>'
+              f'<path d="M146 76 q14 6 28 0" stroke="{FOREST}" stroke-width="3" fill="none"/><ellipse cx="160" cy="27" rx="14" ry="6" fill="#e9dca0" {O2}/>'
+              f'<path d="M144 40 Q160 48 176 40 Q184 54 178 72" stroke="{RED}" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="178" cy="76" r="4" fill="{SUNNY}" {O2}/><circle cx="178" cy="84" r="3.4" fill="#4a90d9" {O2}/></g>')
+    small_gong = (f'<path d="M117 140 Q113 172 128 178 Q155 186 182 178 Q196 172 192 140Z" fill="#2f2a2e" {O}/><ellipse cx="154.5" cy="140" rx="38" ry="13" fill="#4a4348" {O}/>'
+                  f'<ellipse cx="154.5" cy="142" rx="30" ry="8.5" fill="#201c20"/><ellipse cx="154.5" cy="143" rx="11" ry="4" fill="#4a4348"/><path d="M124 154 q2 14 8 18" stroke="#7d747b" stroke-width="3" fill="none" stroke-linecap="round"/>')
+    rim = "M17 138 Q62 156 108 138"
+    basket = (f'<path d="M22 138 Q20 82 62 82 Q104 82 102 138" stroke="{INK}" stroke-width="11" fill="none"/><path d="M22 138 Q20 82 62 82 Q104 82 102 138" stroke="#d9a95a" stroke-width="7" fill="none"/>'
+              f'<path d="M22 138 Q20 82 62 82 Q104 82 102 138" stroke="#9c6f30" stroke-width="7" stroke-dasharray="2 5" fill="none"/><ellipse cx="62" cy="138" rx="45" ry="11" fill="#7a5426" {O2}/>'
+              f'<ellipse cx="42" cy="137" rx="19" ry="7" fill="{SUNNY}" {O2}/><path d="M33 135 h.1 M40 133 h.1 M47 136 h.1 M38 138 h.1 M52 134 h.1" stroke="#b98a20" stroke-width="3" stroke-linecap="round"/>'
+              f'<path d="M64 140 Q50 108 70 104 H88 Q106 110 92 140Z" fill="#6d5b48" {O}/><ellipse cx="79" cy="105" rx="11" ry="4.5" fill="#2f261d" {O2}/>'
+              + "".join(f'<circle cx="{cx}" cy="{cy}" r="1.6" fill="#d8c9ac"/>' for cx, cy in ((66, 116), (74, 122), (84, 115), (92, 121), (70, 130), (81, 131), (89, 130), (62, 124))) +
+              f'<path d="M17 138 Q24 176 38 180 Q62 186 88 180 Q102 174 108 138 Q62 156 17 138Z" fill="#dcae62" {O}/>'
+              f'<path d="M22 154 Q62 170 104 154 M27 167 Q62 180 98 167" stroke="#9c6f30" stroke-width="3" fill="none"/>'
+              + "".join(f'<path d="M{34 + i * 11.5:.0f} {146 + (3 - abs(i - 2.5)) * 1:.0f} L{40 + i * 9:.0f} 180" stroke="#9c6f30" stroke-width="2"/>' for i in range(6)) +
+              f'<path d="{rim}" stroke="{INK}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="{rim}" stroke="#ecc680" stroke-width="5.5" fill="none" stroke-linecap="round"/><path d="{rim}" stroke="#9c6f30" stroke-width="5.5" stroke-dasharray="2 5" fill="none"/>')
+    parang = (f'<path d="M48 170 Q84 166 128 146 L134 150 Q122 170 52 180Z" fill="{SILVER}" {O2}/><path d="M56 175 Q94 170 126 153" stroke="#fff" stroke-width="2" fill="none"/>'
+              f'<path d="M22 176 L50 168 L53 181 L26 188Z" fill="#4a2f1c" {O2}/><path d="M44 170 l3 13" stroke="{GOLD}" stroke-width="4"/>')
+    return bamboo + chicken + small_gong + basket + parang
 
 
 # ================================================================ characters
@@ -253,13 +340,8 @@ def _headwear(kind):
                          f'transform="rotate({math.degrees(a):.0f} {36 + math.cos(a) * 9:.1f} {-208 + math.sin(a) * 9:.1f})" fill="{RED}" {O2}/>'
                          for a in [i * 2 * math.pi / 5 for i in range(5)])
         return petals + f'<circle cx="36" cy="-208" r="4" fill="{SUNNY}"/>'
-    if kind == "crown":  # Unduk Ngadau crown: gold band, paddy-gold spikes and feathers
-        feathers = "".join(f'<path d="M{fx} -230 Q{fx + d} -280 {fx + d * 2} -298 Q{fx + d * 3} -262 {fx + 4} -230Z" fill="{c}" {O2}/>'
-                           for fx, d, c in [(-30, -6, "#fff"), (-14, -3, RED), (0, 0, "#fff"), (14, 3, RED), (28, 6, "#fff")])
-        dangles = "".join(f'<path d="M{dx} -206 v10" stroke="{GOLD}" stroke-width="3"/><circle cx="{dx}" cy="-193" r="3" fill="{GOLD}"/>'
-                          for dx in range(-36, 40, 12))
-        return (feathers + f'<path d="M-46 -206 L-40 -236 L-24 -224 L-12 -244 L0 -226 L12 -244 L24 -224 L40 -236 L46 -206Z" fill="{GOLD}" {O}/>'
-                f'<circle cx="0" cy="-218" r="6" fill="{RED}" {O2}/>' + dangles)
+    if kind == "crown":
+        return _jewelled_crown()
     if kind == "topknot":
         return f'<circle cx="0" cy="-228" r="14" fill="{HAIR}" {O}/><rect x="-14" y="-232" width="28" height="7" rx="3" fill="{GOLD}" {O2}/>'
     return ""
@@ -639,6 +721,59 @@ def villager(x, y, s=1.0, i=0, **kw):
     return village_girl(x, y, s, skin=SKINS[0 if i == 1 else 1], hair="bun" if i == 1 else "plaits", **kw)
 
 
+def _jewelled_crown():
+    """Unduk Ngadau crown: a small silver crown on top of the head, with pink stones on its points and a beaded band."""
+    def at(deg, r):  # a point r out from the middle of the head (270 degrees is straight up)
+        a = math.radians(deg)
+        return math.cos(a) * r, -172 + math.sin(a) * r
+    xy = lambda deg, r: "{:.1f} {:.1f}".format(*at(deg, r))
+    n, first, last, base = 7, 233, 307, 50
+    gap = (last - first) / (n - 1)
+    points = [(first + i * gap, 66 + 23 * math.sin(math.pi * i / (n - 1)) ** 1.3) for i in range(n)]
+    outline = f"M{xy(first - gap * .45, base)}"
+    for i, (deg, r) in enumerate(points):
+        outline += f" L{xy(deg - gap * .38, r - 5)} Q{xy(deg - gap * .12, r - 1)} {xy(deg, r + 2)} Q{xy(deg + gap * .12, r - 1)} {xy(deg + gap * .38, r - 5)}"
+        if i < n - 1:
+            outline += f" L{xy(deg + gap / 2, base + ((r + points[i + 1][1]) / 2 - base) * .66)}"
+    outline += f" L{xy(last + gap * .45, base)} A{base} {base} 0 0 0 {xy(first - gap * .45, base)}Z"
+
+    def stone(deg, r, w, h, color, halo):
+        x, y = at(deg, r)
+        return (f'<g transform="translate({x:.1f} {y:.1f}) rotate({deg + 90:.0f})"><ellipse rx="{w + halo}" ry="{h + halo}" fill="#f7fafc" stroke="{INK}" stroke-width="1.4"/>'
+                f'<ellipse rx="{w}" ry="{h}" fill="{color}"/><ellipse cx="{-w * .3:.1f}" cy="{-h * .35:.1f}" rx="{w * .3:.1f}" ry="{h * .28:.1f}" fill="#ffd3e2"/></g>')
+    petals = row = tips = ""
+    for i, (deg, r) in enumerate(points):
+        middle = (base + 5 + r) / 2
+        petals += (f'<path d="M{xy(deg, base + 5)} Q{xy(deg - gap * .5, middle)} {xy(deg, r - 5)} Q{xy(deg + gap * .5, middle)} {xy(deg, base + 5)}Z" fill="#fff" stroke="#8d9aa9" stroke-width="1.4"/>'
+                   f'<circle cx="{at(deg, middle)[0]:.1f}" cy="{at(deg, middle)[1]:.1f}" r="1.9" fill="#e0559a"/>')
+        tips += stone(deg, r + 1, 3.1, 4.4, "#d6246e", 2.1)
+        if i < n - 1:
+            row += stone(deg + gap / 2, base + 9.5, 1.9, 2.5, "#e0559a" if i % 2 else "#a04fc0", 1.3)
+    band = f"M{xy(first - gap * .5, base)} A{base} {base} 0 0 1 {xy(last + gap * .5, base)}"
+    pearls = "".join(f'<circle cx="{at(d, base + 4.5)[0]:.1f}" cy="{at(d, base + 4.5)[1]:.1f}" r="1.7" fill="#fff" stroke="{INK}" stroke-width=".7"/>' for d in range(228, 314, 6))
+    return (f'<path d="{outline}" fill="#ccd6e0" stroke="{INK}" stroke-width="2.6" stroke-linejoin="round"/>{petals}{row}{tips}'
+            f'<path d="{band}" stroke="{INK}" stroke-width="9.5" fill="none" stroke-linecap="round"/><path d="{band}" stroke="#a5382c" stroke-width="6.5" fill="none" stroke-linecap="round"/>'
+            f'<path d="{band}" stroke="{GOLD}" stroke-width="2.8" stroke-dasharray="2.6 2" fill="none"/>{pearls}')
+
+
+def unduk_ngadau(x, y, s=1.0, arms="down", mouth="smile", skin=SKINS[0]):
+    """The Unduk Ngadau, from a photo: jewelled crown, orange and white beads, coins and arm bands on a black dress."""
+    coins = "".join(f'<circle cx="{cx}" cy="{-65 + abs(cx) * -.05:.1f}" r="5" fill="{SILVER}" {O2}/><circle cx="{cx}" cy="{-65 + abs(cx) * -.05:.1f}" r="1.9" fill="#aab4bf"/>' for cx in range(-36, 40, 12))
+    front = "".join(f'<circle cx="0" cy="{cy}" r="4" fill="{SILVER}" {O2}/>' for cy in (-98, -88, -78))
+    body = (f'<path d="M-20 0 v-10 M20 0 v-10" stroke="{INK}" stroke-width="10" stroke-linecap="round"/>'
+            f'<path d="M-39 -66 L-45 -6 Q0 4 45 -6 L39 -66Z" fill="{VELVET}" {O}/>'
+            + _lace("M-43 -14 Q0 -5 43 -14", GOLD, 3) + f'<path d="M-42 -23 Q0 -14 42 -23" stroke="{RED}" stroke-width="3.5" fill="none"/>'
+            + _lace("M-7 -58 V-10", GOLD, 2.4) + _lace("M7 -58 V-10", GOLD, 2.4) +
+            f'<path d="M-36 -128 Q0 -136 36 -128 L41 -64 Q0 -56 -41 -64Z" fill="{VELVET}" {O}/>'
+            f'<path d="M-19 -132 Q-12 -110 0 -107 Q12 -110 19 -132Z" fill="{skin}"/>'
+            + _lace("M-26 -130 Q-20 -104 -7 -98 V-70", GOLD, 3.4) + _lace("M26 -130 Q20 -104 7 -98 V-70", GOLD, 3.4) + front + coins)
+    beads = lambda depth, w, c, r: "".join(f'<circle cx="{w * t:.1f}" cy="{-126 + depth * (1 - t * t):.1f}" r="{r}" fill="{c}" stroke="{INK}" stroke-width=".8"/>' for t in (i / 6 for i in range(-6, 7)))
+    necklace = beads(20, 21, "#fff", 2.8) + beads(14, 18, "#f07f2c", 2.4) + beads(9, 15, "#f07f2c", 2.4)
+    bands = "".join(_arm_band(d, t, c, w, 8) for d in ARM_POSES[arms] for t, sets in ((0.46, ((INK, 10), ("#eef2f6", 7.5), (RED, 2))), (0.86, ((INK, 8), (GOLD, 5.5)))) for c, w in sets)
+    ears = "".join(f'<circle cx="{k * 46}" cy="-153" r="3.4" fill="{RED}" {O2}/><path d="M{k * 46} -149 v9" stroke="{GOLD}" stroke-width="3" stroke-linecap="round"/>' for k in (-1, 1))
+    return g(body + necklace + _sleeves(arms, skin, 0.1, GOLD) + bands + _head(skin, "short", "open", "", mouth) + ears + _jewelled_crown(), x, y, s)
+
+
 # ================================================================ scenes
 def frame(title):
     """Cover frame: gold border with a linangkit-style diamond band and a title ribbon."""
@@ -679,10 +814,10 @@ HUMINODUN = {
     "p9": [sky(), sun(), terraces(420, golden=True),
            villager(180, 560, 0.75, i=1, basket=True), villager(320, 565, 0.75, i=0, arms="up", mouth="open"),
            villager(470, 560, 0.75, i=3, basket=True), villager(620, 565, 0.75, i=2, arms="up", mouth="open")],
-    "p10": [sky("#ffe08a", "#fff4d6"), ground("#b38a4f"), gong(130, 430, 1.1), jar(680, 530),
+    "p10": [sky("#ffe08a", "#fff4d6"), ground("#b38a4f"), gong(130, 430, 1.1), jar(704, 530),
             bobohizan(400, 550, 0.95, arms="up", mouth="open"),
             villager(250, 555, 0.78, i=1, arms="out"), villager(545, 555, 0.78, i=0, arms="out")],
-    "p11": [sky(), sun(), hills(), ground(), huminodun(400, 555, 1.05, headwear="crown", arms="wave", mouth="open"),
+    "p11": [sky(), sun(), hills(), ground(), unduk_ngadau(400, 555, 1.05, arms="wave", mouth="open"),
             villager(235, 560, 0.72, i=1, arms="up"), villager(565, 560, 0.72, i=3, arms="up"),
             rice_stalk(100, 570), rice_stalk(710, 570)],
 }
@@ -703,7 +838,7 @@ KINABALU = {
            widow(290, 545, 0.9, mouth="smile"), prince(420, 545, 0.9, mouth="smile"),
            villager(580, 545, 0.85, i=0, arms="hold"), sompoton(580, 470, 0.45)],
     "p5": [sky(), sun(), ground(), gong(110, 420),
-           widow(320, 545, 0.95, headwear="crown", mouth="open"), prince(440, 545, 0.95, headwear="siga", mouth="open"),
+           widow(298, 545, 0.95, headwear="crown", mouth="open"), prince(440, 545, 0.95, headwear="siga", mouth="open"),
            villager(590, 555, 0.72, i=1, arms="up"), villager(690, 555, 0.72, i=2, arms="up")],
     "p6": [sky("#ffcf9e", "#fff0dc"), sea(400), ship(570, 420, 0.9), ground("#d9b97a", 470),
            widow(250, 575, 0.9, arms="wave", mouth="sad")],
@@ -734,23 +869,22 @@ def fit(part, s=0.5, dx=100, dy=190):
 TERMS = {
     "kinoingan": icon(fit(kinoingan(0, 0), 0.62, 100, 192), bg="#ffe9a8"),
     "suminundu": icon(fit(suminundu(0, 0), 0.57, 100, 192), bg="#e7defc"),
-    "parai": icon(fit(rice_stalk(0, 0), 0.95, 92, 182), bg="#e3f5d6"),
-    "bambazon": icon('<circle cx="100" cy="96" r="62" fill="#fff6c9"/>', fit(rice_stalk(0, 0), 0.85, 92, 186),
+    "parai": icon(fit(rice_stalk(0, 0), 0.95, 100, 184), bg="#e3f5d6"),
+    "bambazon": icon('<circle cx="100" cy="96" r="62" fill="#fff6c9"/>', fit(rice_stalk(0, 0), 0.8, 100, 180),
                      sparkles([(54, 54), (152, 74), (150, 150)]), bg="#e3f5d6"),
-    "kaamatan": icon(fit(gong(0, 0), 0.75, 70, 150), fit(rice_stalk(0, 0), 0.7, 148, 186), bg="#ffe9a8"),
+    "kaamatan": icon(fit(gong(0, 0, stand=False), 0.95, 74, 126), fit(rice_stalk(0, 0), 0.62, 138, 186), bg="#ffe9a8"),
     "bobohizan": icon(fit(bobohizan(0, 0, arms="up"), 0.6, 100, 194), bg="#fde0e0"),
-    "magavau": icon(fit(rice_stalk(0, 0), 0.65, 46, 188), fit(bobohizan(0, 0, arms="up"), 0.52, 126, 194), bg="#fde0e0"),
-    "tapai": icon(fit(jar(0, 0), 0.9, 90, 176), bg="#fde9d6"),
+    "magavau": icon(fit(rice_stalk(0, 0), 0.52, 52, 186), fit(bobohizan(0, 0, arms="up"), 0.52, 126, 194), bg="#fde0e0"),
+    "tapai": icon(fit(jar(0, 0), 0.88, 100, 181), bg="#fde9d6"),
     "sumazau": icon(fit(villager(0, 0, i=1, arms="out", mouth="open"), 0.6, 100, 196), bg="#e7defc"),
-    "unduk-ngadau": icon(fit(huminodun(0, 0, headwear="crown"), 0.55, 100, 196), bg="#ffe9a8"),
-    "wakid": icon(fit(wakid(0, 0), 1.25, 100, 172), bg="#fde9d6"),
+    "unduk-ngadau": icon(fit(unduk_ngadau(0, 0), 0.6, 100, 192), bg="#ffe9a8"),
+    "wakid": icon(fit(wakid(0, 0), 1.36, 103, 170), bg="#fde9d6"),
     "aki-nabalu": icon(fit(kinabalu(0, 0), 0.3, 100, 156), '<path d="M100 64 q-16 -22 0 -32 q16 10 0 32z" fill="#fff" stroke="#2b2233" stroke-width="2"/>', bg="#dbeefa"),
-    "sompoton": icon(fit(sompoton(0, 0), 0.9, 100, 156), bg="#fde9d6"),
+    "sompoton": icon(fit(sompoton(0, 0), 0.86, 106, 174), bg="#fde9d6"),
     "sinuangga": icon(fit(widow(0, 0, mouth="smile"), 0.6, 100, 196), bg="#ffe9a8"),
     "siga": icon(fit(_siga(worn=False), 1.42, 100, 422), bg="#fde0e0"),
-    "nunuk": icon(fit(tree(0, 0, nunuk=True), 0.55, 100, 176), bg="#e3f5d6"),
-    "sogit": icon(f'<ellipse cx="100" cy="154" rx="62" ry="15" fill="#d9b36a" {O2}/>', fit(jar(0, 0), 0.45, 72, 152),
-                  f'<circle cx="132" cy="136" r="14" fill="{GOLD}" {O2}/>', sparkles([(100, 56)]), bg="#e7defc"),
+    "nunuk": icon(fit(tree(0, 0, nunuk=True), 0.57, 100, 156), bg="#e3f5d6"),
+    "sogit": icon(fit(_sogit_things(), 0.92, 6, 8), bg="#e7defc"),
     "kinabalu": icon(fit(kinabalu(0, 0), 0.32, 100, 166), bg="#dbeefa"),
 }
 
@@ -759,7 +893,7 @@ TERMS = {
 AVATARS = [  # background, character
     ("#ffe9a8", lambda: huminodun(0, 0, mouth="open")),
     ("#fde0e0", lambda: kinoingan(0, 0, mouth="open")),
-    ("#e7defc", lambda: huminodun(0, 0, headwear="crown")),
+    ("#e7defc", lambda: unduk_ngadau(0, 0)),
     ("#dbeefa", lambda: village_boy(0, 0, skin=SKINS[3])),
     ("#e3f5d6", lambda: widow(0, 0, mouth="open", headwear="")),
     ("#fde9d6", lambda: village_boy(0, 0, skin=SKINS[1], mouth="open")),
