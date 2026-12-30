@@ -152,7 +152,7 @@ def longhouse(x, y, s=1.0):
              f'<path d="M-30 96 L-14 42 M-38 82 h20 M-34 66 h18" stroke="#8a5a32" stroke-width="5" stroke-linecap="round"/>', x, y, s)
 
 
-def tree(x, y, s=1.0, nunuk=False):
+def tree(x, y, s=1.0, nunuk=False, dry=False):
     if nunuk:  # Nunuk Ragang, the red banyan: a wide red trunk of joined roots under a huge round crown
         bark, dark, light = "#b5532e", "#7e3419", "#d67a4c"
         leaf = lambda blobs: "".join(f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="{c}" {O2}/>' for cx, cy, rx, ry, c in blobs)
@@ -167,6 +167,14 @@ def tree(x, y, s=1.0, nunuk=False):
         folds = (f'<path d="M-12 -86 Q-14 -30 -30 14 M2 -90 Q-4 -30 -6 18 M12 -86 Q12 -30 24 14" stroke="{dark}" stroke-width="4" fill="none" stroke-linecap="round"/>'
                  f'<path d="M-17 -82 Q-20 -30 -40 10 M-5 -86 Q-9 -30 -18 14 M8 -86 Q6 -30 10 16 M17 -80 Q19 -30 38 10" stroke="{light}" stroke-width="3" fill="none" stroke-linecap="round"/>')
         return g(back + roots + branches + f'<path d="{trunk}" fill="{bark}" {O}/>{folds}{front}', x, y, s)
+    if dry:  # a thirsty tree in the drought: thin brown leaves, bare branches and leaves on the ground
+        twigs = "M0 -40 L-24 -78 M0 -48 L22 -84 M-2 -44 L0 -98 M-14 -62 L-34 -64 M12 -68 L32 -66 M0 -78 L-10 -96"
+        clumps = "".join(f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="{c}" {O2}/>' for cx, cy, rx, ry, c in
+                         ((-32, -80, 17, 12, "#a9793f"), (30, -86, 18, 12, "#b98a4a"), (-10, -106, 19, 12, "#c79a58"), (18, -108, 13, 9, "#a9793f"), (-38, -62, 11, 7, "#c79a58"), (38, -64, 11, 7, "#a9793f")))
+        fallen = "".join(f'<ellipse cx="{cx}" cy="{cy}" rx="5" ry="2.6" fill="{c}" stroke="{INK}" stroke-width="1.2" transform="rotate({a} {cx} {cy})"/>' for cx, cy, a, c in
+                         ((-34, 10, 20, "#a9793f"), (-20, 16, -25, "#c79a58"), (24, 13, 15, "#b98a4a"), (40, 8, -20, "#a9793f"), (28, -34, 60, "#c79a58")))
+        return g(f'<path d="{twigs}" stroke="{INK}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="{twigs}" stroke="#8a6440" stroke-width="5" fill="none" stroke-linecap="round"/>'
+                 f'<path d="M-9 10 L-6 -46 H6 L9 10Z" fill="#8a6440" {O2}/><path d="M-1 4 L1 -20 M4 -8 L3 -34" stroke="#5e4128" stroke-width="2"/>{clumps}{fallen}', x, y, s)
     return g(f'<rect x="-9" y="-46" width="18" height="56" rx="6" fill="#8a5a32" {O2}/>'
              f'<circle cx="0" cy="-74" r="44" fill="#3e9b4f" {O}/><circle cx="-16" cy="-86" r="16" fill="#5cb85c"/>', x, y, s)
 
@@ -262,16 +270,14 @@ def rice_stalk(x, y, s=1.0):
 
 
 def wakid(x, y, s=1.0):
-    """A carrying basket: slim bamboo strips, wider at the top, tied with dark rattan, with a woven strap."""
+    """A carrying basket: slim bamboo strips, wider at the top, tied with dark rattan, with one woven strap for each shoulder."""
     # half-width of the basket at each height
     half = lambda h: 27 + 17 * max(0.0, (h - 42) / 58) ** 1.5
     side = "M-27 0 L-27 -42 Q-29 -76 -44 -100 L44 -100 Q29 -76 27 -42 L27 0 Q0 9 -27 0Z"
     strips = "".join(f'<path d="M{27 * k / 5:.1f} 3 L{27 * k / 5:.1f} -42 Q{29 * k / 5:.1f} -76 {44 * k / 5:.1f} -100" stroke="#a97c3c" stroke-width="1.8" fill="none"/>' for k in range(-4, 5))
     ties = "".join(f'<path d="M{-half(h):.0f} {-h} Q0 {-h + 11} {half(h):.0f} {-h}" stroke="#4a2f1c" stroke-width="3.6" fill="none" stroke-dasharray="5 1"/>' for h in (84, 68, 52))
-    strap = "M-20 -96 Q-26 -52 -15 0"
-    loops = "M-42 -94 Q-60 -84 -50 -68 Q-44 -56 -33 -54 M-29 -42 Q-42 -30 -36 -16 Q-33 -8 -27 -6"
-    return g(f'<path d="{loops}" stroke="{INK}" stroke-width="6.5" fill="none" stroke-linecap="round"/><path d="{loops}" stroke="#b98a4a" stroke-width="3.2" fill="none" stroke-linecap="round"/>'
-             f'<path d="{side}" fill="#e6c07c" {O}/>{strips}{ties}<path d="M-27 -10 Q0 -1 27 -10 L27 0 Q0 9 -27 0Z" fill="#5e3a20" {O2}/>'
+    strap = "M-17 -92 Q-34 -44 -15 -2 M17 -92 Q34 -44 15 -2"
+    return g(f'<path d="{side}" fill="#e6c07c" {O}/>{strips}{ties}<path d="M-27 -10 Q0 -1 27 -10 L27 0 Q0 9 -27 0Z" fill="#5e3a20" {O2}/>'
              f'<path d="{strap}" stroke="{INK}" stroke-width="12" fill="none"/><path d="{strap}" stroke="#c2965a" stroke-width="8" fill="none"/><path d="{strap}" stroke="#7d5a2c" stroke-width="8" stroke-dasharray="1.6 4" fill="none"/>'
              f'<ellipse cx="0" cy="-100" rx="45" ry="12" fill="#6b4a26" {O}/><ellipse cx="0" cy="-99" rx="36" ry="7" fill="#3d2917"/>'
              f'<ellipse cx="0" cy="-100" rx="41" ry="9.5" fill="none" stroke="#e6c07c" stroke-width="5"/><ellipse cx="0" cy="-100" rx="41" ry="9.5" fill="none" stroke="#a97c3c" stroke-width="5" stroke-dasharray="1.5 5"/>', x, y, s)
@@ -793,7 +799,7 @@ HUMINODUN = {
     "p1": [sky(), sun(), cloud(170, 100), hills(), ground(), longhouse(620, 330, 0.95),
            kinoingan(250, 520, 0.9), suminundu(380, 520, 0.9), huminodun(490, 525, 0.72, arms="wave", mouth="open")],
     "p2": [sky("#f6c56e", "#fde8c2"), sun(640, 100, 54), ground("#c9a865"),
-           '<path d="M60 600 Q160 520 120 470" stroke="#9c7a43" stroke-width="5" fill="none"/>', tree(150, 450, 1.1),
+           '<path d="M60 600 Q160 520 120 470" stroke="#9c7a43" stroke-width="5" fill="none"/>', tree(150, 450, 1.1, dry=True),
            '<path d="M480 600 Q520 520 620 480 T790 440" stroke="#8fc6de" stroke-width="12" fill="none" stroke-linecap="round"/>',
            villager(340, 540, 0.85, i=2, arms="out", mouth="sad")],
     "p3": [night_sky(), ground("#5d6b4a"), longhouse(580, 360, 1.0),
