@@ -173,7 +173,7 @@ def checkpoint_questions(slug, number):
             "prompt": {"en": q.prompt, "ms": q.prompt_ms or q.prompt},
             "choices": [{"id": c.id, "text": {"en": c.text, "ms": c.text_ms or c.text}} for c in choices],
         })
-    return jsonify(page=number, questions=questions)
+    return jsonify(page=number, questions=questions, can_skip=current_user.is_teacher)  # only teachers may skip
 
 
 def _choice_id(value):

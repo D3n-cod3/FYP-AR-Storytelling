@@ -189,3 +189,12 @@ def test_finished_story_opens_at_the_beginning(client, login, pupil, demo_story)
     assert story["allowed_page"] == 4  # every page can still be opened
     # The quizzes are already done, so they don't come up again.
     assert [p["number"] for p in story["pages"] if p["checkpoint"]] == []
+
+
+def test_only_teachers_can_skip_a_checkpoint(client, login, pupil, demo_story, make_teacher):
+    record_page_read(pupil, demo_story, 1)
+    record_page_read(pupil, demo_story, 2)
+    login(client, pupil)
+    assert get_json(client, "/api/ar/stories/demo/checkpoints/2")["can_skip"] is False
+    login(client, make_teacher())
+    assert get_json(client, "/api/ar/stories/demo/checkpoints/2")["can_skip"] is True

@@ -8,8 +8,9 @@ import { allAnswered, describeAnswer, textIn } from "./quiz-text.js";
 
 // Run the quiz after page `page`. Resolves with the server's result once the pupil closes the box,
 // or with null if they closed it without an answer being marked (so the book stays on this page).
+// Teachers also get a "Skip quiz" button, which resolves with { skipped: true }.
 export async function runCheckpoint(slug, page, lang) {
-  const { questions } = await api.getCheckpoint(slug, page);
+  const { questions, can_skip: canSkip } = await api.getCheckpoint(slug, page);
   const answers = {};
   let result = null;
 
@@ -58,6 +59,13 @@ export async function runCheckpoint(slug, page, lang) {
   });
   content.appendChild(check);
   content.appendChild(problem);
+  if (canSkip) {
+    const skip = el("button", "btn btn-ghost", "Skip quiz →");
+    skip.type = "button";
+    skip.dataset.close = "";
+    skip.addEventListener("click", () => { result = { skipped: true }; });
+    content.appendChild(skip);
+  }
   const close = el("button", "btn btn-ghost", "Close");
   close.type = "button";
   close.dataset.close = "";

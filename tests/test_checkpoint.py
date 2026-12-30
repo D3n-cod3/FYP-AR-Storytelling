@@ -85,3 +85,16 @@ def test_garbage_form_values_do_not_crash(client, at_checkpoint):
     q = at_checkpoint.questions[0]
     r = client.post("/stories/demo/2/checkpoint", data={f"q{q.id}": "abc", "qxyz": "1"})
     assert r.status_code == 200
+
+
+def test_teacher_can_skip_the_quiz(client, demo_story, make_teacher, login):
+    login(client, make_teacher())
+    r = client.get("/stories/demo/2/checkpoint")
+    assert b"Skip quiz" in r.data and b'href="/stories/demo/3"' in r.data
+
+
+def test_pupils_cannot_skip_the_quiz(client, at_checkpoint, make_teacher, make_class, make_pupil, login):
+    assert b"Skip quiz" not in client.get("/stories/demo/2/checkpoint").data
+    # Nor can a pupil who is still waiting for consent.
+    login(client, make_pupil(make_class(make_teacher()), consent="pending"))
+    assert b"Skip quiz" not in client.get("/stories/demo/2/checkpoint").data

@@ -223,8 +223,10 @@ async function runCheckpoint() {
   try {
     const result = await runQuizBox(app.story.slug, page, app.lang);
     if (!result) return;  // closed without being marked: stay on this page
-    app.state.applyAllowed(result.allowed_page);
-    await showCelebration(result.celebrate);
+    if (!result.skipped) {  // a teacher who skipped has no marks to show
+      app.state.applyAllowed(result.allowed_page);
+      await showCelebration(result.celebrate);
+    }
   } finally {
     show("ar-bar", true);
   }

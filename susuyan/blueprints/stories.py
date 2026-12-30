@@ -173,7 +173,9 @@ def checkpoint(slug, number):
                                attempt=attempt, best=best, lang=lang, continue_url=continue_url,
                                celebrate=celebration(check_badges(current_user)))
 
-    return render_template("stories/checkpoint.html", story=story, quiz=quiz, number=number, lang=lang)
+    # Teachers are only looking through the story, so they get a button to skip the quiz.
+    return render_template("stories/checkpoint.html", story=story, quiz=quiz, number=number, lang=lang,
+                           skip_url=continue_url if current_user.is_teacher else None)
 
 
 @bp.route("/stories/<slug>/finished")
